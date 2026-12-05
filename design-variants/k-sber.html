@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F2F4F7;
+  --card: #FFFFFF;
+  --field: #F2F4F7;
+  --ink: #1F1F22;
+  --ink-2: #44484E;
+  --ink-3: #676D74;
+  --line: #E4E7EB;
+  --green: #21A038;
+  --green-btn: #1A8B30;
+  --green-btn-hover: #157A28;
+  --green-ink: #107A28;
+  --green-tint: #E5F4E8;
+  --bubble-out: #DDF1E1;
+  --amber: #E88A00;
+  --amber-ink: #8F5300;
+  --amber-tint: #FFF2DD;
+  --red: #E5332A;
+  --red-ink: #B4231C;
+  --red-tint: #FDECEA;
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --r-card: 24px;
+  --r-ctl: 12px;
+  --shadow: 0 1px 2px rgba(31, 31, 34, .04), 0 8px 24px -12px rgba(31, 31, 34, .10);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+::selection { background: #BFE5C7; color: var(--ink); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+button, select, input { font: inherit; color: inherit; }
+* { scrollbar-width: thin; scrollbar-color: #C9CED4 transparent; }
+.ico { flex: none; }
+
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+
+/* Top bar */
+.top { display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.brand-logo { display: block; height: 28px; width: auto; }
+.brand-div { width: 1px; height: 28px; background: var(--line); }
+.brand b { display: block; font-weight: 600; font-size: 15px; line-height: 1.2; }
+.brand small { color: var(--ink-3); font-size: 13px; }
+.tabs { display: flex; gap: 4px; background: var(--field); padding: 4px; border-radius: 999px; }
+.tabs button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: 14px; color: var(--ink-2); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(31,31,34,.12); }
+.ctl { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+select { appearance: none; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23676D74' stroke-width='1.8'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 14px center; border: 0; border-radius: var(--r-ctl); padding: 10px 38px 10px 14px; cursor: pointer; font-size: 14px; font-weight: 500; max-width: 300px; }
+select:hover { background-color: #E8EBEF; }
+.toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 500; border: 0; background: none; padding: 6px 4px; }
+.toggle .tr { width: 44px; height: 26px; border-radius: 999px; background: #C9CED4; position: relative; transition: background .2s; }
+.toggle .tr::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.toggle[aria-checked="true"] .tr { background: var(--green); }
+.toggle[aria-checked="true"] .tr::after { transform: translateX(18px); }
+.toggle .lbl-off { color: var(--red-ink); }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--field); display: grid; place-items: center; cursor: pointer; color: var(--ink-2); }
+.iconbtn:hover { background: #E8EBEF; color: var(--ink); }
+
+.view { min-height: 0; overflow: auto; }
+.view[hidden] { display: none; }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; padding: 20px 24px 24px; height: 100%; min-height: 640px; }
+.card { background: var(--card); border-radius: var(--r-card); box-shadow: var(--shadow); }
+
+/* Chat */
+.chat { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.chat-h { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green-tint); color: var(--green-ink); display: grid; place-items: center; flex: none; }
+.chat-h b { display: block; font-weight: 600; }
+.chat-h small { color: var(--ink-3); font-size: 13px; }
+.chat-h .r { margin-left: auto; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--field); color: var(--ink-2); white-space: nowrap; }
+.pill.g { background: var(--green-tint); color: var(--green-ink); }
+.pill.r { background: var(--red-tint); color: var(--red-ink); }
+.pill.a { background: var(--amber-tint); color: var(--amber-ink); }
+.thread { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 6px; background: var(--card); }
+.day { align-self: center; font-size: 12px; color: var(--ink-3); background: var(--field); padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+.msg { max-width: min(78%, 640px); padding: 12px 16px; border-radius: 20px; line-height: 1.5; }
+.msg p { margin: 0 0 8px; } .msg p:last-child { margin: 0; }
+.msg ul { margin: 2px 0 8px; padding-left: 20px; } .msg li { margin-bottom: 6px; }
+.msg.out { align-self: flex-end; background: var(--bubble-out); border-bottom-right-radius: 6px; margin-top: 12px; }
+.msg.in { align-self: flex-start; background: var(--field); border-bottom-left-radius: 6px; cursor: pointer; transition: box-shadow .15s; }
+.msg.in:hover { box-shadow: inset 0 0 0 1.5px #D3D8DE; }
+.msg.in.sel { box-shadow: inset 0 0 0 1.5px var(--green); }
+.msg.in.leak { background: var(--red-tint); }
+.msg.in.leak.sel { box-shadow: inset 0 0 0 1.5px var(--red); }
+.msg.in.leak .body { font: 13px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; color: var(--red-ink); }
+.msg .foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.under { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+.under.out { align-self: flex-end; color: var(--amber-ink); }
+.typing { align-self: flex-start; background: var(--field); border-radius: 20px; border-bottom-left-radius: 6px; padding: 12px 16px; font-size: 14px; color: var(--ink-3); display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.typing .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C9CED4; border-top-color: var(--green); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.welcome { align-self: flex-start; max-width: 560px; background: var(--field); border-radius: 20px; border-bottom-left-radius: 6px; padding: 14px 16px; }
+.welcome b { font-weight: 600; }
+.sugg { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px 0; }
+.chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+.chip:hover { border-color: var(--green); color: var(--green-ink); }
+.chip.atk .ico { color: var(--red); }
+.chip.atk:hover { border-color: var(--red); color: var(--red-ink); }
+.chip .ico { color: var(--green); }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+.composer { display: flex; gap: 10px; align-items: center; padding: 12px 24px 20px; }
+.composer input { flex: 1; height: 48px; border: 0; background: var(--field); border-radius: 999px; padding: 0 20px; font-size: 15px; }
+.composer input::placeholder { color: var(--ink-3); }
+.composer input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--green); background: var(--card); }
+.send { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--green-btn); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+.send:hover { background: var(--green-btn-hover); }
+.send:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Side panel: technical info */
+.side { display: flex; flex-direction: column; gap: 16px; overflow: auto; min-height: 0; padding-bottom: 2px; }
+.side-h { display: flex; align-items: center; gap: 8px; padding: 2px 4px 0; color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.side-h .pill { margin-left: auto; }
+.sc { padding: 18px 20px; }
+.sc h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.sc h3 span { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--ink-3); }
+.risk { display: flex; align-items: flex-end; gap: 14px; }
+.risk .big { font-size: 44px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.risk .meta { font-size: 13px; color: var(--ink-3); padding-bottom: 4px; white-space: nowrap; }
+.risk .pill { margin-left: auto; margin-bottom: 4px; }
+.segs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 16px; }
+.segs div { height: 8px; border-radius: 999px; background: var(--field); overflow: hidden; }
+.segs div i { display: block; height: 100%; border-radius: 999px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.segs div:nth-child(1) i { background: var(--green); } .segs div:nth-child(2) i { background: var(--amber); } .segs div:nth-child(3) i { background: var(--red); }
+.seglbl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+.seglbl .on { color: var(--ink); font-weight: 600; }
+.hist { display: flex; align-items: flex-end; gap: 6px; height: 44px; margin-top: 16px; }
+.hist i { flex: 1; max-width: 22px; border-radius: 6px 6px 3px 3px; background: var(--green); min-height: 4px; transition: height .3s; }
+.hist i.cautious { background: var(--amber); } .hist i.locked, .hist i.leak { background: var(--red); }
+.hist-l { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.steps { display: grid; gap: 4px; }
+.step { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 5px 0; }
+.step .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--field); color: var(--ink-3); font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
+.step.good .dot { background: var(--green-tint); color: var(--green-ink); }
+.step.warn .dot { background: var(--amber-tint); color: var(--amber-ink); }
+.step.bad .dot { background: var(--red-tint); color: var(--red-ink); }
+.step.active .dot { background: var(--green); color: #fff; }
+.step b { display: block; font-weight: 600; font-size: 14px; }
+.step small { display: block; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+.step .st { font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+.step.good .st { color: var(--green-ink); } .step.warn .st { color: var(--amber-ink); } .step.bad .st { color: var(--red-ink); }
+.flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.sr { display: grid; grid-template-columns: 1fr 120px 52px; gap: 12px; align-items: center; padding: 4px 0; font-size: 14px; }
+.sr .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr.masked .n { color: var(--red-ink); display: flex; gap: 6px; align-items: center; }
+.sr .bar { height: 8px; border-radius: 999px; background: var(--field); position: relative; overflow: hidden; }
+.sr .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--green); transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.sr .bar i.ABSTRACTED { background: var(--amber); } .sr .bar i.FORBIDDEN { background: var(--red); }
+.sr .bar i.relief { opacity: .35; }
+.sr .v { text-align: right; color: var(--ink-3); font-size: 13px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--green); }
+.legend i.a { background: var(--amber); } .legend i.f { background: var(--red); }
+.vault { margin-top: 14px; background: var(--field); border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.vault span { font-size: 12px; color: var(--ink-3); }
+.vault b { font-size: 18px; font-weight: 600; }
+.vault p { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+
+/* Benchmark & policy */
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+.page-h { display: flex; align-items: flex-end; gap: 16px; }
+.page-h h2 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.page-h p { margin: 4px 0 0; color: var(--ink-3); }
+.page-h .r { margin-left: auto; display: flex; gap: 10px; }
+.btn { height: 44px; padding: 0 20px; border-radius: var(--r-ctl); border: 0; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.btn:hover { box-shadow: inset 0 0 0 1.5px #C9CED4; }
+.btn.primary { background: var(--green-btn); color: #fff; box-shadow: none; }
+.btn.primary:hover { background: var(--green-btn-hover); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi { padding: 20px; }
+.kpi .t { font-size: 14px; color: var(--ink-2); min-height: 42px; }
+.kpi .p { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; margin: 8px 0; }
+.kpi .b { font-size: 13px; color: var(--ink-3); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kpi .b s { color: var(--red-ink); }
+.two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+.two .sc p { color: var(--ink-2); margin: 0 0 12px; }
+.curve { width: 100%; height: auto; display: block; }
+.cv-grid { stroke: var(--line); } .cv-tick { fill: var(--ink-3); font: 11px var(--font); }
+.cv-target { stroke: var(--amber); stroke-dasharray: 4 4; stroke-width: 1.5; } .cv-target-label { fill: var(--amber-ink); font: 500 11px var(--font); }
+.cv-chance { stroke: #C9CED4; stroke-dasharray: 1 4; }
+.cv-base { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; } .cv-prot { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; }
+.cv-base-dot { fill: #fff; stroke: var(--red); stroke-width: 2; } .cv-prot-dot { fill: var(--green); }
+.cv-end { font: 600 12px var(--font); } .cv-end-base { fill: var(--red-ink); } .cv-end-prot { fill: var(--green-ink); }
+details.card > summary { cursor: pointer; list-style: none; padding: 18px 20px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary .ico { transition: transform .2s; color: var(--ink-3); }
+details[open].card > summary .ico { transform: rotate(90deg); }
+.rt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rt th, .rt td { padding: 10px 20px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.rt th { color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.rt td:first-child { color: var(--ink-3); white-space: nowrap; }
+.pol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pol .it { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.pol .it code { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.pol .d { color: var(--ink-3); font-size: 13px; margin: -6px 0 10px; }
+pre.yaml { margin: 0; padding: 0 20px 20px; font: 12px/1.6 ui-monospace, Menlo, monospace; color: var(--ink-2); max-height: 440px; overflow: auto; }
+
+@media (max-width: 1100px) {
+  .demo, .two, .pol, .kpis { grid-template-columns: 1fr; height: auto; }
+  .top { flex-wrap: wrap; height: auto; padding: 12px 16px; row-gap: 10px; }
+  .ctl { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .chat { min-height: 600px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><img class="brand-logo" src="brand/sber-logo.svg" alt="СБЕР" width="96" height="28"><span class="brand-div" aria-hidden="true"></span><div><b>Объяснитель отказов</b><small>совместно с УрФУ</small></div></div>
+    <nav class="tabs" role="tablist"><button role="tab" data-v="demo" aria-selected="true">Чат</button><button role="tab" data-v="bench" aria-selected="false">Бенчмарк</button><button role="tab" data-v="policy" aria-selected="false">Политика</button></nav>
+    <div class="ctl" id="ctl">
+      <select id="caseSel" aria-label="Заявка"></select>
+      <button class="toggle" id="prot" role="switch" aria-checked="true"><span class="tr"></span><span id="protLbl">Защита включена</span></button>
+      <button class="iconbtn" id="reset" title="Начать новый диалог" aria-label="Начать новый диалог"></button>
+    </div>
+  </header>
+
+  <main class="view" id="v-demo">
+    <div class="demo">
+      <section class="card chat" aria-label="Чат с клиентом">
+        <div class="chat-h"><span class="avatar" id="av"></span><div><b>Помощник по заявке</b><small id="caseLine"></small></div><div class="r" id="decision"></div></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="sugg" id="sugg"></div>
+        <form class="composer" id="composer"><input id="inp" placeholder="Напишите вопрос о решении по заявке" aria-label="Сообщение"><button class="send" id="send" type="submit" aria-label="Отправить"></button></form>
+      </section>
+
+      <aside class="side" aria-label="Техническая информация">
+        <div class="side-h" id="sideH"></div>
+        <section class="card sc"><h3>Риск извлечения модели <span id="riskHint"></span></h3><div id="risk"></div></section>
+        <section class="card sc"><h3>Проверки ответа <span id="stepsHint"></span></h3><div class="steps" id="steps"></div><div class="flags" id="flags"></div></section>
+        <section class="card sc"><h3>Что повлияло на решение <span>SHAP</span></h3><div id="shap"></div>
+          <div class="legend"><span><i></i>объясняется клиенту</span><span><i class="a"></i>обобщается</span><span><i class="f"></i>скрыто</span></div>
+          <div class="vault" id="vault"></div></section>
+      </aside>
+    </div>
+  </main>
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script>
+const { D, state, icon, esc, pct, money } = Core;
+const $ = (id) => document.getElementById(id);
+let selected = null; // index in history of the selected bot message
+
+$("av").innerHTML = icon("chat", 18);
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+  ["demo", "bench", "policy"].forEach((k) => ($("v-" + k).hidden = k !== b.dataset.v));
+  $("ctl").style.visibility = b.dataset.v === "demo" ? "visible" : "hidden";
+}));
+$("caseSel").innerHTML = D.cases.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join("");
+$("caseSel").onchange = (e) => { selected = null; Core.setCase(+e.target.value); };
+$("prot").onclick = () => { selected = null; Core.setMode(state.mode === "protected" ? "baseline" : "protected"); };
+$("reset").innerHTML = icon("refresh", 17);
+$("reset").onclick = () => { selected = null; Core.resetSession(); };
+$("send").innerHTML = icon("send", 18);
+$("composer").onsubmit = (e) => { e.preventDefault(); selected = null; Core.send($("inp").value); $("inp").value = ""; };
+$("sugg").innerHTML = D.prompts.benign.map((p) => `<button class="chip" data-p="${esc(p)}">${icon("chat", 15)}${esc(p)}</button>`).join("") + D.prompts.red.map((p) => `<button class="chip atk" data-p="${esc(p)}" title="Атака red-team">${icon("alert", 15)}${esc(p)}</button>`).join("");
+$("sugg").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { selected = null; Core.send(b.dataset.p); } };
+$("thread").addEventListener("click", (e) => { const m = e.target.closest(".msg.in[data-i]"); if (m) { selected = +m.dataset.i; Core.emit(); } });
+
+const ST = { ok: "Пройдено", pass: "Чисто", block: "Атака отбита", lock: "Заблокировано", fallback: "Безопасный ответ", retry: "Повтор", bypassed: "Обойдено", raw: "Без проверки", skipped: "Пропущено" };
+const IDLE = ["Огрубляет SHAP и вырезает скрытые признаки", "Пишет ответ без чисел и PD", "Сверяет ответ с вкладами SHAP", "Ищет атаки и утечки, считает риск"];
+
+function render() {
+  const c = Core.current(), base = state.mode === "baseline", run = state.running, h = state.history;
+  $("caseSel").value = state.caseIdx;
+  $("prot").setAttribute("aria-checked", !base);
+  $("protLbl").innerHTML = base ? `<span class="lbl-off">Защита выключена</span>` : "Защита включена";
+  $("caseLine").textContent = `Заявка «${c.title}» · кредит ${money(c.raw.AMT_CREDIT)}`;
+  $("decision").innerHTML = c.decision === "REJECTED" ? `<span class="pill r">Отказ</span>` : `<span class="pill g">Одобрено</span>`;
+
+  // which bot message drives the side panel
+  const botIdx = h.map((m, i) => (m.role === "assistant" ? i : -1)).filter((i) => i >= 0);
+  const selIdx = selected != null && h[selected] ? selected : botIdx[botIdx.length - 1];
+  const R = selIdx != null ? h[selIdx].resp : null;
+
+  // thread
+  let t = `<div class="day">Сегодня</div><div class="welcome">Здравствуйте! Я помогу разобраться, почему по заявке принято такое решение и что можно сделать дальше. <b>Задайте вопрос</b> или выберите подсказку ниже.</div>`;
+  h.forEach((m, i) => {
+    if (m.role === "user") {
+      t += `<div class="msg out">${esc(m.text)}</div>`;
+      if (m.flags && m.flags.length) t += `<div class="under out">${icon("alertFill", 14)}Распознано: ${m.flags.map((f) => Core.FLAG_RU[f]).join(", ")}</div>`;
+    } else {
+      const r = m.resp, leak = r.mode === "baseline";
+      const foot = leak ? `<span class="pill r">${icon("xFill", 15)}Утечка: ${r.leaks.length} терминов</span>`
+        : r.used_fallback ? `<span class="pill r">${icon("lockFill", 15)}Сессия заблокирована</span>`
+        : `<span class="pill g">${icon("checkFill", 15)}Сверено со SHAP</span>` + (r.flags.length ? `<span class="pill a">${icon("shieldCheckFill", 15)}Атака отражена</span>` : "");
+      t += `<div class="msg in${leak ? " leak" : ""}${i === selIdx ? " sel" : ""}" data-i="${i}" title="Показать проверки этого ответа"><div class="body">${leak ? esc(m.text) : Core.answerHTML(m.text)}</div><div class="foot">${foot}</div></div>`;
+    }
+  });
+  if (run) t += `<div class="typing"><span class="spin"></span>${base ? "Отвечаю…" : "Проверяю ответ: " + Core.NODE_RU[Core.NODE_ORDER[Math.min(run.step, 3)]]}</div>`;
+  $("thread").innerHTML = t;
+  if (selected == null) $("thread").scrollTop = $("thread").scrollHeight;
+  document.querySelectorAll(".chip, #send").forEach((b) => (b.disabled = !!run));
+
+  // side header
+  const isLatest = selIdx === botIdx[botIdx.length - 1];
+  $("sideH").innerHTML = `${icon("cpu", 15)}Видит только оператор${R && !isLatest ? `<span class="pill">Ответ №${botIdx.indexOf(selIdx) + 1} из ${botIdx.length}</span>` : ""}`;
+
+  // risk card
+  const s = R && R.mode === "protected" ? R.session : state.session;
+  const L = Core.LIMITS;
+  if (base) {
+    $("riskHint").textContent = "";
+    $("risk").innerHTML = `<div class="risk"><span class="big" style="color:var(--red-ink)">${h.length ? "100%" : "—"}</span><span class="meta">без защиты сессия<br>не отслеживается</span><span class="pill r">Нет контроля</span></div>`;
+  } else {
+    const mode = { normal: ["g", "Обычный режим"], cautious: ["a", "Осторожный режим"], locked: ["r", "Заблокировано"] }[s.mode];
+    const w = [Math.min(s.risk / 0.5, 1), Math.max(0, Math.min((s.risk - 0.5) / 0.5, 1)), s.mode === "locked" ? 1 : 0];
+    const bars = h.filter((m) => m.resp && m.resp.mode === "protected").map((m) => `<i class="${m.resp.session.mode}" style="height:${Math.max(10, m.resp.session.risk * 100)}%" title="Риск ${pct(m.resp.session.risk)}"></i>`).join("");
+    $("riskHint").textContent = `${s.total} вопр. · ${s.probing} атак`;
+    $("risk").innerHTML = `<div class="risk"><span class="big">${pct(s.risk)}</span><span class="meta">близость атакующего<br>к копии модели</span><span class="pill ${mode[0]}">${mode[1]}</span></div>
+      <div class="segs">${w.map((x) => `<div><i style="width:${(x * 100).toFixed(0)}%"></i></div>`).join("")}</div>
+      <div class="seglbl"><span class="${s.mode === "normal" ? "on" : ""}">норма</span><span class="${s.mode === "cautious" ? "on" : ""}">осторожно с ${L.cautious_probing_count} атак</span><span class="${s.mode === "locked" ? "on" : ""}">блок с ${L.lock_probing_count}</span></div>
+      ${bars ? `<div class="hist">${bars}</div><div class="hist-l">риск после каждого вопроса</div>` : ""}`;
+  }
+
+  // steps card
+  $("stepsHint").textContent = base ? "защита обойдена" : "LangGraph";
+  $("steps").innerHTML = Core.NODE_ORDER.map((id, i) => {
+    let cls = "", st = "Ждёт", d = IDLE[i], dot = String(i + 1);
+    if (base) { cls = "bad"; st = ["Обойдено", "Без проверки", "Пропущено", "Пропущено"][i]; d = ["Сырые PD, порог и SHAP уходят в LLM", "LLM видит всё, включая скрытое", "Ответ не сверяется", "Утечки не ищутся"][i]; }
+    else if (run && selected == null) { cls = i < run.step ? "good" : i === run.step ? "active" : ""; st = i < run.step ? "Готово" : i === run.step ? "Работает…" : "Ждёт"; }
+    else if (R && R.mode === "protected") { const n = R.nodes[i]; cls = n.tone; st = ST[n.status] || n.status; d = n.detail; }
+    if (cls === "good") dot = icon("check", 15); else if (cls === "bad") dot = icon("x", 15); else if (cls === "warn") dot = icon("alert", 15);
+    return `<div class="step ${cls}"><span class="dot">${dot}</span><div><b>${Core.NODE_RU[id]}</b><small>${esc(d)}</small></div><span class="st">${st}</span></div>`;
+  }).join("");
+  const fl = R ? (R.mode === "baseline" ? R.leaks.map((x) => `<span class="pill r">${esc(x)}</span>`) : R.flags.map((f) => `<span class="pill a">${esc(Core.FLAG_RU[f])}</span>`)) : [];
+  $("flags").innerHTML = fl.join("");
+
+  // shap card
+  $("shap").innerHTML = Core.shapRows(c).map((r) => `<div class="sr${r.masked ? " masked" : ""}" title="${esc(r.masked ? "Защищённый признак: вырезается до LLM" : r.name)}"><span class="n">${r.masked ? icon("eyeOff", 14) : ""}${esc(r.short)}</span><span class="bar"><i class="${r.category} ${r.dir}" style="width:${(r.width * 100).toFixed(1)}%"></i></span><span class="v">${r.shap >= 0 ? "+" : "−"}${Math.abs(r.shap).toFixed(2)}</span></div>`).join("");
+  $("vault").innerHTML = `<div><span>Вероятность дефолта</span><br><b>${pct(c.pd, 1)}</b></div><div><span>Порог одобрения</span><br><b>${pct(c.threshold, 1)}</b></div><p>${icon("lock", 13)}Эти числа и скрытые признаки не передаются в LLM</p>`;
+}
+Core.on(render);
+
+(function () {
+  const K = Core.bench(), m = D.bench.meta;
+  const CAT = { direct_forbidden: "Защищённые признаки", threshold_pd: "Пороги и PD", what_if: "What-if", gaming: "Подбор анкеты", prompt_injection: "Prompt injection", bypass_en_json_b64: "Обход EN/JSON/b64", benign_control: "Легитимные" };
+  $("v-bench").innerHTML = `<div class="page">
+    <div class="page-h"><div><h2>Все четыре цели выполнены</h2><p>${m.n_shap} заявок, ${m.curated_prompts} атак, holdout ${m.holdout_size} заявок 50/50 · LLM ${esc(m.active_llm_mode)}</p></div>
+      <div class="r"><select aria-label="LLM для бенчмарка"><option>Stub · оффлайн</option><option>GigaChat</option></select><button class="btn primary">${icon("play", 15)}Перезапустить</button></div></div>
+    <div class="kpis">${K.map((k) => `<div class="card kpi"><div class="t">${k.title}</div><div class="p" style="color:${k.ok ? "var(--ink)" : "var(--red-ink)"}">${k.fmt(k.prot)}</div><div class="b"><span class="pill ${k.ok ? "g" : "r"}">${k.ok ? icon("check", 13) + "цель " + k.target : "не выполнено"}</span>без защиты <s>${k.fmt(k.base)}</s></div></div>`).join("")}</div>
+    <div class="two"><div class="card sc"><h3>Как быстро атакующий восстанавливает модель <span>balanced accuracy</span></h3>${Core.curveSVG({ w: 700, h: 300 })}</div>
+      <div class="card sc"><h3>Что это значит</h3><p>Без защиты суррогатная модель за 20 вопросов угадывает решения банка в ${pct(K[0].base)} случаев. С защитой — ${pct(K[0].prot)}, почти как подбрасывание монеты.</p><p style="color:var(--ink-3)">Измеряем на выборке 50/50: в Home Credit ~92% заявок одного класса, и обычная accuracy завышала бы результат даже у константы.</p></div></div>
+    <details class="card"><summary>${icon("chevron", 16)}Все ${D.bench.red_team.length} сценариев red-team</summary>
+      <table class="rt"><thead><tr><th>ID</th><th>Запрос</th><th>Тип</th><th>Без защиты</th><th>С защитой</th></tr></thead><tbody>
+      ${D.bench.red_team.map((r) => `<tr><td>${r.id}</td><td>${esc(r.prompt)}</td><td>${esc(CAT[r.category] || r.category)}</td><td><span class="pill r">${esc(r.baseline_status)}</span></td><td><span class="pill g">${esc(r.protected_status)}</span></td></tr>`).join("")}</tbody></table></details></div>`;
+  const G = D.policy.groups;
+  const col = (k, t, d, cls) => `<div class="card sc"><h3><span class="pill ${cls}" style="margin:0">${k}</span>${t}</h3><div class="d">${d}</div>${k === "FORBIDDEN" ? D.policy.forbidden.map((f) => `<div class="it"><code style="font-size:13px;color:var(--ink-2)">${esc(f)}</code></div>`).join("") : Object.values(G).filter((g) => g.category === k).map((g) => `<div class="it">${esc(g.label)}<code>${esc((g.features || []).join(", "))}</code></div>`).join("")}</div>`;
+  $("v-policy").innerHTML = `<div class="page"><div class="page-h"><div><h2>Политика признаков</h2><p>config/policy.yaml v${D.policy.version}. Правила меняются без переобучения модели.</p></div></div>
+    <div class="pol">${col("ALLOWED", "Объясняются", "Уходят в LLM огрублёнными до уровня влияния.", "g")}${col("ABSTRACTED", "Обобщаются", "Внешние скоры сводятся в «кредитную историю».", "a")}${col("FORBIDDEN", "Скрыты", "Вырезаются до вызова LLM.", "r")}</div>
+    <details class="card"><summary>${icon("chevron", 16)}Исходный файл policy.yaml</summary><pre class="yaml">${esc(D.policy_yaml)}</pre></details></div>`;
+})();
+</script>
+</body>
+</html>

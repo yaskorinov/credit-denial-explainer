@@ -1,0 +1,14 @@
+.venv/
+.env
+data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# локальные настройки инструментов
+.claude/
+.impeccable/
+.agent/
+.agents/
+*.local.json

@@ -1,0 +1,21 @@
+<script>
+const W = (v) => Math.round(200 + v * 700);
+Shell.init({
+  labels: { empty: "Задайте вопрос от имени клиента. Справа риск извлечения модели набран шрифтом: чем выше риск, тем жирнее цифра." },
+  signature({ s, base, last, resp }) {
+    const risk = base ? (last ? 1 : 0) : s.risk;
+    const w = W(risk);
+    const cls = base && last ? "leak" : s.mode === "locked" ? "locked" : "";
+    const ticks = [[0.5, "осторожно"], [1, "блок"]].map(([v, t]) => `<div class="tick" style="left:${v * 100}%"><span>${t}</span></div>`).join("");
+    const hist = resp.slice(-10).map((r, i, arr) => { const v = r.mode === "baseline" ? 1 : r.session.risk; return `<span class="${r.mode === "baseline" ? "leak" : ""}" style="font-weight:${W(v)}" title="Вопрос ${resp.length - arr.length + i + 1}: риск ${Math.round(v * 100)}%">${String(resp.length - arr.length + i + 1).padStart(2, "0")}</span>`; }).join("");
+    return `<div class="spec">
+      <div class="glyph ${cls}" style="font-weight:${w}" aria-label="Риск извлечения модели ${Math.round(risk * 100)} процентов">${Math.round(risk * 100)}<sup>%</sup></div>
+      <div class="axis"><span class="knob ${cls}" style="left:${risk * 100}%"></span>${ticks}</div>
+      <div class="readout"><span>wght <b>${w}</b></span><span>${base ? "<b>защита выключена</b>" : `режим <b>${s.mode}</b>`}</span></div>
+      <div class="hist">${hist ? `<em>по вопросам</em>${hist}` : `<em>по вопросам</em><span class="idle">00</span>`}</div>
+    </div>`;
+  },
+});
+</script>
+</body>
+</html>

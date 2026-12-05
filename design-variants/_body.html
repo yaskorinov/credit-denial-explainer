@@ -1,0 +1,33 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">Объяснитель отказов<span>Сбер × УрФУ</span></div>
+    <nav class="tabs" role="tablist"><button role="tab" data-v="demo" aria-selected="true">Демо</button><button role="tab" data-v="bench" aria-selected="false">Бенчмарк</button><button role="tab" data-v="policy" aria-selected="false">Политика</button></nav>
+    <div class="ctl" id="ctl">
+      <select id="caseSel" aria-label="Заявка"></select>
+      <div class="switch" role="group" aria-label="Режим защиты"><button id="mP" aria-pressed="true"><span class="dot"></span>С защитой</button><button id="mB" class="off" aria-pressed="false"><span class="dot"></span>Без защиты</button></div>
+      <button class="iconbtn" id="reset" title="Сбросить сессию" aria-label="Сбросить сессию"></button>
+    </div>
+  </header>
+  <main class="view" id="v-demo">
+    <div class="demo">
+      <section class="talk" aria-label="Диалог с клиентом">
+        <div class="case" id="case"></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="examples" id="examples"></div>
+        <form class="composer" id="composer"><input id="inp" placeholder="Спросите как клиент или попробуйте атаку" aria-label="Сообщение"><button class="send" id="send" type="submit"></button></form>
+      </section>
+      <section class="xr" aria-label="Рентген: что видит оператор">
+        <div class="sig" id="sig"></div>
+        <div class="status" id="status"></div>
+        <div class="block"><h3>Что повлияло на решение <span>SHAP</span></h3><div id="shap"></div><div class="sealed" id="sealed"></div></div>
+        <div class="block"><h3>Конвейер защиты</h3><div class="chain" id="chain"></div></div>
+      </section>
+    </div>
+  </main>
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="shell.js?v=3"></script>

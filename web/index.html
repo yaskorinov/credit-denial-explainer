@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объяснитель кредитных отказов · СБЕР × УрФУ</title>
+<script>
+  // Apply the theme before first paint to avoid a light flash in dark mode.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="icon" href="brand/sber-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="brand/sber-logo.svg" alt="СБЕР" width="96" height="28">
+      <span class="brand-div" aria-hidden="true"></span>
+      <div><b>Объяснитель отказов</b><small>совместно с УрФУ</small></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" data-view="chat" aria-selected="true">Чат</button>
+      <button role="tab" data-view="bench" aria-selected="false">Бенчмарк</button>
+      <button role="tab" data-view="policy" aria-selected="false">Политика</button>
+    </nav>
+    <div class="top-r">
+      <span class="conn" id="conn" role="status"><i></i><span id="connText"><b>Подключение…</b></span></span>
+      <button class="iconbtn" id="themeBtn" type="button"></button>
+    </div>
+  </header>
+
+  <main class="view" id="view-chat">
+    <div class="demo">
+      <section class="card chat" aria-label="Чат с клиентом">
+        <div class="chat-h">
+          <span class="avatar" id="avatar"></span>
+          <div class="who"><b>Помощник по заявке</b><small id="caseLine"></small></div>
+          <div class="r">
+            <label class="sr-only" for="caseSel">Заявка</label>
+            <select id="caseSel"></select>
+            <button class="btn ghost" id="customBtn" type="button"></button>
+          </div>
+        </div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="sugg" id="sugg" aria-label="Быстрые вопросы"></div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="input">Сообщение</label>
+          <input id="input" autocomplete="off" maxlength="2000" placeholder="Напишите вопрос о решении по заявке">
+          <button class="send" id="send" type="submit" aria-label="Отправить"></button>
+        </form>
+      </section>
+
+      <aside class="side" aria-label="Техническая информация для оператора">
+        <div class="side-h" id="sideH"></div>
+        <section class="card sc" aria-label="Управление демо">
+          <div class="ctlrow">
+            <div class="lbl">Защита LangGraph<small id="protHint"></small></div>
+            <button class="switch push" id="protSwitch" role="switch" aria-checked="true" aria-label="Защита LangGraph"></button>
+          </div>
+          <div class="ctlrow">
+            <div class="lbl">Модель</div>
+            <div class="seg push" id="llmSeg" role="group" aria-label="Режим LLM">
+              <button data-llm="auto" aria-pressed="true">Авто</button>
+              <button data-llm="stub" aria-pressed="false">Stub</button>
+              <button data-llm="gigachat" aria-pressed="false">GigaChat</button>
+            </div>
+          </div>
+          <div class="keyline" id="keyline"></div>
+        </section>
+        <section class="card sc" aria-label="Риск извлечения модели"><h3>Риск извлечения модели <span id="riskHint"></span></h3><div id="risk"></div></section>
+        <section class="card xtabs" aria-label="Детали ответа">
+          <div class="seg" role="tablist" id="xtabSeg">
+            <button role="tab" data-x="checks" aria-pressed="true">Проверки</button>
+            <button role="tab" data-x="shap" aria-pressed="false">Признаки</button>
+            <button role="tab" data-x="llm" aria-pressed="false">Что видит LLM</button>
+          </div>
+          <div class="xbody" id="xbody"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <main class="view" id="view-bench" hidden></main>
+  <main class="view" id="view-policy" hidden></main>
+</div>
+
+<div id="sheetRoot"></div>
+
+<script src="icons/solar.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

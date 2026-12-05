@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шрифт — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+:root {
+  --bg: #F6F6F3; --raise: #EDEDE8; --ink: #121212; --ink-2: #3D3D3A; --ink-3: #6B6B66;
+  --hair: #E0E0DA; --hair-2: #C9C9C2;
+  --accent: #21A038; --accent-ink: #fff; --focus: #21A038;
+  --green: #21A038; --green-ink: #137A2A; --yellow: #E0A800; --warn-ink: #8A6400;
+  --red: #E0182D; --red-ink: #B8102A;
+  --sans: "Onest", -apple-system, sans-serif; --num: "Unbounded", sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --r: 999px; --r-pill: 999px;
+}
+.case .no { font-weight: 300; }
+.k .p { font-weight: 300; }
+.brand { font-family: var(--num); font-weight: 500; font-size: 14px; letter-spacing: -0.01em; }
+.status .risk { display: none; }
+.block h3, .status .lbl, .sealed, .nd .s, .sr .v, .case .t small { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
+.ex { font-size: 13px; }
+
+/* Signature: extraction risk sets the weight of the specimen. Hairline when safe, black when locked. */
+.spec { position: relative; height: 290px; display: flex; flex-direction: column; justify-content: flex-end; }
+.spec .glyph { font-family: var(--num); font-size: 168px; line-height: .86; letter-spacing: -0.045em; transition: font-weight .7s cubic-bezier(.2,.8,.2,1), color .3s; font-variation-settings: normal; }
+.spec .glyph sup { font-size: .32em; letter-spacing: 0; vertical-align: .95em; margin-left: .06em; font-weight: inherit; }
+.spec .glyph.leak { color: var(--red); }
+.spec .glyph.locked { color: var(--ink); }
+.readout { display: flex; gap: 18px; font: 12px var(--mono); color: var(--ink-3); margin-top: 14px; flex-wrap: wrap; }
+.readout b { color: var(--ink); font-weight: 500; }
+.axis { position: relative; height: 18px; margin-top: 10px; }
+.axis::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: 1px solid var(--hair-2); }
+.axis .tick { position: absolute; top: 2px; height: 13px; border-left: 1px solid var(--ink-3); }
+.axis .tick span { position: absolute; top: 14px; left: -20px; width: 40px; text-align: center; font: 11px var(--mono); color: var(--ink-3); }
+.axis .knob { position: absolute; top: 2px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: var(--ink); transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.axis .knob.leak { background: var(--red); }
+.hist { display: flex; gap: 14px; align-items: baseline; margin-top: 26px; min-height: 40px; }
+.hist span { font-family: var(--num); font-size: 30px; line-height: 1; letter-spacing: -0.03em; }
+.hist span.leak { color: var(--red); }
+.hist span.idle { color: var(--hair-2); font-weight: 200; }
+.hist em { font: 12px var(--mono); color: var(--ink-3); font-style: normal; margin-right: 4px; }
+</style>
+</head>
+<body>

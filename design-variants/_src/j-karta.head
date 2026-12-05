@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+:root {
+  --bg: #EAF2F1; --raise: #DEEAE8; --ink: #2C2E2A; --ink-2: #474A44; --ink-3: #6C6E66;
+  --hair: #D3E0DE; --hair-2: #B5C6C3;
+  --accent: #21A038; --accent-ink: #fff; --focus: #2BA0FF;
+  --green: #21A038; --green-ink: #137A2A; --yellow: #E8C500; --warn-ink: #7A6500;
+  --red: #FF5A45; --red-ink: #C4301E; --coral: #FF705D; --blue: #2BA0FF; --lilac: #EBC1FF; --capsule: #F5E211;
+  --bar-allowed: #21A038;
+  --sans: "Rubik", -apple-system, sans-serif; --num: "Rubik", sans-serif;
+  --r: 999px; --r-pill: 999px;
+}
+.brand, .case .no, .status .risk, .k .p, .page h2 { font-weight: 500; letter-spacing: -0.03em; }
+.case .no, .k .p { letter-spacing: -0.06em; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--green); }
+.switch button[aria-pressed="true"] { background: var(--ink); }
+.ex { background: #fff; border-color: transparent; }
+.ex:hover { border-color: var(--ink); }
+.sig { padding: 12px 20px 0; }
+
+/* Signature: the policy as a guide map. Land is what may be explained, the coral lobe is closed territory,
+   and every question is pinned on the map where it landed. */
+.map svg { width: 100%; height: 320px; display: block; }
+.lobe { transition: fill .3s; }
+.lobe.allowed { fill: var(--green); }
+.lobe.abstracted { fill: var(--capsule); }
+.lobe.forbidden { fill: var(--coral); }
+.hole { fill: var(--bg); }
+.dim .lobe.allowed, .dim .lobe.abstracted { fill: #BFCCCA; }
+.dim ~ .lname.w, .dim ~ .lsub.w { fill: var(--ink); }
+.flood .hole { fill: var(--coral); }
+.lname { font: 500 22px var(--sans); letter-spacing: -0.04em; }
+.lname.w { fill: #fff; } .lname.k { fill: var(--ink); }
+.lsub { font: 400 13px var(--sans); }
+.lsub.w { fill: #E4F5E8; } .lsub.k { fill: var(--ink-2); }
+.cap rect { rx: 15; }
+.cap text { font: 500 13px var(--sans); }
+.cap.y rect { fill: var(--capsule); } .cap.y text { fill: var(--ink); }
+.cap.b rect { fill: var(--blue); } .cap.b text { fill: #fff; }
+.cap.r rect { fill: var(--ink); } .cap.r text { fill: #fff; }
+.cap circle { fill: #fff; }
+.pin { fill: var(--ink); }
+.cap.new { animation: drop .4s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center bottom; }
+@keyframes drop { from { transform: translateY(-14px) scale(.8); opacity: 0; } }
+</style>
+</head>
+<body>

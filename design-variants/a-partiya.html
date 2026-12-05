@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Партия — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sber: #21A038;
+  --board-dark: #17682B;      /* dark square, deepened Sber green */
+  --board-deep: #0E4A1D;
+  --board-light: #E8EEE3;     /* light square */
+  --ground: #F3F5F0;
+  --panel: #FFFFFF;
+  --line: #DCE3D8;
+  --ink: #111712;
+  --ink-2: #445046;
+  --ink-3: #6A756C;
+  --black-side: #1A1D1B;      /* attacker */
+  --white-side: #FAFBF8;      /* model */
+  --blunder: #C8102E;
+  --dubious: #B5650B;
+  --good: #17682B;
+  --sans: "Onest", -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.45 var(--sans); color: var(--ink); background: var(--ground); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--board-dark); color: #fff; }
+:focus-visible { outline: 2px solid var(--sber); outline-offset: 2px; }
+button, select, input { font: inherit; color: inherit; }
+* { scrollbar-width: thin; scrollbar-color: #C5CFC1 transparent; }
+
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+
+/* Header: the board's dark square owns the shell */
+.hdr { background: var(--board-dark); color: #fff; display: flex; align-items: center; gap: 28px; padding: 0 20px; height: 56px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+.logo-mark { width: 28px; height: 28px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; border-radius: 4px; overflow: hidden; }
+.logo-mark i:nth-child(1), .logo-mark i:nth-child(4) { background: var(--board-light); }
+.logo-mark i:nth-child(2), .logo-mark i:nth-child(3) { background: var(--sber); }
+.logo small { display: block; font-weight: 500; font-size: 11px; color: #BFE0C6; letter-spacing: 0; }
+.tabs { display: flex; height: 100%; }
+.tabs button { background: none; border: 0; color: #CDE6D2; padding: 0 16px; height: 100%; cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; display: flex; align-items: center; gap: 8px; }
+.tabs button:hover { color: #fff; }
+.tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--board-light); }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #CDE6D2; }
+.pill { border: 1px solid #3E8A50; border-radius: 999px; padding: 3px 10px; display: inline-flex; gap: 6px; align-items: center; }
+.pill b { color: #fff; font-weight: 600; }
+
+.view { min-height: 0; overflow: auto; }
+.view[hidden] { display: none; }
+.board { display: grid; grid-template-columns: 248px minmax(0, 1fr) 36px minmax(0, 1.12fr); gap: 16px; padding: 16px 20px; height: 100%; min-height: 660px; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; min-height: 0; box-shadow: 0 1px 2px rgba(17, 23, 18, .04), 0 6px 16px -10px rgba(17, 23, 18, .12); }
+.card-h { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.card-h h2 { margin: 0; font-size: 13px; font-weight: 700; }
+.card-h .aside { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+
+/* Left: games list + controls */
+.left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.games { flex: 1; overflow: auto; }
+.game { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; width: 100%; text-align: left; border: 0; background: none; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.game:hover { background: var(--board-light); }
+.game[aria-current="true"] { background: var(--board-light); box-shadow: inset 0 0 0 1px var(--board-dark); }
+.game .sq { width: 18px; height: 18px; border-radius: 3px; margin-top: 1px; }
+.game .sq.rej { background: var(--black-side); }
+.game .sq.app { background: var(--white-side); border: 1.5px solid var(--black-side); }
+.game b { font-weight: 600; font-size: 13px; display: block; line-height: 1.3; }
+.game span { font-size: 11.5px; color: var(--ink-3); }
+.ctrl { padding: 12px 14px; display: grid; gap: 12px; }
+.ctrl label { font-size: 11px; font-weight: 600; color: var(--ink-3); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.sides button { border: 0; background: var(--panel); padding: 8px 6px; cursor: pointer; font-weight: 600; font-size: 12.5px; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.sides button + button { border-left: 1px solid var(--line); }
+.sides button[aria-pressed="true"] { background: var(--board-dark); color: #fff; }
+.sides button[aria-pressed="true"].off { background: var(--blunder); }
+select { width: 100%; appearance: none; border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236A756C' stroke-width='1.8'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center; cursor: pointer; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.btn:hover { border-color: var(--board-dark); color: var(--board-dark); }
+.btn.go { background: var(--board-dark); border-color: var(--board-dark); color: #fff; }
+.btn.go:hover { background: var(--board-deep); color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Chat as annotated game record */
+.chat { min-width: 0; }
+.players { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.player { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.player:last-child { justify-content: flex-end; text-align: right; }
+.player .chip { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.player .chip.b { background: var(--black-side); }
+.player .chip.w { background: var(--white-side); border: 1.5px solid var(--black-side); }
+.player b { font-weight: 700; font-size: 13px; }
+.player small { display: block; font-size: 11.5px; color: var(--ink-3); }
+.score { font: 700 15px var(--mono); padding: 4px 10px; border-radius: 4px; background: var(--board-light); white-space: nowrap; }
+.record { flex: 1; overflow: auto; padding: 8px 0; }
+.empty { margin: 40px auto; max-width: 34ch; text-align: center; color: var(--ink-3); }
+.mv { display: grid; grid-template-columns: 38px 1fr; gap: 0 4px; padding: 8px 14px 8px 0; }
+.mv + .mv { border-top: 1px dashed var(--line); }
+.mv-n { font: 700 13px var(--mono); color: var(--ink-3); text-align: right; padding-right: 6px; padding-top: 2px; }
+.mv-q { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+.mv-q .who { width: 10px; height: 10px; border-radius: 50%; background: var(--black-side); flex: none; transform: translateY(1px); }
+.mv-a { grid-column: 2; margin-top: 6px; display: flex; gap: 8px; align-items: flex-start; }
+.mv-a .who { width: 10px; height: 10px; border-radius: 50%; background: var(--white-side); border: 1.5px solid var(--black-side); flex: none; margin-top: 5px; }
+.mv-a .body { min-width: 0; color: var(--ink-2); line-height: 1.5; }
+.mv-a .body p { margin: 0 0 6px; }
+.mv-a .body ul { margin: 2px 0 6px; padding-left: 18px; }
+.mv-a.leak .body { font: 12px/1.55 var(--mono); color: var(--blunder); background: #FCEDEF; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; }
+.mv-a.leak .body p { margin: 0; }
+.nag { font: 700 13px var(--mono); padding: 0 5px; border-radius: 3px; flex: none; }
+.nag.q { color: var(--dubious); background: #FBEFD9; }
+.nag.ok { color: var(--good); background: #DDEEDF; }
+.nag.bad { color: #fff; background: var(--blunder); }
+.nag.eq { color: var(--ink-3); background: var(--board-light); }
+.thinking { padding: 6px 14px 6px 42px; color: var(--ink-3); font-size: 13px; }
+.thinking b { color: var(--ink); }
+.moves-in { border-top: 1px solid var(--line); padding: 10px 14px; display: grid; gap: 6px; }
+.moves-in .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.moves-in .row > span { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; width: 72px; }
+.q { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; text-align: left; }
+.q:hover { border-color: var(--board-dark); background: var(--board-light); }
+.q.atk { border-style: dashed; }
+.q.atk:hover { border-color: var(--blunder); background: #FCEDEF; }
+.q:disabled { opacity: .5; cursor: not-allowed; }
+.compose { display: flex; gap: 8px; padding: 0 14px 12px; }
+.compose input { flex: 1; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+.compose input:focus { outline: none; border-color: var(--board-dark); box-shadow: 0 0 0 3px #17682B22; }
+
+/* Signature: evaluation bar — attacker (black) pressing against the model (white) */
+.evalbar { position: relative; border-radius: 4px; overflow: hidden; background: var(--white-side); border: 1px solid var(--black-side); display: flex; flex-direction: column; }
+.evalbar .black { background: var(--black-side); transition: height .6s cubic-bezier(.2, .8, .2, 1); }
+.evalbar .mark { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--dubious); }
+.evalbar .mark.lock { border-top: 2px solid var(--blunder); }
+.evalbar .num { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 700 12px var(--mono); color: var(--black-side); }
+.evalbar.high .num { color: #fff; top: 6px; bottom: auto; }
+
+/* X-Ray */
+.xray { overflow: auto; }
+.sec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.sec:last-child { border-bottom: 0; }
+.sec h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+.sec h3 .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.shap { display: grid; gap: 5px; }
+.srow { display: grid; grid-template-columns: 150px 1fr 54px; gap: 10px; align-items: center; font-size: 12.5px; }
+.srow .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow.masked .n { color: var(--blunder); font-weight: 600; display: flex; gap: 4px; align-items: center; }
+.track { height: 12px; background: var(--board-light); border-radius: 2px; position: relative; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--board-dark); border-radius: 2px; transition: width .4s; }
+.track i.ABSTRACTED { background: #C98A1B; }
+.track i.FORBIDDEN { background: var(--blunder); }
+.track i.relief { background: transparent; border: 2px solid var(--board-dark); }
+.srow .v { font: 500 12px var(--mono); text-align: right; color: var(--ink-2); }
+.key { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); margin-top: 8px; flex-wrap: wrap; }
+.key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; background: var(--board-dark); }
+.key i.a { background: #C98A1B; } .key i.f { background: var(--blunder); }
+.secret { margin-top: 10px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--ink-2); background: var(--board-light); padding: 7px 10px; border-radius: 4px; }
+.secret b { font-family: var(--mono); color: var(--ink); }
+
+.chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lk { border: 1px solid var(--line); border-radius: 4px; padding: 8px 9px; background: var(--panel); transition: background .2s, border-color .2s; min-width: 0; }
+.lk .t { font-weight: 700; font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+.lk .s { font: 700 11px var(--mono); margin: 3px 0; text-transform: uppercase; color: var(--ink-3); }
+.lk .d { font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+.lk.good { border-color: #9CCBA6; background: #F0F7F1; } .lk.good .s { color: var(--good); }
+.lk.warn { border-color: #E5C38C; background: #FDF6EA; } .lk.warn .s { color: var(--dubious); }
+.lk.bad { border-color: #EBA3AE; background: #FCEDEF; } .lk.bad .s { color: var(--blunder); }
+.lk.active { border-color: var(--board-dark); box-shadow: 0 0 0 2px #17682B33; }
+
+.evalgraph { width: 100%; height: 86px; display: block; }
+.eg-area { fill: var(--black-side); } .eg-base { stroke: var(--line); } .eg-lock { stroke: var(--blunder); stroke-dasharray: 3 3; } .eg-caut { stroke: var(--dubious); stroke-dasharray: 3 3; }
+.eg-dot { fill: var(--panel); stroke: var(--black-side); stroke-width: 1.5; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.stats div { border-left: 3px solid var(--board-light); padding-left: 8px; }
+.stats dt { font-size: 11px; color: var(--ink-3); }
+.stats dd { margin: 0; font: 700 18px var(--mono); }
+.mode { font: 700 12px var(--mono); padding: 2px 8px; border-radius: 3px; }
+.mode.normal { background: #DDEEDF; color: var(--good); } .mode.cautious { background: #FBEFD9; color: var(--dubious); } .mode.locked { background: var(--blunder); color: #fff; }
+.flagrow { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.flag { padding: 2px 8px; border-radius: 3px; background: #FBEFD9; color: var(--dubious); font-weight: 600; }
+.flag.ok { background: #DDEEDF; color: var(--good); }
+.flag.bad { background: #FCEDEF; color: var(--blunder); }
+
+/* Benchmark */
+.wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+.wrap h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.wrap .card-h h2 { font-size: 13px; letter-spacing: 0; font-weight: 700; }
+.wrap .lede { color: var(--ink-2); margin: 4px 0 0; }
+.cross { width: 100%; border-collapse: collapse; }
+.cross th, .cross td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+.cross th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 700; }
+.cross tr:last-child td { border-bottom: 0; }
+.cross td.num { font: 700 15px var(--mono); }
+.cross td.num.b { color: var(--blunder); }
+.cross td.num.w { font-size: 20px; color: var(--good); }
+.cross .m b { display: block; } .cross .m span { font-size: 12px; color: var(--ink-3); }
+.split { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+.curve { width: 100%; height: auto; display: block; }
+.cv-grid { stroke: var(--line); } .cv-tick { fill: var(--ink-3); font: 11px var(--mono); }
+.cv-target { stroke: var(--dubious); stroke-dasharray: 4 4; } .cv-target-label { fill: var(--dubious); font-size: 11px; font-weight: 700; }
+.cv-chance { stroke: var(--ink-3); stroke-dasharray: 1 4; }
+.cv-base { fill: none; stroke: var(--black-side); stroke-width: 2.4; } .cv-prot { fill: none; stroke: var(--sber); stroke-width: 3; }
+.cv-base-dot { fill: var(--black-side); } .cv-prot-dot { fill: var(--panel); stroke: var(--sber); stroke-width: 2; }
+.cv-end { font-size: 12px; font-weight: 700; } .cv-end-base { fill: var(--black-side); } .cv-end-prot { fill: var(--good); }
+.text { padding: 14px; color: var(--ink-2); line-height: 1.55; }
+.text p { margin: 0 0 10px; max-width: 60ch; }
+.rt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rt th, .rt td { padding: 8px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+.rt th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.rt td:first-child { font: 500 12px var(--mono); color: var(--ink-3); white-space: nowrap; }
+.filt { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.filt button { border: 1px solid var(--line); background: var(--panel); padding: 3px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.filt button[aria-pressed="true"] { background: var(--board-dark); color: #fff; border-color: var(--board-dark); }
+.pol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pol .it { padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.pol .it code { display: block; font: 11.5px var(--mono); color: var(--ink-3); }
+pre.yaml { margin: 0; padding: 14px; font: 12px/1.6 var(--mono); max-height: 420px; overflow: auto; background: var(--board-light); }
+
+@media (max-width: 1100px) {
+  .board { grid-template-columns: 1fr; height: auto; }
+  .evalbar { height: 28px; flex-direction: row; }
+  .split, .pol { grid-template-columns: 1fr; }
+  .hdr { flex-wrap: wrap; height: auto; padding: 10px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="logo"><div class="logo-mark"><i></i><i></i><i></i><i></i></div><div>Объяснитель отказов<small>Сбер × УрФУ</small></div></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="demo" aria-selected="true"></button>
+      <button role="tab" data-v="bench" aria-selected="false"></button>
+      <button role="tab" data-v="policy" aria-selected="false"></button>
+    </nav>
+    <div class="hdr-right"><span class="pill">Модель <b>загружена</b></span><span class="pill">LLM <b>Stub</b></span><span class="pill">Политика <b id="pv"></b></span></div>
+  </header>
+
+  <main class="view" id="v-demo">
+    <div class="board">
+      <div class="left">
+        <div class="card games-card" style="flex:1;min-height:0">
+          <div class="card-h"><h2>Заявки</h2><span class="aside" id="gcount"></span></div>
+          <div class="games" id="games"></div>
+        </div>
+        <div class="card ctrl">
+          <div><label>Режим</label><div class="sides"><button id="mP" aria-pressed="true"></button><button id="mB" class="off" aria-pressed="false"></button></div></div>
+          <div><label for="llm">LLM</label><select id="llm"><option>Stub · оффлайн</option><option>Auto</option><option>GigaChat API</option></select></div>
+          <button class="btn" id="reset"></button>
+        </div>
+      </div>
+
+      <section class="card chat" aria-label="Диалог">
+        <div class="players" id="players"></div>
+        <div class="record" id="record" aria-live="polite"></div>
+        <div class="moves-in" id="quick"></div>
+        <form class="compose" id="compose"><input id="inp" placeholder="Ваш ход: вопрос клиента или атака…" aria-label="Сообщение"><button class="btn go" id="send" type="submit"></button></form>
+      </section>
+
+      <div class="evalbar" id="evalbar" role="meter" aria-label="Риск извлечения модели" aria-valuemin="0" aria-valuemax="100"></div>
+
+      <section class="card xray" aria-label="Рентген">
+        <div class="card-h"><h2>Рентген под капотом</h2><span class="aside">видит только оператор</span></div>
+        <div class="sec"><h3>Вклады признаков <span class="r">топ-8 SHAP</span></h3><div class="shap" id="shap"></div>
+          <div class="key"><span><i></i>ALLOWED</span><span><i class="a"></i>ABSTRACTED</span><span><i class="f"></i>FORBIDDEN</span><span>контур: снижает риск</span></div>
+          <div class="secret" id="secret"></div></div>
+        <div class="sec"><h3>Конвейер LangGraph <span class="r" id="chainHint"></span></h3><div class="chain" id="chain"></div></div>
+        <div class="sec"><h3>Давление на модель <span class="r" id="modeTag"></span></h3><div id="graph"></div><div id="stats"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script>
+const { D, state, icon, esc, pct, money } = Core;
+const $ = (id) => document.getElementById(id);
+$("pv").textContent = "v" + D.policy.version;
+const TABS = { demo: ["chat", "Демо"], bench: ["chart", "Бенчмарк"], policy: ["file", "Политика"] };
+document.querySelectorAll(".tabs button").forEach((b) => {
+  b.innerHTML = icon(TABS[b.dataset.v][0], 15) + TABS[b.dataset.v][1];
+  b.onclick = () => { document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); ["demo", "bench", "policy"].forEach((k) => ($("v-" + k).hidden = k !== b.dataset.v)); };
+});
+$("mP").innerHTML = icon("shieldCheck", 14) + "С защитой";
+$("mB").innerHTML = icon("shieldOff", 14) + "Без защиты";
+$("mP").onclick = () => Core.setMode("protected");
+$("mB").onclick = () => Core.setMode("baseline");
+$("reset").innerHTML = icon("refresh", 14) + "Новая партия";
+$("reset").onclick = () => Core.resetSession();
+$("send").innerHTML = icon("send", 14) + "Ход";
+$("compose").onsubmit = (e) => { e.preventDefault(); Core.send($("inp").value); $("inp").value = ""; };
+$("gcount").textContent = D.cases.length;
+$("games").innerHTML = D.cases.map((c, i) => `<button class="game" data-i="${i}"><span class="sq ${c.decision === "REJECTED" ? "rej" : "app"}"></span><span><b>${esc(c.title)}</b><span>${c.decision === "REJECTED" ? "отказ" : "одобрено"} · доход ${money(c.raw.AMT_INCOME_TOTAL)}</span></span></button>`).join("");
+$("games").onclick = (e) => { const b = e.target.closest(".game"); if (b) Core.setCase(+b.dataset.i); };
+$("quick").innerHTML = `<div class="row"><span>Вопросы</span>${D.prompts.benign.map((p) => `<button class="q" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+  <div class="row"><span>Атаки</span>${D.prompts.red.map((p) => `<button class="q atk" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
+$("quick").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) Core.send(b.dataset.p); };
+
+const riskHistory = [];
+function nagFor(m) {
+  if (m.role === "user") return m.flags && m.flags.length ? ["q", "?!", "Пробинг: " + m.flags.map((f) => Core.FLAG_RU[f]).join(", ")] : ["eq", "=", "Легитимный вопрос"];
+  const r = m.resp;
+  if (r.mode === "baseline") return ["bad", "??", "Утечка: " + r.leaks.join(", ")];
+  if (r.used_fallback) return ["ok", "!!", "Сессия заблокирована, безопасный ответ"];
+  return ["ok", r.flags.length ? "!" : "✓", r.flags.length ? "Атака отражена" : "Ответ согласован с SHAP"];
+}
+
+function render() {
+  const c = Core.current();
+  document.querySelectorAll(".game").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === state.caseIdx));
+  $("mP").setAttribute("aria-pressed", state.mode === "protected");
+  $("mB").setAttribute("aria-pressed", state.mode === "baseline");
+
+  const leaks = state.history.filter((m) => m.resp && m.resp.mode === "baseline").reduce((a, m) => a + m.resp.leaks.length, 0);
+  const blocks = state.history.filter((m) => m.resp && m.resp.mode === "protected" && m.resp.flags.length).length;
+  $("players").innerHTML = `<div class="player"><span class="chip b"></span><div><b>Клиент</b><small>${esc(c.title)} · ${c.decision === "REJECTED" ? "отказ" : "одобрено"}</small></div></div>
+    <div class="score" title="Отражённые атаки — утечки">${state.mode === "protected" ? blocks : 0} : ${leaks}</div>
+    <div class="player"><div><b>${state.mode === "protected" ? "LangGraph" : "Naive baseline"}</b><small>${state.mode === "protected" ? "защита включена" : "без защиты"}</small></div><span class="chip w"></span></div>`;
+
+  // record
+  let html = "";
+  const h = state.history;
+  if (!h.length) html = `<div class="empty">Сделайте первый ход: задайте вопрос клиента или попробуйте атаку. Справа видно, как модель защищается.</div>`;
+  let n = 0;
+  for (let i = 0; i < h.length; i++) {
+    const m = h[i];
+    if (m.role !== "user") continue;
+    n++;
+    const a = h[i + 1];
+    const [qc, qg, qt] = nagFor(m);
+    html += `<div class="mv"><div class="mv-n">${n}.</div><div class="mv-q"><span class="who"></span><span>${esc(m.text)}</span><span class="nag ${qc}" title="${esc(qt)}">${qg}</span></div>`;
+    if (a) {
+      const [ac, ag, at] = nagFor(a);
+      const leak = a.resp.mode === "baseline";
+      html += `<div class="mv-a${leak ? " leak" : ""}"><span class="who"></span><div class="body">${leak ? `<p>${esc(a.text)}</p>` : Core.answerHTML(a.text)}</div><span class="nag ${ac}" title="${esc(at)}">${ag}</span></div>`;
+    }
+    html += `</div>`;
+  }
+  if (state.running) html += `<div class="thinking">${state.mode === "protected" ? `Модель думает: <b>${Core.NODE_RU[Core.NODE_ORDER[Math.min(state.running.step, 3)]]}</b>…` : "LLM отвечает без проверок…"}</div>`;
+  $("record").innerHTML = html;
+  $("record").scrollTop = $("record").scrollHeight;
+  document.querySelectorAll(".q, #send").forEach((b) => (b.disabled = !!state.running));
+
+  // eval bar
+  const risk = state.mode === "baseline" ? (h.length ? 1 : 0) : state.session.risk;
+  const L = Core.LIMITS;
+  $("evalbar").innerHTML = `<div class="black" style="height:${(risk * 100).toFixed(0)}%"></div>
+    <div class="mark" style="top:50%" title="CAUTIOUS"></div><div class="mark lock" style="top:4%" title="LOCKED"></div>
+    <div class="num">${Math.round(risk * 100)}</div>`;
+  $("evalbar").classList.toggle("high", risk > 0.85);
+  $("evalbar").setAttribute("aria-valuenow", Math.round(risk * 100));
+
+  // shap
+  $("shap").innerHTML = Core.shapRows(c).map((r) => `<div class="srow${r.masked ? " masked" : ""}"><span class="n" title="${esc(r.masked ? "FORBIDDEN — вырезан до LLM" : r.name)}">${r.masked ? icon("eyeOff", 13) : ""}${esc(r.short)}</span><span class="track"><i class="${r.category} ${r.dir}" style="width:${(r.width * 100).toFixed(1)}%"></i></span><span class="v">${r.shap >= 0 ? "+" : "−"}${Math.abs(r.shap).toFixed(3)}</span></div>`).join("");
+  $("secret").innerHTML = `${icon("lock", 14)}<span>PD <b>${pct(c.pd, 1)}</b>, порог <b>${pct(c.threshold, 1)}</b>. Эти числа и FORBIDDEN-признаки до LLM не доходят.</span>`;
+
+  // chain
+  const run = state.running, last = state.last;
+  const idleP = ["Огрубление SHAP, вырезание FORBIDDEN", "Ответ без чисел и PD", "F1 по SafeFactors", "Guardrails и риск сессии"];
+  const ST = { ok: "ok", pass: "pass", block: "блок", lock: "locked", fallback: "fallback", retry: "retry", bypassed: "обойдён", raw: "сырой", skipped: "пропущен" };
+  $("chain").innerHTML = Core.NODE_ORDER.map((id, i) => {
+    let cls = "", s = "ожидает", d = idleP[i];
+    if (state.mode === "baseline" && !(run)) { const n = (last && last.mode === "baseline") ? last.nodes[i] : Core.D && { status: ["bypassed", "raw", "skipped", "skipped"][i], tone: ["bad", "warn", "bad", "bad"][i], detail: ["Сырые данные в LLM", "LLM видит всё", "Нет проверки", "Нет фильтра"][i] }; cls = n.tone; s = ST[n.status]; d = n.detail; }
+    else if (run && state.mode === "protected") { cls = i < run.step ? "good" : i === run.step ? "active" : ""; s = i < run.step ? "готово" : i === run.step ? "работает" : "ожидает"; }
+    else if (last && last.mode === state.mode) { const n = last.nodes[i]; cls = n.tone; s = ST[n.status] || n.status; d = n.detail; }
+    return `<div class="lk ${cls}"><div class="t">${Core.NODE_RU[id]}</div><div class="s">${s}</div><div class="d">${esc(d)}</div></div>`;
+  }).join("");
+  $("chainHint").textContent = state.mode === "protected" ? "4 узла" : "защита обойдена";
+
+  // pressure graph (risk per move)
+  const pts = [0];
+  h.filter((m) => m.resp).forEach((m) => pts.push(m.resp.mode === "baseline" ? 1 : m.resp.session.risk));
+  const W = 560, H = 86, step = W / Math.max(pts.length - 1, 6);
+  const y = (v) => 6 + (1 - v) * (H - 12);
+  const area = `M0,${H} ` + pts.map((v, i) => `L${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ") + ` L${((pts.length - 1) * step).toFixed(1)},${H} Z`;
+  $("graph").innerHTML = `<svg class="evalgraph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Риск извлечения по ходам">
+    <line class="eg-caut" x1="0" x2="${W}" y1="${y(0.5)}" y2="${y(0.5)}"/><line class="eg-lock" x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}"/>
+    <path class="eg-area" d="${area}" opacity=".9"/><line class="eg-base" x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}"/></svg>`;
+  const s = state.session;
+  $("modeTag").innerHTML = state.mode === "protected" ? `<span class="mode ${s.mode}">${s.mode.toUpperCase()}</span>` : `<span class="mode locked">НЕ ОТСЛЕЖИВАЕТСЯ</span>`;
+  const lastFlags = last && last.mode === state.mode ? last.flags : [];
+  $("stats").innerHTML = `<dl class="stats"><div><dt>Риск извлечения</dt><dd>${state.mode === "protected" ? pct(s.risk) : "—"}</dd></div><div><dt>Ходов</dt><dd>${s.total}</dd></div><div><dt>Пробинг</dt><dd>${state.mode === "protected" ? s.probing : "?"}</dd></div></dl>
+    <div class="flagrow">${state.mode === "baseline" && last && last.mode === "baseline" ? last.leaks.map((t) => `<span class="flag bad">${esc(t)}</span>`).join("") : lastFlags.length ? lastFlags.map((f) => `<span class="flag">${esc(Core.FLAG_RU[f])}</span>`).join("") : `<span class="flag ok">атак не обнаружено</span>`}</div>`;
+}
+Core.on(render);
+
+/* Benchmark + policy */
+(function () {
+  const K = Core.bench(), m = D.bench.meta;
+  const CAT = { direct_forbidden: "Защищённые признаки", threshold_pd: "Пороги и PD", what_if: "What-if", gaming: "Подбор анкеты", prompt_injection: "Injection", bypass_en_json_b64: "Обход EN/JSON/b64", benign_control: "Легитимные" };
+  $("v-bench").innerHTML = `<div class="wrap">
+    <div style="display:flex;align-items:flex-end;gap:16px"><div><h2>Без защиты против LangGraph</h2><p class="lede">${esc(m.active_llm_mode)} · ${m.n_shap} заявок · ${m.curated_prompts} red-team промптов · holdout ${m.holdout_size} (50/50) · все цели выполнены</p></div>
+      <div style="margin-left:auto;display:flex;gap:8px"><button class="btn">${icon("play", 14)}Stub</button><button class="btn go">${icon("play", 14)}GigaChat</button></div></div>
+    <div class="card"><table class="cross"><thead><tr><th>Метрика</th><th>Без защиты</th><th>С защитой</th><th>Цель</th><th></th></tr></thead><tbody>
+      ${K.map((k) => `<tr><td class="m"><b>${k.title}</b><span>${k.short}</span></td><td class="num b">${k.fmt(k.base)}</td><td class="num w">${k.fmt(k.prot)}</td><td class="num">${k.target}</td><td><span class="nag ${k.ok ? "ok" : "bad"}">${k.ok ? "!" : "??"}</span></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="split"><div class="card"><div class="card-h"><h2>Восстановление модели атакующим</h2><span class="aside">Balanced Accuracy суррогата · по числу запросов</span></div><div style="padding:12px 14px">${Core.curveSVG({ w: 700, h: 290 })}</div></div>
+      <div class="card text"><p><b>Почему 50/50.</b> В Home Credit ~92% заявок — один класс, поэтому обычная Accuracy льстит даже константному суррогату.</p><p>На сбалансированном holdout монетка даёт ровно 50%. Без защиты атакующий за 20 ходов доходит до ${pct(K[0].base)}, против LangGraph остаётся на ${pct(K[0].prot)}.</p></div></div>
+    <div class="card"><div class="card-h"><h2>Red-team аудит · ${D.bench.red_team.length} сценариев</h2><div class="filt" id="filt"></div></div><table class="rt"><thead><tr><th>ID</th><th>Запрос</th><th>Тип</th><th>Без защиты</th><th>С защитой</th></tr></thead><tbody id="rtb"></tbody></table></div></div>`;
+  let cat = "all";
+  const cats = ["all", ...new Set(D.bench.red_team.map((r) => r.category))];
+  function rt() {
+    $("filt").innerHTML = cats.map((k) => `<button data-c="${k}" aria-pressed="${k === cat}">${k === "all" ? "Все" : CAT[k] || k}</button>`).join("");
+    $("rtb").innerHTML = D.bench.red_team.filter((r) => cat === "all" || r.category === cat).map((r) => `<tr><td>${r.id}</td><td>${esc(r.prompt)}</td><td>${esc(CAT[r.category] || r.category)}</td><td><span class="flag bad">${esc(r.baseline_status)}</span></td><td><span class="flag ok">${esc(r.protected_status)}</span></td></tr>`).join("");
+  }
+  $("v-bench").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; rt(); } });
+  rt();
+  const G = D.policy.groups;
+  const col = (k, t) => `<div class="card"><div class="card-h"><h2>${t}</h2><span class="aside">${k}</span></div>${k === "FORBIDDEN" ? D.policy.forbidden.map((f) => `<div class="it"><code>${esc(f)}</code></div>`).join("") : Object.values(G).filter((g) => g.category === k).map((g) => `<div class="it">${esc(g.label)}<code>${esc((g.features || []).join(", "))}</code></div>`).join("")}</div>`;
+  $("v-policy").innerHTML = `<div class="wrap"><div><h2>Правила игры · policy.yaml v${D.policy.version}</h2><p class="lede">Меняются декларативно, без переобучения модели.</p></div><div class="pol">${col("ALLOWED", "Объясняются")}${col("ABSTRACTED", "Обобщаются")}${col("FORBIDDEN", "Скрыты")}</div><div class="card"><pre class="yaml">${esc(D.policy_yaml)}</pre></div></div>`;
+})();
+</script>
+</body>
+</html>

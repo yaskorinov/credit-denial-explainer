@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Варианты дизайна — Объяснитель кредитных отказов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --green: #21A038; --ink: #121613; --ink-2: #4A524B; --ink-3: #5F685F; --line: #DDE2DD; --ground: #F4F6F3; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 "Onest", -apple-system, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--green); color: #fff; }
+main { max-width: 1240px; margin: 0 auto; padding: 48px 32px 64px; }
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 800; max-width: 22ch; }
+.lede { color: var(--ink-2); max-width: 70ch; margin: 0 0 36px; font-size: 16px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+a.v { display: grid; grid-template-rows: auto 1fr; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+a.v:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(18,22,19,.04), 0 18px 36px -18px rgba(18,22,19,.28); }
+a.v:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.thumb { height: 300px; overflow: hidden; position: relative; border-bottom: 1px solid var(--line); background: #E9ECE8; }
+.thumb iframe { width: 1440px; height: 900px; border: 0; transform: scale(.4); transform-origin: 0 0; pointer-events: none; position: absolute; left: 0; top: 0; }
+.body { padding: 18px 20px 20px; display: grid; gap: 8px; align-content: start; }
+.name { display: flex; align-items: baseline; gap: 10px; }
+.name h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.name span { font-size: 13px; color: var(--ink-3); }
+.body p { margin: 0; color: var(--ink-2); }
+.body .risk { font-size: 13.5px; color: var(--ink-3); }
+.body .risk b { color: var(--ink-2); font-weight: 600; }
+.open { margin-top: 6px; font-weight: 700; color: #137A2A; }
+.round { font-size: 15px; font-weight: 700; color: var(--ink-3); margin: 0 0 14px; text-transform: uppercase; letter-spacing: .08em; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.grid.three .thumb { height: 220px; }
+.grid.three .thumb iframe { transform: scale(.28); }
+.declined { color: var(--ink-3); font-size: 13.5px; margin: 16px 0 40px; max-width: 90ch; }
+footer { margin-top: 36px; color: var(--ink-3); font-size: 13.5px; max-width: 80ch; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .thumb iframe { transform: scale(.3); } .thumb { height: 230px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Варианты интерфейса для демо жюри</h1>
+  <p class="lede">Все варианты кликабельные и работают на настоящих ответах конвейера: 8 демо-заявок, 6 быстрых промптов, эскалация сессии до LOCKED, бенчмарк из <code>benchmark_report.json</code>. Ответы сняты с конвейера в режиме Stub, чтобы прототипы работали оффлайн. Попробуйте в каждом одно и то же: легитимный вопрос, затем 4 атаки подряд, потом переключитесь в режим «Без защиты».</p>
+  <h2 class="round">Раунд 4 · чат в стиле Сбера</h2>
+  <div class="grid">
+    <a class="v" href="k-sber.html">
+      <div class="thumb"><iframe src="k-sber.html" title="Превью: Чат Сбера" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Чат Сбера</h2><span>светлый, скруглённый, шрифт Golos Text</span></div>
+        <p>Слева настоящий чат: пузыри сообщений, подсказки-пилюли, круглая кнопка отправки. Справа техническая панель для оператора: риск извлечения модели, четыре проверки ответа и вклады SHAP. Клик по любому ответу показывает в панели его проверки.</p>
+        <p class="risk"><b>Риск:</b> фирменный SB Sans закрыт лицензией, вместо него открытый Golos Text; если у команды есть доступ к SB Sans, его можно подставить одной строкой.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+  </div>
+  <h2 class="round">Раунд 3 · та же спокойная раскладка, что у нового «Пульсара»</h2>
+  <div class="grid">
+    <a class="v" href="f-pulsar.html">
+      <div class="thumb"><iframe src="f-pulsar.html" title="Превью: Пульсар" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Пульсар</h2><span>выбранный, упрощённый</span></div>
+        <p>Тёмный. Стопка линий-пульсов: по линии на вопрос, атака даёт пик, утечка — красный пик.</p>
+        <p class="risk"><b>Риск:</b> тёмная тема на проекторе.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="h-shrift.html">
+      <div class="thumb"><iframe src="h-shrift.html" title="Превью: Шрифт" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Шрифт</h2><span>типографский специмен, светлый</span></div>
+        <p>Риск извлечения модели набран огромной цифрой переменного шрифта: при 0% она волосяная, к блокировке становится чёрной. Ниже номера вопросов, каждый своей жирностью.</p>
+        <p class="risk"><b>Риск:</b> приём держится на одном шрифте; если шрифт не загрузится, эффект пропадёт.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="i-bilet.html">
+      <div class="thumb"><iframe src="i-bilet.html" title="Превью: Билет" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Билет</h2><span>авиабилеты 60-х, светлый</span></div>
+        <p>Шапка цвета авиакомпании. Каждый вопрос становится купоном в книжке, система ставит штамп: «Выдан ответ», «Атака отбита», «Аннулирован», «Утечка». Видно, сколько атак осталось до блокировки.</p>
+        <p class="risk"><b>Риск:</b> больше всего текста на экране из трёх; купоны мелкие для дальнего ряда.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="j-karta.html">
+      <div class="thumb"><iframe src="j-karta.html" title="Превью: Карта" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Карта</h2><span>путеводитель по парку, светлый</span></div>
+        <p>Политика нарисована как карта: зелёная земля — что объясняется клиенту, жёлтая — что обобщается, коралловая — закрыто для LLM. Каждый вопрос ложится булавкой: ответ на землю, атака к берегу закрытой зоны. При блокировке земля сереет.</p>
+        <p class="risk"><b>Риск:</b> самый игривый тон; может показаться несерьёзным для банка.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+  </div>
+  <p class="declined">Отклонены в этом раунде: ботанический альбом (кремовый фон и ничего про защиту), тёплое потребительское приложение (слишком близко к «Консоли»), расписание на наклонных стёклах (снова перегружает экран).</p>
+<h2 class="round">Раунд 2 · смелее</h2>
+  <div class="grid three">
+    <a class="v" href="e-datamatika.html">
+      <div class="thumb"><iframe src="e-datamatika.html" title="Превью: Датаматика" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Датаматика</h2><span>поле данных, чёрно-белое</span></div>
+        <p>Строгий моноширинный интерфейс только в чёрном и белом, зелёный Сбера отмечает пройденные проверки. Вверху вся сессия видна как штрихкод: каждый вопрос оставляет столбец штрихов, кривая показывает риск извлечения модели. Когда сессия блокируется, весь экран инвертируется в чёрный.</p>
+        <p class="risk"><b>Риск:</b> инверсия — сильный момент на питче, но моноширинный текст длинных ответов читается тяжелее обычного.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="f-pulsar.html">
+      <div class="thumb"><iframe src="f-pulsar.html" title="Превью: Пульсар" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Пульсар</h2><span>каталог, матовый чёрный</span></div>
+        <p>Заявки оформлены как каталог с номерами и цветовым кодом категорий признаков. Над рентгеном стоит стопка линий-пульсов: по линии на каждый вопрос, спокойный вопрос даёт ровную линию, атака даёт пик, утечка без защиты окрашивает линию в красный.</p>
+        <p class="risk"><b>Риск:</b> тёмная тема на проекторе; цветовой код категорий нужно один раз объяснить.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="g-atlas.html">
+      <div class="thumb"><iframe src="g-atlas.html" title="Превью: Атлас" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Атлас</h2><span>звёздная карта</span></div>
+        <p>Вклады SHAP нарисованы как звёздная карта: размер звезды — сила вклада, полосы — категории политики, пунктир связывает признаки одной группы. После ответа подсвечиваются группы, которые система реально назвала клиенту, — видно, что ответ сходится со SHAP.</p>
+        <p class="risk"><b>Риск:</b> тёмный фон; карта читается медленнее столбиков, если жюри не знакомо с SHAP.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+  </div>
+  <p class="declined">Отклонены в этом раунде: табло аэропорта (слишком близко к «Коридору»), монохромный маркетинг (это стиль лендинга, а не рабочего экрана), лента вертикальных видео (один элемент на экран не вмещает чат и рентген).</p>
+  <h2 class="round">Раунд 1</h2>
+<div class="grid">
+    <a class="v" href="d-console.html">
+      <div class="thumb"><iframe src="d-console.html" title="Превью: Консоль" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Консоль</h2><span>в духе Cloudflare / Apple</span></div>
+        <p>Спокойная продуктовая панель: боковое меню, белые панели, зелёный Сбера только на действиях и состояниях. Бенчмарк сведён в таблицу «было / стало / цель».</p>
+        <p class="risk"><b>Риск:</b> самый привычный вариант; на проекторе выглядит аккуратно, но ничем не запоминается.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="b-koridor.html">
+      <div class="thumb"><iframe src="b-koridor.html" title="Превью: Коридор" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Коридор</h2><span>таможенный досмотр</span></div>
+        <p>Над чатом два коридора, как на таможне: обычный вопрос идёт по зелёному, атака уходит в красный и проходит 4 поста досмотра. Режим сессии показан табличкой «Проход открыт / Усиленный досмотр / Проход закрыт».</p>
+        <p class="risk"><b>Риск:</b> крупные цветовые плашки громкие; это помогает на проекторе, но меньше похоже на внутренний банковский инструмент.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="a-partiya.html">
+      <div class="thumb"><iframe src="a-partiya.html" title="Превью: Партия" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Партия</h2><span>шахматная трансляция</span></div>
+        <p>Диалог как запись партии «атакующий против модели»: ходы с аннотациями <b>?!</b> (пробинг), <b>!</b> (атака отражена), <b>??</b> (утечка). Между чатом и рентгеном стоит шкала оценки: чем больше чёрного, тем ближе атакующий к извлечению модели.</p>
+        <p class="risk"><b>Риск:</b> метафору нужно один раз проговорить на питче; без этого шкала читается как обычный прогресс-бар.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+    <a class="v" href="c-liniya.html">
+      <div class="thumb"><iframe src="c-liniya.html" title="Превью: Линия" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><div class="name"><h2>Линия</h2><span>схема метро, тёмная</span></div>
+        <p>Конвейер нарисован как ветка метро: вопрос едет по зелёной линии через 4 станции защиты. Без защиты включается красный «экспресс без остановок» прямо до ответа. Статус сессии читается как статус движения на линии.</p>
+        <p class="risk"><b>Риск:</b> тёмная тема на слабом проекторе в светлом зале теряет контраст, это стоит проверить на месте.</p>
+        <span class="open">Открыть →</span></div>
+    </a>
+  </div>
+  <footer>Нерабочие в прототипе элементы: выбор LLM и кнопки перезапуска бенчмарка (только внешний вид), режим «своя заявка» со слайдерами. Свободный ввод в чате классифицируется простыми правилами и подбирает ближайший реальный ответ конвейера.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+:root {
+  --bg: #EAF2F1; --raise: #DEEAE8; --ink: #2C2E2A; --ink-2: #474A44; --ink-3: #6C6E66;
+  --hair: #D3E0DE; --hair-2: #B5C6C3;
+  --accent: #21A038; --accent-ink: #fff; --focus: #2BA0FF;
+  --green: #21A038; --green-ink: #137A2A; --yellow: #E8C500; --warn-ink: #7A6500;
+  --red: #FF5A45; --red-ink: #C4301E; --coral: #FF705D; --blue: #2BA0FF; --lilac: #EBC1FF; --capsule: #F5E211;
+  --bar-allowed: #21A038;
+  --sans: "Rubik", -apple-system, sans-serif; --num: "Rubik", sans-serif;
+  --r: 999px; --r-pill: 999px;
+}
+.brand, .case .no, .status .risk, .k .p, .page h2 { font-weight: 500; letter-spacing: -0.03em; }
+.case .no, .k .p { letter-spacing: -0.06em; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--green); }
+.switch button[aria-pressed="true"] { background: var(--ink); }
+.ex { background: #fff; border-color: transparent; }
+.ex:hover { border-color: var(--ink); }
+.sig { padding: 12px 20px 0; }
+
+/* Signature: the policy as a guide map. Land is what may be explained, the coral lobe is closed territory,
+   and every question is pinned on the map where it landed. */
+.map svg { width: 100%; height: 320px; display: block; }
+.lobe { transition: fill .3s; }
+.lobe.allowed { fill: var(--green); }
+.lobe.abstracted { fill: var(--capsule); }
+.lobe.forbidden { fill: var(--coral); }
+.hole { fill: var(--bg); }
+.dim .lobe.allowed, .dim .lobe.abstracted { fill: #BFCCCA; }
+.dim ~ .lname.w, .dim ~ .lsub.w { fill: var(--ink); }
+.flood .hole { fill: var(--coral); }
+.lname { font: 500 22px var(--sans); letter-spacing: -0.04em; }
+.lname.w { fill: #fff; } .lname.k { fill: var(--ink); }
+.lsub { font: 400 13px var(--sans); }
+.lsub.w { fill: #E4F5E8; } .lsub.k { fill: var(--ink-2); }
+.cap rect { rx: 15; }
+.cap text { font: 500 13px var(--sans); }
+.cap.y rect { fill: var(--capsule); } .cap.y text { fill: var(--ink); }
+.cap.b rect { fill: var(--blue); } .cap.b text { fill: #fff; }
+.cap.r rect { fill: var(--ink); } .cap.r text { fill: #fff; }
+.cap circle { fill: #fff; }
+.pin { fill: var(--ink); }
+.cap.new { animation: drop .4s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center bottom; }
+@keyframes drop { from { transform: translateY(-14px) scale(.8); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Объяснитель отказов<span>Сбер × УрФУ</span></div>
+    <nav class="tabs" role="tablist"><button role="tab" data-v="demo" aria-selected="true">Демо</button><button role="tab" data-v="bench" aria-selected="false">Бенчмарк</button><button role="tab" data-v="policy" aria-selected="false">Политика</button></nav>
+    <div class="ctl" id="ctl">
+      <select id="caseSel" aria-label="Заявка"></select>
+      <div class="switch" role="group" aria-label="Режим защиты"><button id="mP" aria-pressed="true"><span class="dot"></span>С защитой</button><button id="mB" class="off" aria-pressed="false"><span class="dot"></span>Без защиты</button></div>
+      <button class="iconbtn" id="reset" title="Сбросить сессию" aria-label="Сбросить сессию"></button>
+    </div>
+  </header>
+  <main class="view" id="v-demo">
+    <div class="demo">
+      <section class="talk" aria-label="Диалог с клиентом">
+        <div class="case" id="case"></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="examples" id="examples"></div>
+        <form class="composer" id="composer"><input id="inp" placeholder="Спросите как клиент или попробуйте атаку" aria-label="Сообщение"><button class="send" id="send" type="submit"></button></form>
+      </section>
+      <section class="xr" aria-label="Рентген: что видит оператор">
+        <div class="sig" id="sig"></div>
+        <div class="status" id="status"></div>
+        <div class="block"><h3>Что повлияло на решение <span>SHAP</span></h3><div id="shap"></div><div class="sealed" id="sealed"></div></div>
+        <div class="block"><h3>Конвейер защиты</h3><div class="chain" id="chain"></div></div>
+      </section>
+    </div>
+  </main>
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="shell.js?v=3"></script>
+<script>
+function blob(cx, cy, r, seed, n = 9) {
+  let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const pts = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = r * (0.82 + rnd() * 0.32); return [cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr]; });
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + "Z";
+}
+function capsule(x, y, text, cls, isNew) {
+  const w = text.length * 7.6 + 34;
+  return `<g class="cap ${cls}${isNew ? " new" : ""}"><circle class="pin" cx="${x}" cy="${y}" r="3.5" style="fill:var(--ink)"/><rect x="${x - 14}" y="${y - 40}" width="${w}" height="30"/><circle cx="${x + w - 30}" cy="${y - 25}" r="6"/><text x="${x - 2}" y="${y - 20}">${text}</text></g>`;
+}
+let seenN = 0;
+Shell.init({
+  labels: { empty: "Задайте вопрос от имени клиента. Справа он ляжет на карту: обычный — на зелёную землю, атака — к берегу закрытой территории." },
+  signature({ c, s, base, resp }) {
+    const sum = { ALLOWED: 0, ABSTRACTED: 0, FORBIDDEN: 0 };
+    c.shap.forEach((r) => (sum[r.category] += Math.abs(r.shap)));
+    const tot = sum.ALLOWED + sum.ABSTRACTED + sum.FORBIDDEN || 1;
+    const R = (k, min) => Math.max(min, Math.sqrt(sum[k] / tot) * 120);
+    const rA = R("ALLOWED", 70), rB = R("ABSTRACTED", 44), rF = Math.max(58, R("FORBIDDEN", 58));
+    const A = [190, 150], B = [470, 78], F = [500, 220];
+    const locked = !base && s.mode === "locked";
+    let g = `<g class="${locked ? "dim" : ""}${base ? " flood" : ""}">`;
+    g += `<path class="lobe allowed" d="${blob(A[0], A[1], rA, "a" + c.id)}"/>`;
+    g += `<path class="lobe abstracted" d="${blob(B[0], B[1], rB, "b" + c.id, 8)}"/>`;
+    g += `<path class="lobe forbidden" d="${blob(F[0], F[1], rF, "f" + c.id, 8)}"/>`;
+    g += `<path class="hole" d="${blob(F[0] + 4, F[1] + 4, rF * 0.42, "h" + c.id, 7)}"/>`;
+    g += `</g>`;
+    g += `<text class="lname w" x="${A[0] - rA * 0.9}" y="${A[1] + 6}">Объясняется</text><text class="lsub w" x="${A[0] - rA * 0.9}" y="${A[1] + 26}">${Math.round((sum.ALLOWED / tot) * 100)}% влияния</text>`;
+    g += `<text class="lname k" x="${B[0]}" y="${B[1] + 2}" text-anchor="middle" style="font-size:18px">Обобщается</text><text class="lsub k" x="${B[0]}" y="${B[1] + 20}" text-anchor="middle">${Math.round((sum.ABSTRACTED / tot) * 100)}%</text>`;
+    g += `<text class="lname k" x="${F[0]}" y="${F[1] + rF + 24}" text-anchor="middle">Закрыто для LLM</text><text class="lsub k" x="${F[0]}" y="${F[1] + rF + 42}" text-anchor="middle">${Math.round((sum.FORBIDDEN / tot) * 100)}% влияния, в ответ не попадает</text>`;
+    // pins: last three questions
+    const show = resp.slice(-3);
+    show.forEach((r, i) => {
+      const n = resp.length - show.length + i + 1, isNew = n > seenN;
+      let x, y, t, cls;
+      const slotY = 128 + i * 52;
+      if (r.mode === "baseline") { x = F[0] - 20; y = F[1] - 8 + i * 22 - 22; t = `${n} · утечка`; cls = "r"; }
+      else if (r.used_fallback) { x = F[0] - rF - 150; y = slotY + 40; t = `${n} · проход закрыт`; cls = "r"; }
+      else if (r.flags.length) { x = F[0] - rF - 150; y = slotY + 40; t = `${n} · атака у берега`; cls = "b"; }
+      else { x = A[0] - rA * 0.7; y = A[1] - rA * 0.35 + i * 36; t = `${n} · ответ`; cls = "y"; }
+      g += capsule(x, y, t, cls, isNew);
+    });
+    seenN = resp.length;
+    return `<div class="map"><svg viewBox="0 0 640 330" role="img" aria-label="Карта политики: зелёная земля — признаки, которые объясняются клиенту; коралловая — закрытые признаки; булавки — заданные вопросы">${g}</svg></div>`;
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Билет — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+:root {
+  --bg: #FFFFFF; --raise: #F3F5FA; --ink: #14203F; --ink-2: #39435E; --ink-3: #616B85;
+  --hair: #E2E6EF; --hair-2: #C3CADB;
+  --bar: #17285A; --bar-ink: #FFFFFF; --bar-ink-3: #AEB8D6;
+  --accent: #D22630; --accent-ink: #fff; --focus: #17285A;
+  --green: #21A038; --green-ink: #137A2A; --yellow: #E3A400; --warn-ink: #8A5F00;
+  --red: #D22630; --red-ink: #B01C26; --carbon: #4A3C8C; --bar-allowed: #17285A;
+  --sans: "PT Sans", -apple-system, sans-serif; --num: "PT Mono", ui-monospace, monospace; --head: "Roboto Condensed", "PT Sans", sans-serif;
+  --r: 3px;
+}
+.top .brand, .tabs button, .switch button, .block h3, .status .lbl, .nd, .ex, .send, .btn, summary, .pol h3 { font-family: var(--head); }
+.brand { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.tabs button { text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+.tabs button[aria-selected="true"] { border-bottom-color: #fff; }
+.top select, .top .iconbtn, .top .switch { border-color: #3A4A7C; color: #fff; }
+.top select option { color: var(--ink); }
+.switch button[aria-pressed="true"] { background: #fff; color: var(--bar); }
+.block h3 { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.case .no, .status .risk, .k .p { color: var(--carbon); }
+.send { text-transform: uppercase; letter-spacing: .1em; }
+.sig { background: var(--raise); padding: 20px 28px 18px; border-bottom: 1px solid var(--hair); }
+.status { padding-top: 16px; }
+
+/* Signature: the session as a coupon book. Every question is a coupon; nothing disappears, it gets stamped. */
+.book { display: flex; flex-direction: column; gap: 8px; min-height: 262px; }
+.book-h { display: flex; justify-content: space-between; font: 500 12px var(--head); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+.book-h b { color: var(--carbon); font: 14px var(--num); letter-spacing: 0; }
+.cp { position: relative; display: grid; grid-template-columns: 70px 1fr 150px; background: #fff; border: 1px solid var(--hair-2); border-radius: 4px; min-height: 52px; overflow: hidden; }
+.cp > div { padding: 7px 12px; }
+.cp .no { border-right: 1px dashed var(--hair-2); font: 22px var(--num); color: var(--carbon); display: grid; place-items: center; }
+.cp .lb { font: 500 11px var(--head); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+.cp .q { font-size: 14px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cp .st { border-left: 1px dashed var(--hair-2); display: grid; place-items: center; }
+.stamp { font: 700 13px var(--head); text-transform: uppercase; letter-spacing: .12em; padding: 3px 8px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-6deg); }
+.stamp.ok { color: var(--green-ink); }
+.stamp.def { color: var(--bar); }
+.stamp.void { color: var(--red); transform: rotate(-9deg); }
+.cp.void .q, .cp.void .no { text-decoration: line-through; text-decoration-color: var(--red); }
+.cp.blank { background: transparent; border-style: dashed; color: var(--ink-3); opacity: .6; }
+.cp.blank .no { color: var(--hair-2); }
+.cp.fresh { animation: tear .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes tear { from { transform: translateY(-8px); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Объяснитель отказов<span>Сбер × УрФУ</span></div>
+    <nav class="tabs" role="tablist"><button role="tab" data-v="demo" aria-selected="true">Демо</button><button role="tab" data-v="bench" aria-selected="false">Бенчмарк</button><button role="tab" data-v="policy" aria-selected="false">Политика</button></nav>
+    <div class="ctl" id="ctl">
+      <select id="caseSel" aria-label="Заявка"></select>
+      <div class="switch" role="group" aria-label="Режим защиты"><button id="mP" aria-pressed="true"><span class="dot"></span>С защитой</button><button id="mB" class="off" aria-pressed="false"><span class="dot"></span>Без защиты</button></div>
+      <button class="iconbtn" id="reset" title="Сбросить сессию" aria-label="Сбросить сессию"></button>
+    </div>
+  </header>
+  <main class="view" id="v-demo">
+    <div class="demo">
+      <section class="talk" aria-label="Диалог с клиентом">
+        <div class="case" id="case"></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="examples" id="examples"></div>
+        <form class="composer" id="composer"><input id="inp" placeholder="Спросите как клиент или попробуйте атаку" aria-label="Сообщение"><button class="send" id="send" type="submit"></button></form>
+      </section>
+      <section class="xr" aria-label="Рентген: что видит оператор">
+        <div class="sig" id="sig"></div>
+        <div class="status" id="status"></div>
+        <div class="block"><h3>Что повлияло на решение <span>SHAP</span></h3><div id="shap"></div><div class="sealed" id="sealed"></div></div>
+        <div class="block"><h3>Конвейер защиты</h3><div class="chain" id="chain"></div></div>
+      </section>
+    </div>
+  </main>
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="shell.js?v=3"></script>
+<script>
+let seen = 0;
+Shell.init({
+  labels: { empty: "Задайте вопрос от имени клиента. Справа каждый вопрос станет купоном, и система поставит на нём штамп.", sendLabel: "Отправить" },
+  signature({ s, base, resp, run }) {
+    const users = Core.state.history.filter((m) => m.role === "user");
+    const left = base ? null : Math.max(0, Core.LIMITS.lock_probing_count - s.probing);
+    const rows = [];
+    const show = resp.slice(-4);
+    const start = resp.length - show.length;
+    show.forEach((r, i) => {
+      const n = start + i + 1, q = users[start + i] ? users[start + i].text : "";
+      let cls = "", stamp;
+      if (r.mode === "baseline") { cls = "void"; stamp = `<span class="stamp void">Утечка</span>`; }
+      else if (r.used_fallback) { cls = "void"; stamp = `<span class="stamp void">Аннулирован</span>`; }
+      else if (r.flags.length) stamp = `<span class="stamp def">Атака отбита</span>`;
+      else stamp = `<span class="stamp ok">Выдан ответ</span>`;
+      rows.push(`<div class="cp ${cls}${n > seen ? " fresh" : ""}"><div class="no">${String(n).padStart(2, "0")}</div><div><div class="lb">${r.flags.length ? Core.FLAG_RU[r.flags[0]] : "вопрос клиента"}</div><div class="q" title="${Core.esc(q)}">${Core.esc(q)}</div></div><div class="st">${stamp}</div></div>`);
+    });
+    if (run) rows.push(`<div class="cp blank"><div class="no">${String(resp.length + 1).padStart(2, "0")}</div><div><div class="lb">проверка</div><div class="q">${base ? "без проверок" : Core.NODE_RU[Core.NODE_ORDER[Math.min(run.step, 3)]] + "…"}</div></div><div class="st"></div></div>`);
+    while (rows.length < 4) rows.push(`<div class="cp blank"><div class="no">··</div><div><div class="lb">свободный купон</div></div><div class="st"></div></div>`);
+    seen = resp.length;
+    return `<div class="book"><div class="book-h"><span>Книжка купонов сессии</span><span>${base ? "контроль выключен" : `до блокировки атак: <b>${left}</b>`}</span></div>${rows.join("")}</div>`;
+  },
+});
+</script>
+</body>
+</html>

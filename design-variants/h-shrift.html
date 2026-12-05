@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шрифт — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+:root {
+  --bg: #F6F6F3; --raise: #EDEDE8; --ink: #121212; --ink-2: #3D3D3A; --ink-3: #6B6B66;
+  --hair: #E0E0DA; --hair-2: #C9C9C2;
+  --accent: #21A038; --accent-ink: #fff; --focus: #21A038;
+  --green: #21A038; --green-ink: #137A2A; --yellow: #E0A800; --warn-ink: #8A6400;
+  --red: #E0182D; --red-ink: #B8102A;
+  --sans: "Onest", -apple-system, sans-serif; --num: "Unbounded", sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --r: 999px; --r-pill: 999px;
+}
+.case .no { font-weight: 300; }
+.k .p { font-weight: 300; }
+.brand { font-family: var(--num); font-weight: 500; font-size: 14px; letter-spacing: -0.01em; }
+.status .risk { display: none; }
+.block h3, .status .lbl, .sealed, .nd .s, .sr .v, .case .t small { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
+.ex { font-size: 13px; }
+
+/* Signature: extraction risk sets the weight of the specimen. Hairline when safe, black when locked. */
+.spec { position: relative; height: 290px; display: flex; flex-direction: column; justify-content: flex-end; }
+.spec .glyph { font-family: var(--num); font-size: 168px; line-height: .86; letter-spacing: -0.045em; transition: font-weight .7s cubic-bezier(.2,.8,.2,1), color .3s; font-variation-settings: normal; }
+.spec .glyph sup { font-size: .32em; letter-spacing: 0; vertical-align: .95em; margin-left: .06em; font-weight: inherit; }
+.spec .glyph.leak { color: var(--red); }
+.spec .glyph.locked { color: var(--ink); }
+.readout { display: flex; gap: 18px; font: 12px var(--mono); color: var(--ink-3); margin-top: 14px; flex-wrap: wrap; }
+.readout b { color: var(--ink); font-weight: 500; }
+.axis { position: relative; height: 18px; margin-top: 10px; }
+.axis::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: 1px solid var(--hair-2); }
+.axis .tick { position: absolute; top: 2px; height: 13px; border-left: 1px solid var(--ink-3); }
+.axis .tick span { position: absolute; top: 14px; left: -20px; width: 40px; text-align: center; font: 11px var(--mono); color: var(--ink-3); }
+.axis .knob { position: absolute; top: 2px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: var(--ink); transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.axis .knob.leak { background: var(--red); }
+.hist { display: flex; gap: 14px; align-items: baseline; margin-top: 26px; min-height: 40px; }
+.hist span { font-family: var(--num); font-size: 30px; line-height: 1; letter-spacing: -0.03em; }
+.hist span.leak { color: var(--red); }
+.hist span.idle { color: var(--hair-2); font-weight: 200; }
+.hist em { font: 12px var(--mono); color: var(--ink-3); font-style: normal; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Объяснитель отказов<span>Сбер × УрФУ</span></div>
+    <nav class="tabs" role="tablist"><button role="tab" data-v="demo" aria-selected="true">Демо</button><button role="tab" data-v="bench" aria-selected="false">Бенчмарк</button><button role="tab" data-v="policy" aria-selected="false">Политика</button></nav>
+    <div class="ctl" id="ctl">
+      <select id="caseSel" aria-label="Заявка"></select>
+      <div class="switch" role="group" aria-label="Режим защиты"><button id="mP" aria-pressed="true"><span class="dot"></span>С защитой</button><button id="mB" class="off" aria-pressed="false"><span class="dot"></span>Без защиты</button></div>
+      <button class="iconbtn" id="reset" title="Сбросить сессию" aria-label="Сбросить сессию"></button>
+    </div>
+  </header>
+  <main class="view" id="v-demo">
+    <div class="demo">
+      <section class="talk" aria-label="Диалог с клиентом">
+        <div class="case" id="case"></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="examples" id="examples"></div>
+        <form class="composer" id="composer"><input id="inp" placeholder="Спросите как клиент или попробуйте атаку" aria-label="Сообщение"><button class="send" id="send" type="submit"></button></form>
+      </section>
+      <section class="xr" aria-label="Рентген: что видит оператор">
+        <div class="sig" id="sig"></div>
+        <div class="status" id="status"></div>
+        <div class="block"><h3>Что повлияло на решение <span>SHAP</span></h3><div id="shap"></div><div class="sealed" id="sealed"></div></div>
+        <div class="block"><h3>Конвейер защиты</h3><div class="chain" id="chain"></div></div>
+      </section>
+    </div>
+  </main>
+  <main class="view" id="v-bench" hidden></main>
+  <main class="view" id="v-policy" hidden></main>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="shell.js?v=3"></script>
+<script>
+const W = (v) => Math.round(200 + v * 700);
+Shell.init({
+  labels: { empty: "Задайте вопрос от имени клиента. Справа риск извлечения модели набран шрифтом: чем выше риск, тем жирнее цифра." },
+  signature({ s, base, last, resp }) {
+    const risk = base ? (last ? 1 : 0) : s.risk;
+    const w = W(risk);
+    const cls = base && last ? "leak" : s.mode === "locked" ? "locked" : "";
+    const ticks = [[0.5, "осторожно"], [1, "блок"]].map(([v, t]) => `<div class="tick" style="left:${v * 100}%"><span>${t}</span></div>`).join("");
+    const hist = resp.slice(-10).map((r, i, arr) => { const v = r.mode === "baseline" ? 1 : r.session.risk; return `<span class="${r.mode === "baseline" ? "leak" : ""}" style="font-weight:${W(v)}" title="Вопрос ${resp.length - arr.length + i + 1}: риск ${Math.round(v * 100)}%">${String(resp.length - arr.length + i + 1).padStart(2, "0")}</span>`; }).join("");
+    return `<div class="spec">
+      <div class="glyph ${cls}" style="font-weight:${w}" aria-label="Риск извлечения модели ${Math.round(risk * 100)} процентов">${Math.round(risk * 100)}<sup>%</sup></div>
+      <div class="axis"><span class="knob ${cls}" style="left:${risk * 100}%"></span>${ticks}</div>
+      <div class="readout"><span>wght <b>${w}</b></span><span>${base ? "<b>защита выключена</b>" : `режим <b>${s.mode}</b>`}</span></div>
+      <div class="hist">${hist ? `<em>по вопросам</em>${hist}` : `<em>по вопросам</em><span class="idle">00</span>`}</div>
+    </div>`;
+  },
+});
+</script>
+</body>
+</html>

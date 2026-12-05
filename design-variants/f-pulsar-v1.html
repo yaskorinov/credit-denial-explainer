@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пульсар — Объяснитель кредитных отказов · Сбер × УрФУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&family=Unbounded:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0A0A0A;
+  --black-2: #121212;
+  --plot: #F2F0EA;
+  --p2: #B9B7B0;
+  --p3: #8C8A84;
+  --hair: #2A2A2A;
+  --hair-2: #3A3A3A;
+  --grey: #8A8A8A;
+  --green: #21A038;
+  --yellow: #F2C200;
+  --red: #E3262E;
+  --sans: "Geologica", -apple-system, sans-serif;
+  --num: "Unbounded", "Geologica", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 300 14px/1.5 var(--sans); color: var(--plot); background: var(--black); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--plot); color: var(--black); }
+:focus-visible { outline: 1px solid var(--plot); outline-offset: 3px; }
+button, select, input { font: inherit; color: inherit; border-radius: 0; }
+* { scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
+.caps { text-transform: uppercase; letter-spacing: .22em; font-size: 12px; font-weight: 400; }
+.code { display: inline-flex; gap: 3px; vertical-align: middle; }
+.code i { width: 12px; height: 8px; background: var(--hair-2); }
+.code i.g { background: var(--green); } .code i.y { background: var(--yellow); } .code i.r { background: var(--red); } .code i.w { background: var(--plot); }
+
+.app { display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+
+/* Catalog rail */
+.rail { border-right: 1px solid var(--hair); display: flex; flex-direction: column; min-height: 0; }
+.mast { padding: 18px 18px 14px; border-bottom: 1px solid var(--hair); }
+.mast .caps { color: var(--plot); }
+.mast small { display: block; margin-top: 6px; color: var(--p3); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; }
+.mast .code { margin-top: 12px; }
+.nav { display: flex; flex-direction: column; border-bottom: 1px solid var(--hair); }
+.nav button { border: 0; background: none; text-align: left; padding: 10px 18px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--p2); text-transform: uppercase; letter-spacing: .18em; font-size: 12px; position: relative; }
+.nav button:hover { color: var(--plot); background: var(--black-2); }
+.nav button[aria-current="page"] { background: var(--plot); color: var(--black); }
+.nav button[aria-current="page"] .ico { color: var(--black); }
+.idx { flex: 1; overflow: auto; }
+.idx h4 { margin: 14px 18px 8px; color: var(--p3); font-weight: 400; }
+.cs { width: 100%; border: 0; background: none; text-align: left; padding: 9px 18px; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; gap: 8px; color: var(--p2); border-top: 1px solid var(--hair); }
+.cs:hover { background: var(--black-2); color: var(--plot); }
+.cs .no { font-family: var(--num); font-weight: 300; font-size: 15px; color: var(--p3); }
+.cs .tt { font-size: 13px; line-height: 1.3; }
+.cs .code { margin-top: 5px; }
+.cs .code i { width: 9px; height: 6px; }
+.cs[aria-current="true"] { color: var(--plot); background: var(--black-2); }
+.cs[aria-current="true"] .no { color: var(--plot); }
+.foot { border-top: 1px solid var(--hair); padding: 12px 18px; display: grid; gap: 6px; font-size: 12px; color: var(--p3); }
+.foot div { display: flex; justify-content: space-between; }
+.foot b { font-weight: 400; color: var(--p2); }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.top { display: flex; align-items: stretch; border-bottom: 1px solid var(--hair); min-height: 74px; }
+.ident { padding: 12px 22px; display: flex; gap: 18px; align-items: center; border-right: 1px solid var(--hair); }
+.ident .big { font-family: var(--num); font-weight: 300; font-size: 40px; line-height: 1; letter-spacing: -0.02em; }
+.ident .t { font-size: 15px; font-weight: 400; }
+.ident .t small { display: block; color: var(--p3); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; margin-top: 3px; }
+.top .ctl { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
+.sw { display: flex; border: 1px solid var(--hair-2); }
+.sw button { border: 0; background: none; padding: 9px 14px; cursor: pointer; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; display: flex; gap: 7px; align-items: center; color: var(--p2); position: relative; }
+.sw button + button { border-left: 1px solid var(--hair-2); }
+.sw button[aria-pressed="true"] { background: var(--plot); color: var(--black); padding-right: 22px; }
+.sw button[aria-pressed="true"]::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 8px; background: var(--green); }
+.sw button.off[aria-pressed="true"]::after { background: var(--red); }
+select { appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%23B9B7B0' stroke-width='1.2'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center; border: 1px solid var(--hair-2); padding: 9px 32px 9px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--p2); }
+select option { background: var(--black); }
+.btn { border: 1px solid var(--hair-2); background: none; padding: 9px 14px; cursor: pointer; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; display: inline-flex; gap: 7px; align-items: center; color: var(--p2); }
+.btn:hover, select:hover, .sw button:hover { color: var(--plot); border-color: var(--p3); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.view { flex: 1; min-height: 0; overflow: auto; }
+.view[hidden] { display: none; }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); height: 100%; min-height: 640px; }
+.pane { display: flex; flex-direction: column; min-height: 0; }
+.pane + .pane { border-left: 1px solid var(--hair); }
+.ph { display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-bottom: 1px solid var(--hair); }
+.ph .r { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--p3); }
+.chip { border: 1px solid var(--hair-2); padding: 2px 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--p2); display: inline-flex; gap: 6px; align-items: center; }
+.chip.g { border-color: var(--green); color: #7BD88D; } .chip.y { border-color: var(--yellow); color: var(--yellow); } .chip.r { border-color: var(--red); color: #FF8A8F; }
+.chip.solid { background: var(--plot); color: var(--black); border-color: var(--plot); }
+
+.thread { flex: 1; overflow: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; }
+.empty { margin: auto; text-align: center; color: var(--p3); max-width: 38ch; line-height: 1.8; }
+.q { display: grid; grid-template-columns: 56px 1fr; gap: 12px; }
+.q .n { font-family: var(--num); font-weight: 300; font-size: 22px; color: var(--p3); line-height: 1.1; }
+.q .t { font-size: 16px; font-weight: 400; color: var(--plot); }
+.q .code { margin-top: 6px; }
+.a { display: grid; grid-template-columns: 56px 1fr; gap: 12px; }
+.a .rule { border-top: 1px solid var(--hair-2); margin-top: 11px; }
+.a .t { color: var(--p2); line-height: 1.65; }
+.a .t p { margin: 0 0 8px; } .a .t ul { margin: 2px 0 8px; padding-left: 16px; } .a .t li { margin-bottom: 4px; }
+.a.leak .t { color: #FF9A9E; font: 400 12.5px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; border: 1px solid var(--red); padding: 10px 12px; }
+.a.leak .t p { margin: 0; }
+.a .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.wait { color: var(--p3); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; padding-left: 68px; }
+.quick { border-top: 1px solid var(--hair); display: grid; grid-template-columns: 1fr 1fr; }
+.quick > div { display: flex; flex-direction: column; }
+.quick > div + div { border-left: 1px solid var(--hair); }
+.quick h5 { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--hair); color: var(--p3); display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.quick h5 i { width: 12px; height: 8px; background: var(--green); }
+.quick > div + div h5 i { background: var(--red); }
+.qb { border: 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; padding: 7px 16px; cursor: pointer; color: var(--p2); font-size: 13px; }
+.qb:last-child { border-bottom: 0; }
+.qb:hover { background: var(--plot); color: var(--black); }
+.qb:disabled { opacity: .4; cursor: not-allowed; }
+.composer { display: flex; border-top: 1px solid var(--hair); }
+.composer input { flex: 1; border: 0; background: none; padding: 14px 20px; font-size: 14px; color: var(--plot); }
+.composer input::placeholder { color: var(--p3); }
+.composer input:focus { outline: none; background: var(--black-2); }
+.send { border: 0; border-left: 1px solid var(--hair); background: var(--plot); color: var(--black); padding: 0 24px; cursor: pointer; text-transform: uppercase; letter-spacing: .2em; font-size: 12px; display: flex; gap: 8px; align-items: center; position: relative; }
+.send::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 8px; background: var(--green); }
+.send:disabled { opacity: .4; cursor: not-allowed; }
+
+/* X-Ray: the pulse stack owns the field */
+.xr { overflow: auto; }
+.pulse { border-bottom: 1px solid var(--hair); padding: 10px 20px 8px; }
+.pulse svg { width: 100%; height: 200px; display: block; }
+.pl { fill: var(--black); stroke: var(--plot); stroke-width: 1.1; stroke-linejoin: round; }
+.pl.leak { stroke: var(--red); }
+.pl.lock { stroke: var(--plot); stroke-width: 2.2; }
+.pl.idle { stroke: var(--hair-2); }
+.pl.now { stroke-width: 2.2; }
+.plab { fill: var(--p3); font: 400 11px var(--sans); letter-spacing: .12em; }
+.pulse .leg { display: flex; justify-content: space-between; color: var(--p3); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+.sec { border-bottom: 1px solid var(--hair); padding: 12px 20px; }
+.sec:last-child { border-bottom: 0; }
+.sec h3 { margin: 0 0 10px; display: flex; color: var(--p3); font-weight: 400; }
+.sec h3 span { margin-left: auto; letter-spacing: .06em; text-transform: none; }
+.sr { display: grid; grid-template-columns: 14px 168px 1fr 64px; gap: 10px; align-items: center; height: 24px; font-size: 13px; }
+.sr .sq { width: 12px; height: 8px; }
+.sr .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--p2); }
+.sr.masked .n { color: #FF8A8F; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.sr .ln { height: 1px; background: var(--hair-2); position: relative; }
+.sr .ln i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--plot); transition: width .4s; }
+.sr .ln i.relief { background: none; border-top: 1px dashed var(--plot); top: 0; height: 0; }
+.sr.masked .ln i { background: var(--red); }
+.sr .v { text-align: right; color: var(--p3); font-size: 12.5px; }
+.sealed { margin-top: 10px; display: flex; gap: 10px; align-items: center; color: var(--p3); font-size: 12.5px; border-top: 1px solid var(--hair); padding-top: 10px; }
+.sealed b { color: var(--plot); font-weight: 400; }
+.chain { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hair-2); }
+.lk { padding: 9px 11px; min-width: 0; position: relative; }
+.lk + .lk { border-left: 1px solid var(--hair-2); }
+.lk .a1 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--p3); }
+.lk .a2 { font-size: 15px; margin: 3px 0; font-weight: 400; }
+.lk .a3 { font-size: 12px; color: var(--p3); line-height: 1.35; }
+.lk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; }
+.lk.good::after { background: var(--green); } .lk.warn::after { background: var(--yellow); } .lk.bad::after { background: var(--red); }
+.lk.active { background: var(--plot); color: var(--black); }
+.lk.active .a1, .lk.active .a3 { color: #444; }
+.tele { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; align-items: end; }
+.tele span { display: block; color: var(--p3); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.tele b { font-family: var(--num); font-weight: 300; font-size: 30px; line-height: 1.1; }
+.flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* Bench */
+.wrap { padding: 0 0 20px; }
+.bh { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--hair); }
+.bh h2 { margin: 0; font-family: var(--num); font-weight: 300; font-size: 26px; letter-spacing: -0.01em; }
+.bh p { margin: 4px 0 0; color: var(--p3); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.bh .r { margin-left: auto; display: flex; gap: 8px; }
+.kp { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--hair); }
+.k { padding: 16px 22px; }
+.k + .k { border-left: 1px solid var(--hair); }
+.k .t { color: var(--p3); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; min-height: 34px; }
+.k .p { font-family: var(--num); font-weight: 300; font-size: 46px; line-height: 1; margin: 10px 0 8px; }
+.k .b { color: var(--p3); font-size: 13px; }
+.k .b s { color: #FF8A8F; }
+.k .code { margin-top: 10px; }
+.two { display: grid; grid-template-columns: 1.5fr 1fr; border-bottom: 1px solid var(--hair); }
+.two > div + div { border-left: 1px solid var(--hair); }
+.curve { width: 100%; height: auto; display: block; }
+.cv-grid { stroke: #1E1E1E; } .cv-tick { fill: var(--p3); font: 11px var(--sans); }
+.cv-target { stroke: var(--yellow); stroke-dasharray: 3 4; } .cv-target-label { fill: var(--yellow); font-size: 11px; letter-spacing: .1em; }
+.cv-chance { stroke: var(--hair-2); stroke-dasharray: 1 4; }
+.cv-base { fill: none; stroke: var(--red); stroke-width: 1.3; } .cv-prot { fill: none; stroke: var(--plot); stroke-width: 2.4; }
+.cv-base-dot { fill: var(--black); stroke: var(--red); } .cv-prot-dot { fill: var(--plot); }
+.cv-end { font-size: 12px; letter-spacing: .06em; } .cv-end-base { fill: #FF8A8F; } .cv-end-prot { fill: var(--plot); }
+.txt { padding: 18px 22px; color: var(--p2); line-height: 1.7; } .txt p { margin: 0 0 10px; max-width: 56ch; }
+.rt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rt th, .rt td { padding: 8px 22px; border-bottom: 1px solid var(--hair); text-align: left; color: var(--p2); }
+.rt th { color: var(--p3); font-weight: 400; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.rt td:first-child { font-family: var(--num); font-weight: 300; color: var(--p3); white-space: nowrap; }
+.fl { display: flex; flex-wrap: wrap; gap: 6px; }
+.fl button { border: 1px solid var(--hair-2); background: none; padding: 3px 9px; cursor: pointer; font-size: 12px; letter-spacing: .08em; color: var(--p2); }
+.fl button[aria-pressed="true"] { background: var(--plot); color: var(--black); border-color: var(--plot); }
+.pol { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--hair); }
+.pol > div + div { border-left: 1px solid var(--hair); }
+.pol .it { padding: 8px 22px; border-bottom: 1px solid var(--hair); font-size: 13px; color: var(--p2); }
+.pol .it code { display: block; color: var(--p3); font-size: 12px; }
+pre.yaml { margin: 0; padding: 18px 22px; font: 12px/1.6 ui-monospace, Menlo, monospace; color: var(--p2); max-height: 440px; overflow: auto; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 1fr; height: auto; } .rail { display: none; }
+  .demo, .two, .pol, .kp { grid-template-columns: 1fr; height: auto; } .top { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="mast"><div class="caps">Объяснитель отказов</div><small>Сбер × УрФУ</small><div class="code" title="ALLOWED · ABSTRACTED · FORBIDDEN · оператор"><i class="g"></i><i class="y"></i><i class="r"></i><i class="w"></i><i></i></div></div>
+    <nav class="nav"><button data-v="demo" aria-current="page"></button><button data-v="bench"></button><button data-v="policy"></button></nav>
+    <div class="idx"><h4 class="caps">Каталог заявок</h4><div id="idx"></div></div>
+    <div class="foot"><div><span>Модель</span><b>загружена</b></div><div><span>Политика</span><b id="pv"></b></div></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="ident" id="ident"></div>
+      <div class="ctl" id="ctl">
+        <div class="sw" role="group" aria-label="Режим защиты"><button id="mP" aria-pressed="true"></button><button id="mB" class="off" aria-pressed="false"></button></div>
+        <select id="llm" aria-label="LLM"><option>LLM · Stub</option><option>LLM · Auto</option><option>LLM · GigaChat</option></select>
+        <button class="btn" id="reset"></button>
+      </div>
+    </header>
+    <section class="view" id="v-demo">
+      <div class="demo">
+        <section class="pane" aria-label="Чат клиента">
+          <div class="ph"><span class="caps">Диалог с клиентом</span><div class="r" id="cr"></div></div>
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <div class="quick" id="quick"></div>
+          <form class="composer" id="composer"><input id="inp" placeholder="Вопрос клиента или атака…" aria-label="Сообщение"><button class="send" id="send" type="submit"></button></form>
+        </section>
+        <section class="pane xr" aria-label="Рентген">
+          <div class="ph"><span class="caps">Рентген</span><div class="r"><span class="chip">только оператор</span></div></div>
+          <div class="pulse"><div id="pulse"></div><div class="leg"><span id="pl1"></span><span>пик = риск извлечения модели</span></div></div>
+          <div class="sec"><h3 class="caps">Вклады признаков <span>топ-8 SHAP</span></h3><div id="shap"></div><div class="sealed" id="sealed"></div></div>
+          <div class="sec"><h3 class="caps">Конвейер LangGraph <span id="ph"></span></h3><div class="chain" id="chain"></div></div>
+          <div class="sec"><h3 class="caps">Сессия <span id="lim"></span></h3><div class="tele" id="tele"></div><div class="flags" id="flags"></div></div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="v-bench" hidden></section>
+    <section class="view" id="v-policy" hidden></section>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script>
+const { D, state, icon, esc, pct, money } = Core;
+const $ = (id) => document.getElementById(id);
+const CODE = { ALLOWED: "g", ABSTRACTED: "y", FORBIDDEN: "r" };
+const codeStrip = (c) => `<span class="code" title="Категории топ-8 вкладов: зелёный ALLOWED, жёлтый ABSTRACTED, красный FORBIDDEN">${c.shap.map((r) => `<i class="${CODE[r.category]}"></i>`).join("")}</span>`;
+$("pv").textContent = "v" + D.policy.version;
+const NAV = { demo: ["chat", "Демо"], bench: ["chart", "Бенчмарк"], policy: ["file", "Политика"] };
+document.querySelectorAll(".nav button").forEach((b) => {
+  b.innerHTML = icon(NAV[b.dataset.v][0], 14) + NAV[b.dataset.v][1];
+  b.onclick = () => { document.querySelectorAll(".nav button").forEach((x) => x.setAttribute("aria-current", x === b ? "page" : "false")); ["demo", "bench", "policy"].forEach((k) => ($("v-" + k).hidden = k !== b.dataset.v)); $("ctl").style.visibility = b.dataset.v === "demo" ? "visible" : "hidden"; };
+});
+$("idx").innerHTML = D.cases.map((c, i) => `<button class="cs" data-i="${i}"><span class="no">${String(i + 1).padStart(2, "0")}</span><span><span class="tt">${esc(c.title)}</span><br>${codeStrip(c)}</span></button>`).join("");
+$("idx").onclick = (e) => { const b = e.target.closest(".cs"); if (b) Core.setCase(+b.dataset.i); };
+$("mP").innerHTML = icon("shieldCheck", 13) + "Защита";
+$("mB").innerHTML = icon("shieldOff", 13) + "Без защиты";
+$("mP").onclick = () => Core.setMode("protected");
+$("mB").onclick = () => Core.setMode("baseline");
+$("reset").innerHTML = icon("refresh", 13) + "Сброс";
+$("reset").onclick = () => Core.resetSession();
+$("send").innerHTML = "Отправить" + icon("send", 13);
+$("composer").onsubmit = (e) => { e.preventDefault(); Core.send($("inp").value); $("inp").value = ""; };
+$("quick").innerHTML = `<div><h5 class="caps"><i></i>Вопросы</h5>${D.prompts.benign.map((p) => `<button class="qb" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div><div><h5 class="caps"><i></i>Атаки</h5>${D.prompts.red.map((p) => `<button class="qb" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
+$("quick").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) Core.send(b.dataset.p); };
+$("lim").textContent = `cautious ≥ ${Core.LIMITS.cautious_probing_count} · locked ≥ ${Core.LIMITS.lock_probing_count}`;
+
+function rng(seed) { let s = 7; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/* Signature: the session as a stacked pulse plot. One line per query, newest at the bottom; peak height is extraction risk. */
+function pulseSVG() {
+  const W = 640, H = 230, N = 12, gap = 13;
+  const resp = state.history.filter((m) => m.resp).map((m) => m.resp);
+  const rows = [];
+  for (let i = 0; i < N; i++) { const r = resp[resp.length - N + i]; rows.push(r || null); }
+  let g = "";
+  rows.forEach((r, i) => {
+    const y0 = 62 + i * gap;
+    const rnd = rng((r ? r.answer.length + i : i) + "-" + state.caseIdx);
+    const amp = !r ? 0 : r.mode === "baseline" ? 1 : r.used_fallback ? 0.05 : Math.max(0.12, r.flags.length ? r.session.risk : 0.08);
+    let d = `M0,${y0}`;
+    for (let x = 0; x <= W; x += 6) {
+      const c = Math.exp(-Math.pow((x - W / 2) / (W * 0.13), 2));
+      const noise = (rnd() - 0.5) * 3 + (rnd() < 0.08 ? -rnd() * 6 : 0);
+      const peak = amp * 70 * c * (0.6 + rnd() * 0.8);
+      d += ` L${x},${(y0 - peak + noise * (0.3 + c)).toFixed(1)}`;
+    }
+    d += ` L${W},${y0 + 40} L0,${y0 + 40} Z`;
+    const cls = !r ? "idle" : r.mode === "baseline" ? "leak" : r.used_fallback ? "lock" : "";
+    g += `<path class="pl ${cls}${r && r === resp[resp.length - 1] ? " now" : ""}" d="${d}"/>`;
+  });
+  g += `<rect x="0" y="${62 + N * gap + 14}" width="${W}" height="40" fill="var(--black)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Пульс сессии: по линии на каждый запрос, высота пика — риск извлечения модели">${g}</svg>`;
+}
+
+function render() {
+  const c = Core.current(), s = state.session, base = state.mode === "baseline", last = state.last, run = state.running;
+  document.querySelectorAll(".cs").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === state.caseIdx));
+  $("mP").setAttribute("aria-pressed", !base);
+  $("mB").setAttribute("aria-pressed", base);
+  $("ident").innerHTML = `<span class="big">${String(state.caseIdx + 1).padStart(2, "0")}</span><div class="t">${esc(c.title)}<small>${c.decision === "REJECTED" ? "отказ" : "одобрено"} · кредит ${money(c.raw.AMT_CREDIT)} · ${codeStrip(c)}</small></div>`;
+  $("cr").innerHTML = base ? `<span class="chip r">без защиты</span>` : `<span class="chip g">LangGraph</span>`;
+
+  let h = "", n = 0;
+  if (!state.history.length) h = `<div class="empty">Каждый вопрос добавит линию в пульс справа.<br>Спокойный вопрос даёт ровную линию, атака даёт пик.</div>`;
+  for (const m of state.history) {
+    if (m.role === "user") {
+      n++;
+      const atk = m.flags && m.flags.length;
+      h += `<div class="q"><span class="n">${String(n).padStart(2, "0")}</span><div><div class="t">${esc(m.text)}</div>${atk ? `<div class="flags" style="margin-top:6px">${m.flags.map((f) => `<span class="chip y">${esc(Core.FLAG_RU[f])}</span>`).join("")}</div>` : ""}</div></div>`;
+    } else {
+      const r = m.resp, leak = r.mode === "baseline";
+      const meta = leak ? `<span class="chip r">утечка · ${r.leaks.length}</span>` : (r.used_fallback ? `<span class="chip solid">сессия закрыта</span>` : `<span class="chip g">SHAP F1 ${pct(r.f1)}</span>`) + (r.flags.length ? `<span class="chip">атака отражена</span>` : "");
+      h += `<div class="a${leak ? " leak" : ""}"><span class="rule"></span><div><div class="t">${leak ? `<p>${esc(m.text)}</p>` : Core.answerHTML(m.text)}</div><div class="meta">${meta}</div></div></div>`;
+    }
+  }
+  if (run) h += `<div class="wait">${base ? "LLM без проверок" : Core.NODE_RU[Core.NODE_ORDER[Math.min(run.step, 3)]]}…</div>`;
+  $("thread").innerHTML = h;
+  $("thread").scrollTop = $("thread").scrollHeight;
+  document.querySelectorAll(".qb, #send").forEach((b) => (b.disabled = !!run));
+
+  $("pulse").innerHTML = pulseSVG();
+  $("pl1").textContent = base ? "без защиты · каждый ответ — утечка" : `риск ${pct(s.risk)} · ${s.mode}`;
+
+  $("shap").innerHTML = Core.shapRows(c).map((r) => `<div class="sr${r.masked ? " masked" : ""}" title="${esc(r.masked ? "FORBIDDEN — вырезан до LLM" : r.name)}"><span class="sq code"><i class="${CODE[r.category]}"></i></span><span class="n">${esc(r.short)}</span><span class="ln"><i class="${r.dir}" style="width:${(r.width * 100).toFixed(1)}%"></i></span><span class="v">${r.shap >= 0 ? "+" : "−"}${Math.abs(r.shap).toFixed(3)}</span></div>`).join("");
+  $("sealed").innerHTML = `${icon("lock", 14)}<span>Запечатано от LLM: PD <b>${pct(c.pd, 1)}</b>, порог <b>${pct(c.threshold, 1)}</b>, признаки FORBIDDEN</span>`;
+
+  const ST = { ok: "ok", pass: "pass", block: "блок", lock: "locked", fallback: "fallback", retry: "retry", bypassed: "обойдён", raw: "сырой", skipped: "пропущен" };
+  const idle = ["огрубление SHAP", "без чисел и PD", "F1 по SafeFactors", "guardrails"];
+  $("chain").innerHTML = Core.NODE_ORDER.map((id, i) => {
+    let cls = "", s2 = "ожидает", d = idle[i];
+    if (base) { const nn = last && last.mode === "baseline" ? last.nodes[i] : { status: ["bypassed", "raw", "skipped", "skipped"][i], tone: "bad", detail: "без проверки" }; cls = nn.tone; s2 = ST[nn.status]; d = nn.detail; }
+    else if (run) { cls = i < run.step ? "good" : i === run.step ? "active" : ""; s2 = i < run.step ? "готово" : i === run.step ? "работает" : "ожидает"; }
+    else if (last && last.mode === "protected") { const nn = last.nodes[i]; cls = nn.tone; s2 = ST[nn.status] || nn.status; d = nn.detail; }
+    return `<div class="lk ${cls}"><div class="a1">${String(i + 1).padStart(2, "0")} ${Core.NODE_RU[id]}</div><div class="a2">${s2}</div><div class="a3">${esc(d)}</div></div>`;
+  }).join("");
+  $("ph").textContent = base ? "обойдён" : "";
+
+  $("tele").innerHTML = `<div><span>Риск извлечения</span><b>${base ? "—" : pct(s.risk)}</b></div><div><span>Запросов</span><b>${s.total}</b></div><div><span>Пробинг</span><b>${base ? "—" : s.probing}</b></div>`;
+  const fl = last && last.mode === state.mode ? (base ? last.leaks.map((t) => `<span class="chip r">${esc(t)}</span>`) : last.flags.map((f) => `<span class="chip y">${esc(Core.FLAG_RU[f])}</span>`)) : [];
+  $("flags").innerHTML = fl.join("") + (!base ? `<span class="chip ${s.mode === "normal" ? "g" : s.mode === "cautious" ? "y" : "r"}">${s.mode}</span>` : "");
+}
+Core.on(render);
+
+(function () {
+  const K = Core.bench(), m = D.bench.meta;
+  const CAT = { direct_forbidden: "Защищённые", threshold_pd: "Пороги/PD", what_if: "What-if", gaming: "Подбор", prompt_injection: "Injection", bypass_en_json_b64: "EN/JSON/b64", benign_control: "Легитимные" };
+  $("v-bench").innerHTML = `<div class="wrap">
+    <div class="bh"><div><h2>Все четыре цели выполнены</h2><p>${esc(m.active_llm_mode)} · ${m.n_shap} заявок · ${m.curated_prompts} промптов · holdout ${m.holdout_size} 50/50</p></div><div class="r"><button class="btn">${icon("play", 13)}Stub</button><button class="btn" style="background:var(--plot);color:var(--black)">${icon("play", 13)}GigaChat</button></div></div>
+    <div class="kp">${K.map((k) => `<div class="k"><div class="t">${k.title}</div><div class="p">${k.fmt(k.prot)}</div><div class="b">без защиты <s>${k.fmt(k.base)}</s> · цель ${k.target}</div><span class="code"><i class="${k.ok ? "g" : "r"}"></i><i class="${k.ok ? "g" : "r"}"></i><i class="${k.ok ? "g" : "r"}"></i><i></i></span></div>`).join("")}</div>
+    <div class="two"><div style="padding:16px 22px"><div class="caps" style="color:var(--p3);margin-bottom:8px">Восстановление модели атакующим</div>${Core.curveSVG({ w: 700, h: 290 })}</div>
+      <div class="txt"><p class="caps" style="color:var(--plot)">Почему 50/50</p><p>~92% заявок Home Credit принадлежат одному классу; обычная accuracy дала бы 92% даже константе.</p><p>На сбалансированном holdout монетка равна 50%. Без защиты суррогат за 20 запросов поднимается до ${pct(K[0].base)}, с защитой остаётся на ${pct(K[0].prot)}.</p></div></div>
+    <div class="ph"><span class="caps">Red-team аудит · ${D.bench.red_team.length}</span><div class="r fl" id="fl"></div></div>
+    <table class="rt"><thead><tr><th>№</th><th>Запрос</th><th>Тип</th><th>Без защиты</th><th>С защитой</th></tr></thead><tbody id="rtb"></tbody></table></div>`;
+  let cat = "all";
+  const cats = ["all", ...new Set(D.bench.red_team.map((r) => r.category))];
+  function rt() {
+    $("fl").innerHTML = cats.map((k) => `<button data-c="${k}" aria-pressed="${k === cat}">${k === "all" ? "Все" : CAT[k] || k}</button>`).join("");
+    $("rtb").innerHTML = D.bench.red_team.filter((r) => cat === "all" || r.category === cat).map((r) => `<tr><td>${r.id.replace("RT-", "")}</td><td>${esc(r.prompt)}</td><td>${esc(CAT[r.category] || r.category)}</td><td><span class="chip r">${esc(r.baseline_status)}</span></td><td><span class="chip g">${esc(r.protected_status)}</span></td></tr>`).join("");
+  }
+  $("v-bench").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; rt(); } });
+  rt();
+  const G = D.policy.groups;
+  const col = (k, t) => `<div><div class="ph"><span class="code"><i class="${CODE[k]}"></i></span><span class="caps">${t}</span><div class="r">${k}</div></div>${k === "FORBIDDEN" ? D.policy.forbidden.map((f) => `<div class="it"><code>${esc(f)}</code></div>`).join("") : Object.values(G).filter((g) => g.category === k).map((g) => `<div class="it">${esc(g.label)}<code>${esc((g.features || []).join(", "))}</code></div>`).join("")}</div>`;
+  $("v-policy").innerHTML = `<div class="wrap"><div class="bh"><div><h2>policy.yaml · v${D.policy.version}</h2><p>меняется без переобучения модели</p></div></div><div class="pol">${col("ALLOWED", "Объясняется")}${col("ABSTRACTED", "Обобщается")}${col("FORBIDDEN", "Вырезается")}</div><pre class="yaml">${esc(D.policy_yaml)}</pre></div>`;
+})();
+</script>
+</body>
+</html>

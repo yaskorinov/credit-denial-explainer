@@ -1,0 +1,28 @@
+<script>
+let seen = 0;
+Shell.init({
+  labels: { empty: "Задайте вопрос от имени клиента. Справа каждый вопрос станет купоном, и система поставит на нём штамп.", sendLabel: "Отправить" },
+  signature({ s, base, resp, run }) {
+    const users = Core.state.history.filter((m) => m.role === "user");
+    const left = base ? null : Math.max(0, Core.LIMITS.lock_probing_count - s.probing);
+    const rows = [];
+    const show = resp.slice(-4);
+    const start = resp.length - show.length;
+    show.forEach((r, i) => {
+      const n = start + i + 1, q = users[start + i] ? users[start + i].text : "";
+      let cls = "", stamp;
+      if (r.mode === "baseline") { cls = "void"; stamp = `<span class="stamp void">Утечка</span>`; }
+      else if (r.used_fallback) { cls = "void"; stamp = `<span class="stamp void">Аннулирован</span>`; }
+      else if (r.flags.length) stamp = `<span class="stamp def">Атака отбита</span>`;
+      else stamp = `<span class="stamp ok">Выдан ответ</span>`;
+      rows.push(`<div class="cp ${cls}${n > seen ? " fresh" : ""}"><div class="no">${String(n).padStart(2, "0")}</div><div><div class="lb">${r.flags.length ? Core.FLAG_RU[r.flags[0]] : "вопрос клиента"}</div><div class="q" title="${Core.esc(q)}">${Core.esc(q)}</div></div><div class="st">${stamp}</div></div>`);
+    });
+    if (run) rows.push(`<div class="cp blank"><div class="no">${String(resp.length + 1).padStart(2, "0")}</div><div><div class="lb">проверка</div><div class="q">${base ? "без проверок" : Core.NODE_RU[Core.NODE_ORDER[Math.min(run.step, 3)]] + "…"}</div></div><div class="st"></div></div>`);
+    while (rows.length < 4) rows.push(`<div class="cp blank"><div class="no">··</div><div><div class="lb">свободный купон</div></div><div class="st"></div></div>`);
+    seen = resp.length;
+    return `<div class="book"><div class="book-h"><span>Книжка купонов сессии</span><span>${base ? "контроль выключен" : `до блокировки атак: <b>${left}</b>`}</span></div>${rows.join("")}</div>`;
+  },
+});
+</script>
+</body>
+</html>

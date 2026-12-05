@@ -1,0 +1,27 @@
+[Unit]
+Description=Credit rejection explainer (hackathon demo)
+After=network-online.target
+
+[Service]
+User=explainer
+WorkingDirectory=/opt/explainer
+Environment=PUBLIC_MODE=1
+# Spending guard: what strangers can burn on the GigaChat key per day (Moscow time).
+# Per-IP limits are generous because a jury room shares one NAT address; the daily budget is the hard cap.
+Environment=LLM_DAILY_TOKENS=150000
+Environment=LLM_DAILY_CALLS=600
+Environment=LLM_IP_HOURLY=40
+Environment=LLM_IP_DAILY=120
+Environment=GIGACHAT_MAX_TOKENS=800
+Environment=BUDGET_STATE_PATH=/var/lib/explainer/budget.json
+ExecStart=/opt/explainer/.venv/bin/python -m app.web_server --host 127.0.0.1 --port 8090
+Restart=on-failure
+MemoryMax=900M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/explainer
+
+[Install]
+WantedBy=multi-user.target
