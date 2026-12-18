@@ -614,7 +614,7 @@ body.export-mode .deck-grid-modal { display: none !important; }
 }
 .risk-row {
   flex: 1;
-  padding: 18px 24px;
+  padding: 15px 22px;
   display: grid;
   grid-template-columns: 142px 1fr;
   gap: 20px;
@@ -622,23 +622,23 @@ body.export-mode .deck-grid-modal { display: none !important; }
 }
 .risk-viz {
   width: 142px;
-  height: 88px;
+  height: 84px;
   padding: 8px;
   border-radius: 12px;
   background: rgba(8, 11, 14, 0.72);
   border: 1px solid var(--line);
   display: block;
 }
-.risk-txt { display: flex; flex-direction: column; gap: 7px; }
-.risk-txt h3 { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
+.risk-txt { display: flex; flex-direction: column; gap: 5px; }
+.risk-txt h3 { margin: 0; font-size: 21.5px; font-weight: 600; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
 .risk-txt h3 span { font-family: var(--mono); font-size: 14px; color: var(--red-ink); font-weight: 600; }
-.risk-txt p { margin: 0; font-size: 16.2px; line-height: 1.44; color: var(--ink-2); }
+.risk-txt p { margin: 0; font-size: 15.8px; line-height: 1.42; color: var(--ink-2); }
 .risk-ex {
   margin-top: 2px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border-left: 2px solid var(--red-border);
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: rgba(255, 90, 79, 0.06);
+  border: 1px solid rgba(255, 90, 79, 0.24);
   font-family: var(--mono);
   font-size: 13px;
   color: var(--ink-2);
@@ -1128,7 +1128,6 @@ table.tech td.t-con { color: var(--ink-3); }
   flex: 1;
   padding: 16px 24px;
   border-radius: 18px;
-  border-left: 3px solid var(--line-2);
   font-size: 17.2px;
   line-height: 1.44;
   font-weight: 500;
@@ -1147,7 +1146,8 @@ table.tech td.t-con { color: var(--ink-3); }
 .chat-quote.alt {
   align-self: stretch;
   border-radius: 18px;
-  border-left: 3px solid var(--green-border);
+  border-color: var(--green-border);
+  background: linear-gradient(154deg, rgba(44, 194, 80, 0.08) 0%, transparent 56%), var(--glass-op-bg);
 }
 .s10-verdict {
   margin-top: 2px;
