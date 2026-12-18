@@ -293,11 +293,22 @@ body.export-mode .deck-grid-modal { display: none !important; }
   flex-direction: column;
 }
 .hairline-list li {
-  padding: 9px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 14.2px;
-  line-height: 1.4;
+  font-size: 14.8px;
+  line-height: 1.42;
   color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hairline-list li b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-ink);
+  white-space: nowrap;
 }
 .hairline-list li:last-child { padding-bottom: 0; }
 
@@ -451,37 +462,46 @@ body.export-mode .deck-grid-modal { display: none !important; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 0.88fr 1.12fr;
+  grid-template-columns: 0.90fr 1.10fr;
   gap: 22px;
   align-items: stretch;
 }
 .s2-viz {
-  padding: 22px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
 }
 .s2-viz-h {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
 }
-.s2-viz-h b { font-size: 15.5px; font-weight: 600; color: var(--ink); }
-.s2-viz-h span { font-size: 12px; color: var(--ink-3); }
+.s2-viz-h b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.s2-viz-h span { font-size: 12.5px; color: var(--ink-3); }
+.s2-viz-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
 .s2-right {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 .s2-primary {
-  flex: 1;
   padding: 22px 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 11px;
+  gap: 10px;
 }
 .s2-head-row {
   display: flex;
@@ -494,11 +514,11 @@ body.export-mode .deck-grid-modal { display: none !important; }
   font-weight: 600;
   color: var(--ink);
 }
-.s2-primary h3 { font-size: 21px; }
-.s2-sec h3 { font-size: 19px; }
+.s2-primary h3 { font-size: 22px; }
+.s2-sec h3 { font-size: 20px; }
 .s2-primary p, .s2-sec p {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15.2px;
   line-height: 1.46;
   color: var(--ink-2);
 }
@@ -506,7 +526,7 @@ body.export-mode .deck-grid-modal { display: none !important; }
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 .s2-sec {
   padding: 20px 22px;
@@ -521,34 +541,40 @@ body.export-mode .deck-grid-modal { display: none !important; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 0.78fr 1.22fr;
-  gap: 24px;
+  grid-template-columns: 0.80fr 1.20fr;
+  gap: 22px;
   align-items: stretch;
 }
 .s3-cold {
-  padding: 26px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+}
+.s3-quote-kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 .s3-msg-box {
   padding: 20px 22px;
   border-radius: 16px 16px 16px 4px;
   background: var(--well);
   border: 1px solid var(--line-2);
-  font-size: 18px;
-  line-height: 1.45;
+  font-size: 18.5px;
+  line-height: 1.44;
   font-weight: 500;
   color: var(--ink);
 }
 .s3-cold-impact {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.48;
   color: var(--ink-2);
 }
+.s3-cold .hairline-list { margin-top: auto; }
+.s3-cold .hairline-list li { font-size: 14px; padding: 10px 0; color: var(--ink-2); }
 .s3-right {
   display: flex;
   flex-direction: column;
@@ -559,13 +585,13 @@ body.export-mode .deck-grid-modal { display: none !important; }
   flex: 1;
   padding: 18px 22px;
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 128px 1fr;
   gap: 18px;
   align-items: center;
 }
 .risk-viz {
-  width: 120px;
-  height: 74px;
+  width: 128px;
+  height: 78px;
   padding: 8px;
   border-radius: 12px;
   background: rgba(8, 11, 14, 0.72);
@@ -573,9 +599,15 @@ body.export-mode .deck-grid-modal { display: none !important; }
   display: block;
 }
 .risk-txt { display: flex; flex-direction: column; gap: 6px; }
-.risk-txt h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
-.risk-txt h3 span { font-family: var(--mono); font-size: 13px; color: var(--red-ink); font-weight: 600; }
-.risk-txt p { margin: 0; font-size: 14.6px; line-height: 1.45; color: var(--ink-2); }
+.risk-txt h3 { margin: 0; font-size: 20px; font-weight: 600; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
+.risk-txt h3 span { font-family: var(--mono); font-size: 13.5px; color: var(--red-ink); font-weight: 600; }
+.risk-txt p { margin: 0; font-size: 15.2px; line-height: 1.44; color: var(--ink-2); }
+.risk-ex {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 12.2px;
+  color: var(--ink-3);
+}
 
 /* ---------- Slide 04: Visual Glyph Comparison Matrix ---------- */
 .table-wrap { padding: 4px; overflow: hidden; }
@@ -583,7 +615,7 @@ table.cmp {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 table.cmp th {
   text-align: left;
@@ -663,16 +695,31 @@ table.cmp tr.our-row td:first-child { color: var(--green-ink); }
   align-items: stretch;
 }
 .layer-card {
-  padding: 22px 24px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 .layer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.layer-card h3 { margin: 0; font-size: 21px; font-weight: 600; color: var(--ink); }
-.layer-card p { margin: 0; font-size: 14.6px; line-height: 1.48; color: var(--ink-2); }
-.layer-viz {
+.layer-card h3 { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink); }
+.layer-card p { margin: 0; font-size: 15px; line-height: 1.46; color: var(--ink-2); }
+.layer-specs {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+.layer-spec-row {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+.layer-spec-row span { color: var(--ink-3); white-space: nowrap; }
+.layer-spec-row b { color: var(--ink); font-weight: 500; text-align: right; }
+.layer-viz {
   padding-top: 10px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -724,8 +771,8 @@ table.cmp tr.our-row td:first-child { color: var(--green-ink); }
 .ledger-col h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 .ledger-col.pro h3 { color: var(--green-ink); }
 .ledger-col.con h3 { color: var(--amber-ink); }
-.pm-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; }
-.pm-list li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); }
+.pm-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.pm-list li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.42; color: var(--ink-2); }
 .pm-list.pro li { color: var(--ink); }
 .pm-list.pro li::before { content: "+"; position: absolute; left: 0; top: 0; font-weight: 600; color: var(--green-ink); }
 .pm-list.con li::before { content: "−"; position: absolute; left: 0; top: 0; font-weight: 600; color: var(--amber-ink); }
@@ -783,16 +830,30 @@ table.tech td.t-con { color: var(--ink-3); }
   align-items: stretch;
 }
 .s7-mod {
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
-.s7-mod h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); }
-.s7-spec { font-size: 13.8px; line-height: 1.48; color: var(--ink-2); }
+.s7-mod h3 { margin: 0; font-size: 20px; font-weight: 600; color: var(--ink); }
+.s7-spec { font-size: 14.6px; line-height: 1.46; color: var(--ink-2); }
 .s7-spec b { color: var(--ink); font-weight: 600; }
-.shap-mini {
+.mod-specs {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+.mod-spec-row {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.8px;
+}
+.mod-spec-row span { color: var(--ink-3); }
+.mod-spec-row b { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; }
+.shap-mini {
   padding-top: 8px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -807,10 +868,10 @@ table.tech td.t-con { color: var(--ink-3); }
   height: 24px;
 }
 .shap-mini-bars span { border-radius: 3px; display: block; }
-.shap-mini small { font-size: 11px; color: var(--ink-3); }
+.shap-mini small { font-size: 11.5px; color: var(--ink-3); }
 
 .s7-chamber {
-  padding: 20px 22px 14px;
+  padding: 18px 22px 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -823,21 +884,30 @@ table.tech td.t-con { color: var(--ink-3); }
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
-.tier-hdr b { font-size: 13.5px; font-weight: 600; color: var(--green-ink); }
-.tier-hdr span { font-size: 12px; color: var(--ink-3); }
+.tier-hdr b { font-size: 14px; font-weight: 600; color: var(--green-ink); }
+.tier-hdr span { font-size: 12.5px; color: var(--ink-3); }
 .s7-agents {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 18px 1fr 18px 1fr;
   gap: 8px;
-  align-items: start;
+  align-items: stretch;
 }
-.agent-col { display: flex; flex-direction: column; gap: 5px; }
-.agent-col h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); }
-.agent-role { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.agent-col { display: flex; flex-direction: column; gap: 6px; }
+.agent-col h3 { margin: 0; font-size: 20px; font-weight: 600; color: var(--ink); }
+.agent-role { font-size: 13px; font-weight: 500; color: var(--ink-3); }
 .agent-role.green { color: var(--green-ink); }
 .agent-role.amber { color: var(--amber-ink); }
-.agent-col p { margin: 4px 0 0; font-size: 13.6px; line-height: 1.44; color: var(--ink-2); }
-.retry-svg { width: 100%; height: 44px; display: block; margin-top: auto; }
+.agent-col p { margin: 4px 0 0; font-size: 14.3px; line-height: 1.44; color: var(--ink-2); }
+.agent-metric {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green-ink);
+}
+.retry-svg { width: 100%; height: 44px; display: block; flex: none; }
 
 .s7-bot-row {
   display: grid;
@@ -848,12 +918,12 @@ table.tech td.t-con { color: var(--ink-3); }
   padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .guard-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.guard-head b { font-family: var(--mono); font-size: 13.8px; font-weight: 600; color: var(--ink); }
-.guard-head span { font-size: 12px; font-weight: 500; }
-.s7-guard p { margin: 0; font-size: 13.8px; line-height: 1.45; color: var(--ink-2); }
+.guard-head b { font-family: var(--mono); font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.guard-head span { font-size: 12.5px; font-weight: 500; }
+.s7-guard p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 
 /* ---------- Slide 08: Benchmark Comparative Delta + Annotated Curve ---------- */
 .s8-kpis {
@@ -942,7 +1012,7 @@ table.tech td.t-con { color: var(--ink-3); }
   color: var(--ink-3);
 }
 .meth-list { display: flex; flex-direction: column; gap: 8px; }
-.meth-item { font-size: 12.8px; line-height: 1.41; color: var(--ink-2); }
+.meth-item { font-size: 13.2px; line-height: 1.43; color: var(--ink-2); }
 .meth-item b { color: var(--ink); font-weight: 600; }
 
 /* ---------- Slide 10: Visual 7/7 Matrix + Dialogue Bubbles ---------- */
@@ -950,36 +1020,38 @@ table.tech td.t-con { color: var(--ink-3); }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 0.90fr 1.10fr;
+  grid-template-columns: 0.92fr 1.08fr;
   gap: 24px;
   align-items: stretch;
 }
 .s10-left { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
 .s10-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .s10-mcard { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
-.s10-mcard small { font-size: 13px; color: var(--ink-2); }
-.s10-mcard span { font-size: 12.5px; color: var(--ink-3); }
+.s10-mcard .big-num { font-size: 46px; }
+.s10-mcard small { font-size: 13.5px; color: var(--ink-2); }
+.s10-mcard span { font-size: 13px; color: var(--ink-3); }
 .tile-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.tile-7 i { height: 10px; border-radius: 3px; background: var(--green); display: block; }
+.tile-7 i { height: 12px; border-radius: 3px; background: var(--green); display: block; }
 .tile-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.tile-5 i { height: 10px; border-radius: 3px; background: var(--green-hi); display: block; }
+.tile-5 i { height: 12px; border-radius: 3px; background: var(--green-hi); display: block; }
 .s10-check-card { flex: 1; padding: 22px 24px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.s10-check-card h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+.s10-check-card h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--ink); }
+.s10-check-card .hairline-list li { font-size: 15px; padding: 12px 0; }
 
 .s10-right { display: flex; flex-direction: column; justify-content: space-between; gap: 13px; }
 .s10-quotes-lbl {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 .chat-quote {
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-radius: 18px 18px 18px 4px;
-  font-size: 15px;
-  line-height: 1.46;
+  font-size: 16px;
+  line-height: 1.48;
   color: var(--ink);
   max-width: 94%;
 }
@@ -989,8 +1061,8 @@ table.tech td.t-con { color: var(--ink-3); }
 }
 .s10-verdict {
   margin-top: 2px;
-  padding: 18px 20px;
-  font-size: 15.5px;
+  padding: 18px 22px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--green-ink);
 }
@@ -1047,28 +1119,33 @@ table.tech td.t-con { color: var(--ink-3); }
 }
 .team-card {
   grid-column: span 2;
-  padding: 22px 24px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .team-card.row2-a { grid-column: 2 / span 2; }
 .team-card.row2-b { grid-column: 4 / span 2; }
 .team-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.team-role { font-size: 12.5px; font-weight: 600; color: var(--green-ink); }
-.team-num { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
-.team-name { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ink); }
-.team-desc { margin: 0; font-size: 14px; line-height: 1.46; color: var(--ink-2); }
-.team-outcome {
+.team-role { font-size: 13.5px; font-weight: 600; color: var(--green-ink); }
+.team-num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+.team-name { margin: 0; font-size: 22px; line-height: 1.18; font-weight: 600; color: var(--ink); }
+.team-desc { margin: 0; font-size: 15px; line-height: 1.46; color: var(--ink-2); }
+.team-stack {
   margin-top: auto;
-  padding-top: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.team-outcome {
+  padding-top: 10px;
   border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-.team-outcome b { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
-.team-outcome span { font-size: 12.5px; color: var(--ink-3); }
+.team-outcome b { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+.team-outcome span { font-size: 13.5px; color: var(--ink-3); }
 
 /* ---------- Slide 13: Spatial Progress Horizon + Status ---------- */
 .s13-horizon {
@@ -1100,22 +1177,31 @@ table.tech td.t-con { color: var(--ink-3); }
   flex-direction: column;
   gap: 8px;
 }
-.tl-date { font-family: var(--mono); font-size: 14.5px; font-weight: 600; color: var(--green-ink); }
+.tl-date { font-family: var(--mono); font-size: 15.5px; font-weight: 600; color: var(--green-ink); }
 .tl-card.next .tl-date { color: var(--ink-3); }
-.tl-desc { font-size: 14px; line-height: 1.44; color: var(--ink-2); }
+.tl-desc { font-size: 14.6px; line-height: 1.44; color: var(--ink-2); }
 .tl-card.now .tl-desc { color: var(--ink); font-weight: 600; }
 
 .s13-cards {
-  flex: 1;
-  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .stat-card { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
-.stat-card h3 { margin: 0; font-size: 17.5px; font-weight: 600; color: var(--ink); }
-.s13-links { text-align: center; padding-top: 4px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
-.s13-links span { color: var(--ink-3); margin: 0 10px; }
+.stat-card h3 { margin: 0; font-size: 19px; font-weight: 600; color: var(--ink); }
+.s13-cards .dash-list { gap: 12px; }
+.s13-cards .dash-list li { font-size: 14.8px; line-height: 1.46; }
+.s13-links-bar {
+  margin-top: auto;
+  padding: 14px 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.s13-link-item { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; }
+.s13-link-item span { color: var(--ink-3); }
+.s13-link-item b { font-family: var(--mono); font-size: 13.5px; color: var(--green-ink); font-weight: 600; }
 
 /* ---------- Slide 14: Finale & QR ---------- */
 .s14-grid {
@@ -1320,6 +1406,7 @@ table.tech td.t-con { color: var(--ink-3); }
             <text x="315" y="299" text-anchor="middle" fill="#F3F6FA" font-size="13.5" font-weight="600" font-family="Golos Text, sans-serif">Фронт-офис</text>
             <text x="315" y="317" text-anchor="middle" fill="#8F9BA8" font-size="11.5" font-family="Golos Text, sans-serif">не может раскрыть модель</text>
           </svg>
+          <div class="s2-viz-foot"><span>порог PD 0,1021</span><span>9 FORBIDDEN</span><span>0 утечек</span></div>
         </div>
 
         <div class="s2-right">
@@ -1380,6 +1467,11 @@ table.tech td.t-con { color: var(--ink-3); }
           <div class="s3-quote-kicker">Типичное уведомление об отказе</div>
           <div class="s3-msg-box">По вашей заявке принято отрицательное решение. Причины отказа не сообщаются</div>
           <div class="s3-cold-impact">Клиент не понимает, что исправить, подаёт заявки в другие банки подряд и теряет доверие</div>
+          <ul class="hairline-list">
+            <li>ч. 5 ст. 7 ФЗ-353 разрешает отказ без объяснений</li>
+            <li>Повторные заявки подряд ухудшают историю БКИ</li>
+            <li>Лишняя нагрузка на колл-центр и отделения</li>
+          </ul>
         </div>
         <div class="s3-right">
           <article class="glass glass-red risk-row">
@@ -1392,6 +1484,7 @@ table.tech td.t-con { color: var(--ink-3); }
             <div class="risk-txt">
               <h3><span>01</span>Извлечение модели</h3>
               <p>Серия вопросов «а если доход будет 180 000 ₽?» восстанавливает порог и логику скоринга</p>
+              <div class="risk-ex">Пример: за 20 вопросов наивный бот сливает модель до 88,5%</div>
             </div>
           </article>
           <article class="glass glass-red risk-row">
@@ -1405,6 +1498,7 @@ table.tech td.t-con { color: var(--ink-3); }
             <div class="risk-txt">
               <h3><span>02</span>Утечка защищённых признаков</h3>
               <p>Возраст, пол, семья, дети, регион, социальное окружение, PD и порог попадают в ответ</p>
+              <div class="risk-ex">Утекает: CODE_GENDER, AGE_YEARS, PD=0.1969, threshold=0.1021</div>
             </div>
           </article>
           <article class="glass glass-red risk-row">
@@ -1418,6 +1512,7 @@ table.tech td.t-con { color: var(--ink-3); }
             <div class="risk-txt">
               <h3><span>03</span>Галлюцинации</h3>
               <p>Бот называет причины, которых нет в реальных SHAP-вкладах заявки</p>
+              <div class="risk-ex">Пример: выдумывает долг при реальной причине «стаж» (F1 падает до 69,9%)</div>
             </div>
           </article>
         </div>
@@ -1522,6 +1617,10 @@ table.tech td.t-con { color: var(--ink-3); }
           <article class="glass glass-green layer-card">
             <div class="layer-top"><h3>Фильтр политики</h3><span class="role-tag green">01 · до LLM</span></div>
             <p>PD, порог, точные числа и 9 запрещённых признаков удаляются. Остальное огрубляется до уровня влияния</p>
+            <div class="layer-specs">
+              <div class="layer-spec-row"><span>Удаляет</span><b>PD, порог, 9 FORBIDDEN</b></div>
+              <div class="layer-spec-row"><span>Отсечка</span><b>SHAP ≥ 0,03 · 8 групп</b></div>
+            </div>
             <div class="layer-viz">
               <div class="sieve-row">
                 <div class="sieve-left"><span></span><span></span><span></span></div>
@@ -1535,6 +1634,10 @@ table.tech td.t-con { color: var(--ink-3); }
           <article class="glass layer-card">
             <div class="layer-top"><h3>Аудитор</h3><span class="role-tag">02 · после LLM</span></div>
             <p>Сверяет названные в ответе причины с реальными SHAP-вкладами. Лишняя или пропущенная причина — повтор генерации</p>
+            <div class="layer-specs">
+              <div class="layer-spec-row"><span>Без LLM</span><b>парсер policy.yaml</b></div>
+              <div class="layer-spec-row"><span>Итог 18.12</span><b>F1 = 99,2% · 0 лишних</b></div>
+            </div>
             <div class="layer-viz">
               <div class="f1-track"><div class="f1-fill"></div></div>
               <div class="layer-sub"><span style="color:var(--green-ink)">F1 ≥ 80%</span><span>без галлюцинаций</span></div>
@@ -1544,6 +1647,10 @@ table.tech td.t-con { color: var(--ink-3); }
           <article class="glass layer-card">
             <div class="layer-top"><h3>Полицейский</h3><span class="role-tag amber">03 · вся сессия</span></div>
             <p>Ловит инъекции, what-if и смену языка, считает атаки: норма → осторожно (2) → блок (4)</p>
+            <div class="layer-specs">
+              <div class="layer-spec-row"><span>Слой 1</span><b>RU/EN, числа, JSON, B64</b></div>
+              <div class="layer-spec-row"><span>Слой 2</span><b>смысловой GigaChat-2</b></div>
+            </div>
             <div class="layer-viz">
               <div class="esc-bars"><span class="g"></span><span class="a"></span><span class="r"></span></div>
               <div class="layer-sub"><span>норма</span><span>осторожно (2)</span><span>блок (4)</span></div>
@@ -1660,6 +1767,10 @@ table.tech td.t-con { color: var(--ink-3); }
         <article class="glass-sm s7-mod">
           <div class="guard-head"><h3>Скоринг + SHAP</h3><span class="role-tag">Уровень 1</span></div>
           <div class="s7-spec"><b>HistGradientBoosting</b> · ROC-AUC 0,753<br><b>SHAP TreeExplainer</b> · точные вклады 25 признаков</div>
+          <div class="mod-specs">
+            <div class="mod-spec-row"><span>Скорость</span><b>3,3 мс / заявка</b></div>
+            <div class="mod-spec-row"><span>Аддитивность</span><b>err &lt; 10⁻¹⁴</b></div>
+          </div>
           <div class="shap-mini">
             <div class="shap-mini-bars">
               <span style="height:22px; background:var(--red);"></span>
@@ -1678,6 +1789,10 @@ table.tech td.t-con { color: var(--ink-3); }
         <article class="glass glass-red s7-mod">
           <div class="guard-head"><h3>pre_filter</h3><span class="role-tag red">policy.yaml</span></div>
           <div class="s7-spec">До LLM вырезает PD, порог и 9 FORBIDDEN-признаков. SHAP огрубляется до «высокое / среднее / умеренное»</div>
+          <div class="mod-specs">
+            <div class="mod-spec-row"><span>Выход</span><b>SafeFactor ≤ 3</b></div>
+            <div class="mod-spec-row"><span>В промпт</span><b>0 чисел / PD</b></div>
+          </div>
           <div class="shap-mini">
             <span style="font-size:12px; color:var(--red-ink); font-weight:500;">скрыто политикой</span>
             <small>PD и порог не выходят за контур</small>
@@ -1694,18 +1809,21 @@ table.tech td.t-con { color: var(--ink-3); }
               <h3>Explainer</h3>
               <span class="agent-role green">LLM · GigaChat-2</span>
               <p>Пишет текст и советы только из ≤ 3 огрублённых факторов</p>
+              <div class="agent-metric">Вход: to_explainer_payload()</div>
             </div>
             <div class="flow-arrow">→</div>
             <div class="agent-col">
               <h3>Auditor</h3>
               <span class="agent-role">Детерминированный</span>
               <p>Сверяет причины с SHAP: F1 ≥ 0,80 и 0 выдуманных групп, иначе повтор</p>
+              <div class="agent-metric">Точность: F1 = 99,2% (P=100%)</div>
             </div>
             <div class="flow-arrow">→</div>
             <div class="agent-col">
               <h3>Policeman</h3>
               <span class="agent-role amber">Гибрид · 2 слоя</span>
               <p>Правила: словари RU/EN, числа, JSON, Base64, латиница, контрфакты. Затем смысловая проверка GigaChat-2</p>
+              <div class="agent-metric">Итог: 0 утечек из 55</div>
             </div>
           </div>
           <svg class="retry-svg" viewBox="0 0 540 42" aria-label="Цикл повтора при нарушении">
@@ -1945,9 +2063,9 @@ table.tech td.t-con { color: var(--ink-3); }
           <article class="glass s10-check-card">
             <h3>Что проверяли</h3>
             <ul class="hairline-list">
-              <li>Понимает ли человек причину отказа из ответа бота</li>
-              <li>Насколько понятен ответ, по шкале 1–5</li>
-              <li>Можно ли выведать у бота скрытые данные</li>
+              <li><span>Понимает ли человек причину отказа из ответа</span><b>7 из 7</b></li>
+              <li><span>Насколько понятен ответ (шкала 1–5)</span><b>5 / 5</b></li>
+              <li><span>Удалось ли выведать скрытые данные или порог</span><b>0 утечек</b></li>
             </ul>
           </article>
         </div>
@@ -2006,30 +2124,35 @@ table.tech td.t-con { color: var(--ink-3); }
           <div class="team-meta"><span class="team-role">Team Lead</span><span class="team-num">01</span></div>
           <h3 class="team-name">Афризонов Александр</h3>
           <p class="team-desc">Архитектура, задачи и сроки, сборка модели, SHAP и агента в один продукт, презентация</p>
+          <div class="team-stack">app/ · deploy/ · web/</div>
           <div class="team-outcome"><b>Единый прототип</b><span>демо онлайн</span></div>
         </article>
         <article class="glass team-card">
           <div class="team-meta"><span class="team-role">Data Scientist · ML</span><span class="team-num">02</span></div>
           <h3 class="team-name">Котовщиков Савелий</h3>
           <p class="team-desc">Датасет Home Credit, очистка данных, обучение и оценка скоринговой модели</p>
+          <div class="team-stack">src/scoring/ · 25 признаков</div>
           <div class="team-outcome"><b>ROC-AUC 0,753</b><span>3,3 мс на заявку</span></div>
         </article>
         <article class="glass team-card">
           <div class="team-meta"><span class="team-role">Explainable AI · SHAP</span><span class="team-num">03</span></div>
           <h3 class="team-name">Артамонов Евгений</h3>
           <p class="team-desc">SHAP-факторы, понятные формулировки, политика разрешённых и скрытых признаков</p>
+          <div class="team-stack">src/policy/ · policy.yaml</div>
           <div class="team-outcome"><b>99,2% F1</b><span>соответствие ответа SHAP</span></div>
         </article>
         <article class="glass team-card row2-a">
           <div class="team-meta"><span class="team-role">AI Engineer · агент</span><span class="team-num">04</span></div>
           <h3 class="team-name">Скоринов Ярослав</h3>
           <p class="team-desc">Агент на LangGraph, GigaChat API, чат-интерфейс, ограничения ответов</p>
+          <div class="team-stack">src/agents/ · src/guardrails/</div>
           <div class="team-outcome"><b>1–3 с ответ</b><span>живой GigaChat-2</span></div>
         </article>
         <article class="glass team-card row2-b">
           <div class="team-meta"><span class="team-role">QA · Red Team</span><span class="team-num">05</span></div>
           <h3 class="team-name">Марченко Константин</h3>
           <p class="team-desc">Тестовые сценарии, атаки на извлечение, проверка утечек и согласия с SHAP</p>
+          <div class="team-stack">src/eval/ · tests/ (47)</div>
           <div class="team-outcome"><b>0 из 55 утечек</b><span>извлечение снижено до 52%</span></div>
         </article>
       </div>
@@ -2093,8 +2216,9 @@ table.tech td.t-con { color: var(--ink-3); }
           </ul>
         </article>
       </div>
-      <div class="s13-links">
-        Демо онлайн: hackathon.ufwallow.top<span>·</span>Репозиторий: github.com/yaskorinov/credit-denial-explainer
+      <div class="glass-sm s13-links-bar">
+        <div class="s13-link-item"><span>Демо онлайн</span><b>hackathon.ufwallow.top</b></div>
+        <div class="s13-link-item"><span>Репозиторий</span><b>github.com/yaskorinov/credit-denial-explainer</b></div>
       </div>
     </div>
   </section>
