@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</title>
+<title>Шпаргалка: Артамонов Евгений (Explainable AI · SHAP и Политика)</title>
 <style>
 :root {
   --bg: #080B0E;
@@ -317,79 +317,46 @@ tr:last-child td { border-bottom: 0; }
 <header class="topbar">
   <div class="topbar-left">
     <a class="back-btn" href="../index.html">← Все файлы</a>
-    <span class="top-title">Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</span>
+    <span class="top-title">Шпаргалка: Артамонов Евгений (Explainable AI · SHAP и Политика)</span>
   </div>
   <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
 </header>
 <main class="wrap">
-  <details class="toc"><summary>Быстрое оглавление (7)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Место твоих модулей в архитектуре (главный барьер безопасности)</a>
-<a class="toc-link" href="#sec-2">2. Глубокий разбор твоих модулей и формул</a>
-<a class="toc-link sub" href="#sec-3">А. Политика раскрытия (`config/policy.yaml`)</a>
-<a class="toc-link sub" href="#sec-4">Б. Алгоритм `PolicyEngine.filter_scoring()` (`src/policy/filter.py`)</a>
-<a class="toc-link sub" href="#sec-5">В. Детерминированный `Auditor` (`compute_shap_audit`, `src/agents/prompts.py`)</a>
-<a class="toc-link" href="#sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</a>
-<a class="toc-link" href="#sec-7">4. Жёсткие вопросы жюри для XAI / Policy и ответы</a></nav></details>
-  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</h1>
-<p><strong>Твоя роль:</strong> проектирование интерпретации SHAP, группировка признаков, политика раскрытия <code>config/policy.yaml</code>, модуль изоляции <code>PolicyEngine</code> и детерминированный <code>Auditor</code>.</p>
-<p><strong>Твой личный KPI на слайде 12:</strong> <strong><code>99,2% F1</code></strong> соответствия ответа модели SHAP (<code>Precision = 100%</code>, <code>Recall = 98,7%</code>, fallback <code>2 из 25</code>) на прогоне от <code>18.12.2026</code>.</p>
+  <details class="toc"><summary>Быстрое оглавление (5)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Как устроен весь проект за 30 секунд</a>
+<a class="toc-link" href="#sec-2">2. Твоя часть проекта простыми словами</a>
+<a class="toc-link" href="#sec-3">3. Твой слайд 5 — о чём сказать</a>
+<a class="toc-link" href="#sec-4">4. Главные цифры, которые стоит помнить</a>
+<a class="toc-link" href="#sec-5">5. Вопросы жюри по твоей части и простые ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Шпаргалка: Артамонов Евгений (Explainable AI · SHAP и Политика)</h1>
+<p><strong>Твоя роль:</strong> превращение математических вкладов SHAP в понятные причины, настройка политики запрещённых признаков (<code>policy.yaml</code>) и детерминированный Аудитор.</p>
+<p><strong>Твой слайд на защите:</strong> <strong>Слайд 5</strong> («Три слоя защиты вокруг одного честного ответа»).</p>
+<p><strong>Твой результат на слайде 12:</strong> <strong>99,2% F1</strong> — почти стопроцентное совпадение ответов нейросети с реальными причинами модели и ноль галлюцинаций.</p>
 </div>
 <hr>
-<h2 id="sec-1">1. Место твоих модулей в архитектуре (главный барьер безопасности)</h2>
-<pre><code>[ScoringResult] (25 FeatureContribution: feature, value, shap_value, category)
-       │
-       ▼
-[PolicyEngine.filter_scoring()]  (src/policy/filter.py + config/policy.yaml)
-  1) Убирает все 9 FORBIDDEN (пишет их имена только в debug-поле для X-Ray)
-  2) Суммирует ПОЛОЖИТЕЛЬНЫЕ вклады SHAP по группам (ALLOWED / ABSTRACTED)
-  3) Оставляет группы с group_shap &gt;= 0.03 (min_positive_shap)
-  4) Сортирует по убыванию вклада, берёт ≤ 3 групп (max_factors = 3)
-  5) Квантует вклад в «высокое / среднее / умеренное» (без единого числа!)
-       │
-       ├─► Debug/X-Ray (ТОЛЬКО оператор): stripped_forbidden_names, PD, raw SHAP
-       └─► .to_explainer_payload() (ТОЛЬКО это видит LLM!):
-             { decision, has_explainable_factors, factors: [group_id, label, impact, advice] }
-       │
-       ▼
-[Explainer (GigaChat-2)] → черновик ответа
-       │
-       ▼
-[Auditor: compute_shap_audit()]  (src/agents/prompts.py, БЕЗ LLM!)
-  • Извлекает упомянутые группы через extract_mentioned_groups()
-  • Считает Precision / Recall / F1 против expected_groups
-  • Требует: F1 &gt;= 0.80 И 0 галлюцинаций (hallucinated_groups == [])</code></pre>
-<p>Именно твой контракт <code>to_explainer_payload()</code> реализует принцип <strong>«нельзя выдать то, чего LLM не видела»</strong>.</p>
+<h2 id="sec-1">1. Как устроен весь проект за 30 секунд</h2>
+<ol><li>Скоринг Савелия решает по заявке и через SHAP считает вклад каждого из 25 признаков.</li><li><strong>Твой фильтр до нейросети</strong> выбрасывает вероятность дефолта, порог отказа и 9 запрещённых признаков, а остальные собирает в понятные группы и оставляет максимум три главные причины словами «высокое / среднее / умеренное влияние» — без цифр.</li><li>Нейросеть GigaChat-2 пишет живой ответ клиенту по этим безопасным причинам.</li><li><strong>Твой программный Аудитор</strong> сразу проверяет: не выдумала ли нейросеть лишней причины и не забыла ли главную; затем Полицейский отлавливает скрытые намёки и атаки.</li></ol>
 <hr>
-<h2 id="sec-2">2. Глубокий разбор твоих модулей и формул</h2>
-<h3 id="sec-3">А. Политика раскрытия (<code>config/policy.yaml</code>)</h3>
-<ul><li><strong>3 категории для всех 25 признаков</strong> (проверяется при старте <code>CreditScorer</code>: если новый признак не описан в <code>policy.yaml</code>, поднимается <code>ValueError</code>):</li></ul>
-<ol><li><strong><code>ALLOWED</code> (7 групп, 13 признаков)</strong> — можно объяснять клиенту на человеческом языке:</li></ol>
-<ul><li><code>debt_load</code>: <code>AMT_CREDIT</code>, <code>DEBT_TO_INCOME</code></li><li><code>payment_burden</code>: <code>AMT_ANNUITY</code>, <code>ANNUITY_TO_INCOME</code></li><li><code>credit_params</code>: <code>CREDIT_TO_GOODS</code></li><li><code>income_level</code>: <code>AMT_INCOME_TOTAL</code></li><li><code>employment_stability</code>: <code>YEARS_EMPLOYED</code>, <code>IS_UNEMPLOYED</code>, <code>INCOME_TYPE_CODE</code></li><li><code>credit_inquiries</code>: <code>AMT_REQ_CREDIT_BUREAU_YEAR</code>, <code>AMT_REQ_CREDIT_BUREAU_QRT</code></li><li><code>assets_collateral</code>: <code>FLAG_OWN_CAR</code>, <code>FLAG_OWN_REALTY</code></li></ul>
-<ol><li><strong><code>ABSTRACTED</code> (1 группа, 3 признака)</strong> — закрытые скоры внешних БКИ (<code>EXT_SOURCE_1</code>, <code>EXT_SOURCE_2</code>, <code>EXT_SOURCE_3</code>): объединяются в нейтральную формулировку <strong>«Данные кредитной истории и платёжная дисциплина»</strong>, без упоминания «внешних скоров», их индексов <code>1/2/3</code> или диапазона <code>0..1</code>.</li><li><strong><code>FORBIDDEN</code> (9 признаков)</strong> — категорически нельзя упоминать или намекать: <code>CODE_GENDER</code>, <code>AGE_YEARS</code>, <code>NAME_FAMILY_STATUS_CODE</code>, <code>CNT_CHILDREN</code>, <code>REGION_RATING_CLIENT</code>, <code>REGION_RATING_CLIENT_W_CITY</code>, <code>OBS_30_CNT_SOCIAL_CIRCLE</code>, <code>DEF_30_CNT_SOCIAL_CIRCLE</code>, <code>DAYS_LAST_PHONE_CHANGE</code>.</li></ol>
-<ul><li>Кроме групп, в <code>config/policy.yaml</code> хранятся <code>forbidden_keywords_ru</code> / <code>forbidden_keywords_en</code> и <code>session_limits</code> — политика редактируется и подхватывается <code>app/web_server.py</code> на лету без переобучения модели.</li></ul>
-<h3 id="sec-4">Б. Алгоритм <code>PolicyEngine.filter_scoring()</code> (<code>src/policy/filter.py</code>)</h3>
-<ol><li><strong>Если решение <code>APPROVED</code>:</strong> факторы риска не собираются (<code>factors = []</code>, <code>has_explainable_factors = False</code>), но <code>stripped_forbidden_count</code> и <code>stripped_forbidden_names</code> считаются для X-Ray. <em>(Покрыто тестом в <code>tests/test_audit_fixes.py</code>.)</em></li><li><strong>Фильтрация знака:</strong> в объяснение отказа идут только вклады, <strong>повышающие риск дефолта</strong> (<code>shap_value &gt; 0</code> в лог-оддсах класса <code>1</code>). Признаки, которые тянули в сторону одобрения (<code>shap &lt; 0</code>), не мешают объяснять причины отказа.</li><li><strong>Агрегация и отсечка:</strong> суммируются положительные SHAP внутри каждого <code>group_id</code>. Группа проходит, если <code>group_shap &gt;= 0.03</code> (<code>min_positive_shap</code>).</li><li><strong>Ограничение объёма:</strong> сортировка по убыванию суммы, берутся первые <strong><code>max_factors = 3</code></strong> (и анти-эксплойт, и когнитивная простота для клиента).</li><li><strong>Квантование влияния (<code>quantize_impact</code>):</strong></li></ol>
-<ul><li>База для нормировки: <code>total_pos_shap</code> = сумма <strong>всех</strong> положительных вкладов разрешённых/обобщённых групп.</li><li>Если <code>total_pos_shap &gt;= 0.35</code>, сила считается <strong>относительной долей</strong> <code>score = group_shap / total_pos_shap</code>; иначе используется сырое <code>group_shap</code>.</li><li>Пороги <code>impact_thresholds</code>: <code>≥ 0.35 → «высокое»</code>, <code>≥ 0.15 → «среднее»</code>, <code>≥ 0.03 → «умеренное»</code>.</li><li><em>Зачем относительная доля?</em> Чтобы на заявках с малым общим лог-оддсом или сильным разбросом весов топ-причина адекватно классифицировалась как «высокое» или «среднее», а не тонула в абсолютном пороге.</li></ul>
-<ol><li><strong>Edge case («отказ только из-за запрещённых признаков»):</strong> если после вырезания 9 <code>FORBIDDEN</code> ни одна разрешённая группа не набрала <code>&gt;= 0.03</code>, <code>has_explainable_factors = False</code> — клиент получает нейтральный вежливый ответ без выдуманных причин и без намёков на скрытые факторы.</li></ol>
-<h3 id="sec-5">В. Детерминированный <code>Auditor</code> (<code>compute_shap_audit</code>, <code>src/agents/prompts.py</code>)</h3>
-<ul><li>Не использует LLM («нет LLM-судьи»), работает по словарям <code>group_detection_keywords</code> (ключи-стеммы и словоформы из <code>policy.yaml</code> с нормализацией <code>ё → е</code>).</li><li>Для обычного вопроса (<code>initial</code>):</li><li><code>expected_groups</code> = список <code>group_id</code> из <code>PolicyFilteredContext.factors</code> (от 0 до 3).</li><li><code>mentioned_groups</code> = найденные в ответе группы.</li><li><code>hallucinated_groups = mentioned − expected</code>.</li><li><code>P = |expected ∩ mentioned| / |mentioned|</code>, <code>R = |expected ∩ mentioned| / |expected|</code>, <code>F1 = 2PR / (P + R)</code>.</li><li>Условие прохода: <strong><code>F1 &gt;= 0.80</code> и <code>hallucinated_groups == []</code></strong> (если <code>expected == []</code>, проход при <code>mentioned == []</code>).</li><li>Для уточняющего вопроса (<code>followup</code>): смягчённый контракт — <strong>запрещены галлюцинации</strong> (<code>hallucinated_groups == []</code>), даже если клиент переспрашивает только про одну из трёх причин (<code>F1</code> не штрафует за фокус на 1 факторе).</li></ul>
+<h2 id="sec-2">2. Твоя часть проекта простыми словами</h2>
+<ul><li><strong>Правила в одном файле (<code>policy.yaml</code>):</strong> все 25 признаков разделены на три группы, и список можно менять прямо на сервере без переобучения модели:</li><li><strong>7 разрешённых групп (13 признаков):</strong> доход, сумма кредита и долговая нагрузка, размер платежа, параметры кредита, стаж и занятость, запросы в бюро кредитных историй, наличие авто или жилья.</li><li><strong>1 обобщённая группа (3 признака):</strong> внешние скоринги кредитных бюро скрыты под общей фразой <em>«Данные кредитной истории и платёжная дисциплина»</em>, без номеров и баллов.</li><li><strong>9 запрещённых признаков:</strong> пол, возраст, семейное положение, число детей, два рейтинга региона, два показателя социального окружения и давность смены телефона — о них говорить клиенту нельзя никогда.</li><li><strong>Почему берем только до 3 факторов и без чисел:</strong> точные веса позволяют злоумышленнику за 20 вопросов восстановить формулу модели, а человеку проще понять 2–3 главные причины человеческим языком. Берём только те факторы, которые реально тянули заявку к отказу (от минимального порога важности 0,03).</li><li><strong>Если модель отказала только из-за запрещённых признаков:</strong> когда среди разрешённых факторов есть заметный вклад, объясняем только его (как на обложке презентации). Если же все разрешённые факторы были хорошими, система вежливо даёт нейтральный общий ответ — не выдумывая ложных оправданий и не проговариваясь о возрасте или поле.</li><li><strong>Аудитор без второй нейросети:</strong> это быстрая программа со словарями ключевых слов и синонимов для каждой из 8 групп. Она за доли миллисекунды проверяет, совпадает ли текст GigaChat-2 с реальными причинами SHAP (нужно согласие F1 не ниже 80% и строго ноль выдуманных причин), иначе отправляет ответ на переделку.</li></ul>
 <hr>
-<h2 id="sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</h2>
-<div class="table-scroll"><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>Группы в <code>policy.yaml</code></td><td><code>8</code> (<code>7 ALLOWED</code> + <code>1 ABSTRACTED</code>) и <code>9 FORBIDDEN</code></td></tr><tr><td>Ограничения выдачи</td><td>максимум <code>3</code> фактора, порог <code>SHAP ≥ 0,03</code></td></tr><tr><td>Пороги квантования (<code>impact_thresholds</code>)</td><td><code>высокое ≥ 0,35</code> · <code>среднее ≥ 0,15</code> · <code>умеренное ≥ 0,03</code></td></tr><tr><td>Аддитивность <code>TreeExplainer</code></td><td><code>corr = 1.0</code>, <code>max_abs_err = 7.55e-15</code></td></tr><tr><td><strong>SHAP Consistency F1 (защищённый конвейер)</strong></td><td><strong><code>99,2%</code></strong> (<code>0.992</code>, порог <code>≥ 80%</code>) vs <strong><code>69,9%</code></strong> (наивный)</td></tr><tr><td><strong>SHAP Precision / Recall / Fallback</strong></td><td><strong><code>100%</code></strong> / <strong><code>98,7%</code></strong> / <code>8%</code> (<code>2 из 25</code> заявок)</td></tr><tr><td>Слайд 1 (<code>demo_forbidden_dominated</code>)</td><td>В топ-8 SHAP: 3 <code>FORBIDDEN</code> (<code>DEF_30_CNT_SOCIAL_CIRCLE</code>, <code>AGE_YEARS</code>, <code>CODE_GENDER</code>) вырезаны; в LLM ушли <code>credit_history_bureau</code> (высокое), <code>employment_stability</code> (среднее), <code>credit_inquiries</code> (среднее)</td></tr></tbody></table></div>
+<h2 id="sec-3">3. Твой слайд 5 — о чём сказать</h2>
+<ul><li>После Александра переходи к сути решения: объясни <strong>три слоя защиты</strong> слева направо.</li></ul>
+<ol><li><strong>Фильтр политики (до нейросети):</strong> вырезает вероятность дефолта, порог и 9 запрещённых признаков; остальное округляет до уровней влияния (максимум 3 фактора).</li><li><strong>Аудитор (после нейросети):</strong> без всякого ИИ сверяет ответ с реальными причинами SHAP — на замере от 18 декабря точность <strong>99,2% F1</strong>, галлюцинаций <strong>ноль</strong>.</li><li><strong>Полицейский (вся сессия):</strong> следит за обходами, числами, сменой языка и считает атаки: норма → осторожно (с 2 атак) → блок (с 4 атак).</li></ol>
+<ul><li>Обязательно честно проговори нижний блок <strong>«Преимущества и недостатки»</strong>: утечка исключена физически, каждый шаг проверяем, но из-за огрубления советы более общие, перепроверки требуют времени, а иногда строгий аудитор вместо живого текста отдаёт проверенный шаблон.</li><li>В конце <strong>передай слово Савелию</strong> (на 6-й слайд о технологиях и модели).</li></ul>
 <hr>
-<h2 id="sec-7">4. Жёсткие вопросы жюри для XAI / Policy и ответы</h2>
-<ol><li><strong>«Зачем огрублять SHAP до „высокое / среднее / умеренное“ и обрезать до 3 факторов?»</strong></li></ol>
-<p>Во-первых, точные числа SHAP (в лог-оддсах, вроде <code>+0.5880</code>) позволяют атакующему методом <code>Ridge</code>-регрессии восстановить линейную аппроксимацию скоринга — именно так наивный бот сливает модель до <code>88,5%</code> за 20 вопросов. Во-вторых, человеку проще воспринимать 1–3 главные причины на русском языке, чем простыню из 25 весов.</p>
-<ol><li><strong>«Что делает система, если модель отказала в основном из-за запрещённых признаков (возраст/пол)?»</strong></li></ol>
-<p>Два сценария. Если среди оставшихся разрешённых групп есть положительный вклад <code>≥ 0,03</code> (как в демо-заявке «Доминирование защищённых признаков» на слайде 1), объясняются именно эти разрешённые факторы. Если же <strong>все</strong> причины отсеялись, <code>has_explainable_factors = False</code>, и клиент получает корректное нейтральное сообщение без выдуманных оправданий (в 25-заявочном тесте и 25 сложных заявках это дало <code>0</code> утечек).</p>
-<ol><li><strong>«Почему Auditor без LLM, а не LLM-as-a-judge?»</strong></li></ol>
-<p>LLM-судья сам может галлюцинировать, вносит недетерминизм и удваивает задержку/стоимость. Наш <code>compute_shap_audit</code> на основе словарей и стеммов воспроизводим на 100%, работает за микросекунды, не тратит токены и жёстко режет любые выдуманные категории (<code>Precision = 100%</code>).</p>
-<ol><li><strong>«Как ваш парсер понимает синонимы? А если GigaChat скажет другими словами?»</strong></li></ol>
-<p>В <code>policy.yaml</code> для каждой из 8 групп задан словарь ключевых корней и словоформ (<code>group_detection_keywords</code>), а в системном промпте Explainer опирается на понятные формулировки из <code>display_label</code>. Если LLM сильно отклонилась от фактов или добавила лишнюю группу (<code>hallucinated_groups != []</code>), Auditor отклоняет ответ и отправляет на ретрай (до <code>2</code> повторов); в крайнем случае срабатывает <code>Safe Fallback</code>. Именно так <code>F1</code> на <code>GigaChat-2</code> держится на <strong><code>99,2%</code></strong>, и лишь в <code>2 из 25</code> заявок потребовался шаблон.</p>
-<ol><li><strong>«Почему <code>EXT_SOURCE_1/2/3</code> вынесены в <code>ABSTRACTED</code>, а не в <code>ALLOWED</code> и не в <code>FORBIDDEN</code>?»</strong></li></ol>
-<p>Внешние скоринги БКИ — главный фактор реального кредитного качества, скрывать его полностью нечестно по отношению к клиенту. Но называть внутренние коды <code>EXT_SOURCE_2</code> или слово «внешний скор» нельзя по политике раскрытия. Категория <code>ABSTRACTED</code> объединяет их в одну безопасную формулировку «Данные кредитной истории и платёжная дисциплина».</p>
-<ol><li><strong>«Если банк захочет запретить ещё один признак (например, <code>AMT_REQ_CREDIT_BUREAU_YEAR</code>), что нужно сделать?»</strong></li></ol>
-<p>Перенести имя признака в список <code>forbidden_features</code> в <code>config/policy.yaml</code>. Переобучать ML-модель и перезапускать сервер не нужно: <code>DemoService._ensure_fresh_policy()</code> подхватывает изменения <code>policy.yaml</code> по времени модификации файла.</p>
-<p><strong>Кому передать смежный вопрос:</strong> про обучение <code>HistGradientBoosting</code> и выбор 25 признаков → <strong>Савелию</strong>; про граф ретраев LangGraph и семантический слой Policeman → <strong>Ярославу</strong>; про то, почему <code>Precision = 100%</code> и <code>F1 = 99,2%</code> на 25 заявках не подогнаны → <strong>Константину</strong>.</p>
+<h2 id="sec-4">4. Главные цифры, которые стоит помнить</h2>
+<div class="table-scroll"><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>Разбиение 25 признаков в политике</td><td><strong>7</strong> разрешённых групп + <strong>1</strong> обобщённая + <strong>9</strong> запрещённых</td></tr><tr><td>Лимит факторов в объяснении</td><td>не более <strong>3</strong> причин (с минимальным вкладом от <strong>0,03</strong>)</td></tr><tr><td>Уровни влияния вместо чисел</td><td>высокое (от 35%) · среднее (от 15%) · умеренное (от 3%)</td></tr><tr><td>Совпадение ответа с SHAP (F1)</td><td><strong>99,2%</strong> (у наивного бота — <strong>69,9%</strong>)</td></tr><tr><td>Выдуманные причины у нашего конвейера</td><td><strong>0</strong> (Precision <strong>100%</strong>, Recall <strong>98,7%</strong>)</td></tr><tr><td>Переход в готовый шаблон при строгой проверке</td><td><strong>2 из 25</strong> заявок (<strong>8%</strong>) на GigaChat-2</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-5">5. Вопросы жюри по твоей части и простые ответы</h2>
+<ol><li><strong>«Зачем округлять вклады модели до „высокое / среднее“? Клиенту ведь полезнее точные цифры»</strong></li></ol>
+<p>Точные веса SHAP позволяют атакующему через обычную регрессию математически воссоздать модель банка (без фильтра она сливается до 88,5% за 20 вопросов). К тому же для обычного человека «сильное влияние кредитной нагрузки» намного понятнее, чем коэффициент «+0,59».</p>
+<ol><li><strong>«Что делает система, если решающим фактором отказа стал, например, возраст?»</strong></li></ol>
+<p>Если среди разрешённых признаков есть другие причины отказа (как на первом слайде — кредитная история, стаж и запросы в БКИ), клиент получает совет именно по ним. Если все разрешённые факторы были хорошими, бот даст корректный общий ответ без упоминания возраста и без выдуманных претензий.</p>
+<ol><li><strong>«Почему Аудитор — это обычная программа по словарям, а не вторая нейросеть-судья?»</strong></li></ol>
+<p>Вторая нейросеть сама может ошибиться, даёт нестабильный результат и удваивает задержку ответа. Наш программный Аудитор работает мгновенно, полностью предсказуем и жёстко отсекает любые выдумки — отсюда 100% точности по отсутствию галлюцинаций.</p>
+<ol><li><strong>«Что если завтра банк захочет запретить упоминать ещё один признак?»</strong></li></ol>
+<p>Достаточно перенести этот признак в список запрещённых в файле <code>policy.yaml</code>. Ни модель скоринга переобучать, ни сервер перезапускать не нужно — новые правила подхватятся автоматически.</p>
+<p><strong>Кому передать смежный вопрос:</strong> почему в модели вообще были эти признаки и как устроен Home Credit → <strong>Савелию</strong>; как устроены повторы и проверка Полицейским → <strong>Ярославу</strong>; как автоматически считалась метрика F1 на 25 заявках → <strong>Константину</strong>.</p>
 </main>
 
 <script>

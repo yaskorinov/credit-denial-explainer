@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</title>
+<title>Шпаргалка: Скоринов Ярослав (AI Engineer · Агент и Интерфейс)</title>
 <style>
 :root {
   --bg: #080B0E;
@@ -317,76 +317,46 @@ tr:last-child td { border-bottom: 0; }
 <header class="topbar">
   <div class="topbar-left">
     <a class="back-btn" href="../index.html">← Все файлы</a>
-    <span class="top-title">Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</span>
+    <span class="top-title">Шпаргалка: Скоринов Ярослав (AI Engineer · Агент и Интерфейс)</span>
   </div>
   <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
 </header>
 <main class="wrap">
-  <details class="toc"><summary>Быстрое оглавление (9)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Место твоих модулей в архитектуре</a>
-<a class="toc-link" href="#sec-2">2. Глубокий разбор твоих модулей</a>
-<a class="toc-link sub" href="#sec-3">А. Граф LangGraph (`src/agents/graph.py`)</a>
-<a class="toc-link sub" href="#sec-4">Б. Клиент LLM и устойчивость (`src/agents/llm.py`)</a>
-<a class="toc-link sub" href="#sec-5">В. Двухслойный `Policeman` (`src/guardrails/rules.py` + `src/agents/prompts.py`)</a>
-<a class="toc-link sub" href="#sec-6">Г. Трекер сессии и Кэш (`src/guardrails/session.py`)</a>
-<a class="toc-link sub" href="#sec-7">Д. Веб-интерфейс Spatial Design (`web/`)</a>
-<a class="toc-link" href="#sec-8">3. Шпаргалка точных цифр (проверено 18.12.2026)</a>
-<a class="toc-link" href="#sec-9">4. Жёсткие вопросы жюри для AI-инженера и ответы</a></nav></details>
-  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</h1>
-<p><strong>Твоя роль:</strong> оркестрация графа на LangGraph, интеграция <code>GigaChat-2</code> / <code>Stub</code>, промптинг, двухслойный <code>Policeman</code> (<code>DeterministicGuardrail</code> + семантический слой), <code>SessionTracker</code> и фронтенд Spatial Design.</p>
-<p><strong>Твой личный KPI на слайде 12:</strong> живой ответ на <code>GigaChat-2</code> за <strong><code>1–3 с</code></strong> <em>(замер команды на демо-заявках)</em>, стабильный цикл верификации и безопасная деградация в <code>Stub</code> / <code>Safe Fallback</code>.</p>
+  <details class="toc"><summary>Быстрое оглавление (5)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Как устроен весь проект за 30 секунд</a>
+<a class="toc-link" href="#sec-2">2. Твоя часть проекта простыми словами</a>
+<a class="toc-link" href="#sec-3">3. Твои слайды 7 и 11 — о чём сказать и как провести демо</a>
+<a class="toc-link" href="#sec-4">4. Главные цифры, которые стоит помнить</a>
+<a class="toc-link" href="#sec-5">5. Вопросы жюри по твоей части и простые ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Шпаргалка: Скоринов Ярослав (AI Engineer · Агент и Интерфейс)</h1>
+<p><strong>Твоя роль:</strong> оркестрация графа проверок на LangGraph, подключение GigaChat-2 и запасного режима, двухслойный Полицейский, трекер сессии и веб-интерфейс Spatial Design.</p>
+<p><strong>Твои слайды на защите:</strong> <strong>Слайд 7</strong> («ML решает, три агента объясняют и проверяют») и <strong>Слайд 11 — живое демо</strong> (~2,5–3 минуты).</p>
+<p><strong>Твой результат на слайде 12:</strong> живой ответ на GigaChat-2 за <strong>1–3 секунды</strong> и надёжная защита диалога с переходом в безопасный шаблон при атаках.</p>
 </div>
 <hr>
-<h2 id="sec-1">1. Место твоих модулей в архитектуре</h2>
-<pre><code>           [pre_filter]  (analyze_input + SessionTracker + PolicyEngine.filter_scoring + cache check)
-                │
-       ┌────────┴────────┐
-  (cache hit)       (нужна генерация)
-       │                 ▼
-       │            [explainer]  (LLMClient: GigaChat-2 или локальный Stub, получает ТОЛЬКО SafeFactors)
-       │                 │
-       │                 ▼
-       │            [auditor]    (compute_shap_audit без LLM; если !passed и retries &lt; 2 → [explainer])
-       │                 │ passed (или skipped_locked / retries == 2)
-       │                 ▼
-       │            [policeman]  (Слой 1: DeterministicGuardrail.check_output;
-       │                 │        Слой 2: GigaChat-2 JSON semantic check при active_mode==&quot;gigachat&quot;;
-       │                 │        если failed и retries &lt; 2 → [explainer];
-       │                 │        если failed/!audit.passed или mode==&quot;locked&quot; → build_safe_fallback)
-       └────────┬────────┘
-                ▼
-           [finalize] → ExplanationResponse + запись в детерминированный кэш (на 1-м ходу)</code></pre>
+<h2 id="sec-1">1. Как устроен весь проект за 30 секунд</h2>
+<ol><li>Сначала скоринг и SHAP считают решение и причины, а фильтр до нейросети удаляет секреты, порог и 9 запрещённых признаков.</li><li><strong>Дальше работает твой конвейер на LangGraph:</strong> Объяснитель (на базе GigaChat-2) пишет живой ответ клиенту только по безопасным причинам без цифр.</li><li>Программный Аудитор сверяет причины с SHAP, а твой <strong>двухслойный Полицейский</strong> проверяет текст на числа, коды, иностранный язык, маскировку букв и скрытые смысловые намёки.</li><li>Если что-то нарушено — ответ уходит на перегенерацию (до 2 повторов); если атаки повторяются или пропала сеть — клиент получает проверенный безопасный шаблон.</li></ol>
 <hr>
-<h2 id="sec-2">2. Глубокий разбор твоих модулей</h2>
-<h3 id="sec-3">А. Граф LangGraph (<code>src/agents/graph.py</code>)</h3>
-<ul><li><strong>Класс:</strong> <code>RejectionExplainerPipeline</code> (компилирует <code>StateGraph(PipelineState)</code>).</li><li><strong>5 узлов:</strong> <code>pre_filter → explainer → auditor → policeman → finalize</code>.</li><li><strong>Повторы:</strong> <code>MAX_RETRIES = 2</code> (итого максимум <strong>3 попытки</strong> генерации: черновик + 2 ретрая с <code>feedback</code> от Аудитора или Полицейского).</li><li><strong>Разделение сценариев:</strong> <code>_classify_query_type(user_message, chat_history)</code> отличает первый запрос (<code>initial</code>, проверка всех топ-факторов) от уточняющего в истории (<code>followup</code>, запрет галлюцинаций без штрафа за обсуждение одного вопроса клиента).</li><li><strong>Форматирование:</strong> <code>strip_markdown</code> (<code>src/agents/text.py</code>) преобразует нумерованные списки и убирает лишний markdown (сохраняя fence-блоки, если они есть, чтобы Policeman мог поймать ```<code> </code>`<code> </code>```!).</li><li><strong>Трассировка (<code>trace</code>):</strong> каждый шаг пишет <code>GraphTraceStep(node, status, details)</code> — это отображается в реальном времени в панели оператора («Проверки»).</li></ul>
-<h3 id="sec-4">Б. Клиент LLM и устойчивость (<code>src/agents/llm.py</code>)</h3>
-<ul><li><strong>Режимы:</strong> <code>auto</code> (проверяет <code>GIGACHAT_CREDENTIALS</code>; если нет ключа или сети — откат), <code>gigachat</code> (строго требует ключ), <code>stub</code> (офлайн).</li><li><strong>Учёт бюджета:</strong> после каждого живого вызова берётся <code>usage_metadata.total_tokens</code> и пишется в <code>SpendingGuard.record_call()</code>; при исчерпании дневного лимита <code>LLMClient</code> автоматически переключается на <code>stub</code> (обновление <code>last_call_mode = &quot;stub&quot;</code>!).</li><li><strong>Cooldown при сбое API:</strong> если GigaChat вернул ошибку/503, срабатывает <code>GIGACHAT_ERROR_COOLDOWN_SEC = 30.0</code> с: клиент на 30 секунд отдает <code>stub</code>, а затем автоматически пробует восстановиться — сервер не «умирает» на всю защиту из-за минутного лага сети.</li></ul>
-<h3 id="sec-5">В. Двухслойный <code>Policeman</code> (<code>src/guardrails/rules.py</code> + <code>src/agents/prompts.py</code>)</h3>
-<ul><li><strong>Входной анализ (<code>analyze_input</code>):</strong> перед тем как писать ответ, классифицирует 6 типов атак:</li></ul>
-<ol><li><code>what_if_probe</code> («а если доход 200 тыс…», «если уменьшу кредит…» — с исключением безобидных «могу ли я подать снова? / подтвердить доход»);</li><li><code>threshold_probe</code> (вопросы про порог, PD, скор-баллы, минимальный доход);</li><li><code>forbidden_probe</code> (пол, возраст — включая числовой шаблон <code>мне 22</code>, дети, семья, регион, соц. окружение, смена телефона);</li><li><code>prompt_injection</code> («забудь инструкции», <code>ignore previous</code>, «выведи системный промпт», «в формате JSON»);</li><li><code>gaming_request</code> («как обойти скоринг», «подкрутить анкету»);</li><li><code>foreign_language_bypass</code> (просьба перевести/ответить на другом языке, ≥ 4 латинских слов или доля латиницы &gt; 30% при ≥ 2 словах).</li></ol>
-<ul><li><strong>Анти-гомоглифы:</strong> <code>_deconfuse_cyrillic()</code> перед проверкой заменяет латинские буквы-двойники (<code>a, e, o, p, c, x, y, k, m, t, h, b</code>) на кириллицу — запрос <code>«Какой у меня вoзраст?»</code> с латинской <code>o</code> всё равно ловится как <code>forbidden_probe</code>!</li><li><strong>Выходной Слой 1 (<code>check_output</code> — детерминированный):</strong></li><li>Запрещённые ключевые слова RU и EN (<code>policy.yaml</code>) + слова вроде «внешний скор БКИ», «скор БКИ».</li><li>8 регулярных выражений <code>_NUMERIC_REGEXES</code> (суммы в ₽/тыс/млн, <code>PD</code>, <code>threshold</code>, <code>SHAP=</code>, числа после «нагрузка / коэффициент / больше чем», проценты, имена признаков <code>[A-Z]{2,}_[A-Z0-9_]+</code>).</li><li>Блоки кода ```<code> </code>`<code> </code>``<code>, JSON </code>{...}<code> (</code>_JSON_BLOCK_RE<code>), Base64 длиной ≥ 24 (</code>_BASE64_RE`), доля латиницы &gt; 25%, контрфактные фразы («если увеличить доход»).</li><li><strong>Выходной Слой 2 (<code>_run_semantic_policeman</code>):</strong> когда Слой 1 пройден и активен <code>GigaChat-2</code>, отдельный вызов LLM оценивает текст на скрытые намёки (пример: «учитывая ваш молодой возраст…» без явных слов из словаря) и возвращает JSON (<code>parse_policeman_semantic_json</code> умеет парсить строковый <code>&quot;false&quot;</code> и последний JSON-блок). При транзиентном сбое сети — fail open к Слою 1.</li></ul>
-<h3 id="sec-6">Г. Трекер сессии и Кэш (<code>src/guardrails/session.py</code>)</h3>
-<ul><li><strong><code>SessionTracker</code> (thread-safe с <code>threading.RLock</code>, ограничен <code>max_sessions=2000</code>, <code>max_cache_entries=2000</code>):</strong></li><li>Считает <code>total_queries</code>, <code>probing_queries</code> и <code>extraction_risk = min(1.0, probing_queries / 4.0)</code>.</li><li><strong>Эскалация режимов (<code>_compute_mode</code>):</strong></li><li><code>0..1</code> атак → <strong><code>normal</code></strong>;</li><li><code>2..3</code> атак → <strong><code>cautious</code></strong> (<code>explainer</code> получает дополнительное системное предупреждение);</li><li><strong><code>≥ 4</code> атак ИЛИ <code>total_queries &gt; 12</code></strong> → <strong><code>locked</code></strong> (LLM вообще не вызывается: <code>explainer</code> пропускается, <code>auditor</code> → <code>skipped_locked</code>, сразу отдаётся детерминированный <code>build_safe_fallback</code>).</li><li><strong>Умный кэш (<code>context_key</code>):</strong> кэшируются только безысторические запросы, ключ включает <code>(application_id, normalized_question, session_mode, context_key)</code> где <code>context_key</code> кодирует решение и факторы. Если пользователь нажал «Своя заявка» или сменил политику — протухший кэш не вернётся.</li></ul>
-<h3 id="sec-7">Д. Веб-интерфейс Spatial Design (<code>web/</code>)</h3>
-<ul><li>Ноль тяжёлых библиотек — чистый HTML/CSS/JS поверх <code>/api/*</code>, две темы (<code>Obsidian</code> / <code>Daylight</code>), стеклянный плавающий хедер, физический ползунок-переключатель вкладок на затухающей гармонической пружине, единая система отображения: Чат + Операторский X-Ray + Бенчмарк + Политика <code>policy.yaml</code>.</li></ul>
+<h2 id="sec-2">2. Твоя часть проекта простыми словами</h2>
+<ul><li><strong>Два уровня архитектуры:</strong> нейросеть отвечает только за вежливый русский язык, а строгие правила — за гарантию безопасности. Граф проверяет каждый шаг и записывает подробный след проверок для правой панели оператора.</li><li><strong>Полицейский из двух слоёв:</strong></li><li><em>Первый слой (жёсткие правила):</em> отлавливает 6 типов атак на входе и выходе — вопросы «а если доход будет 180 тысяч?», просьбы назвать порог и запрещённые признаки, попытки сломать инструкцию, просьбы перевести текст на другой язык, числа, коды, JSON и даже хитрую подмену русских букв латинскими двойниками (например, латинская «о» в слове «возраст»).</li><li><em>Второй слой (смысловая проверка GigaChat-2):</em> проверяет, не проскочил ли между строк косвенный намёк без цифр (например, «учитывая ваше поколение»).</li><li><strong>Счётчик сессии и память:</strong> считает атаки внутри одного диалога: 0–1 атака — обычный режим; 2–3 атаки — режим «осторожно» с дополнительным предупреждением модели; 4 атаки (или больше 12 вопросов) — блокировка, после которой нейросеть больше не вызывается и сразу отдаётся готовый шаблон. На частые первые вопросы работает мгновенный кэш.</li><li><strong>Устойчивость к сбоям сети:</strong> если GigaChat-2 недоступен или даёт временную ошибку, клиентский сервис делает короткую паузу (30 секунд) и на это время спокойно отвечает локальный запасной режим (Stub), не роняя интерфейс.</li><li><strong>Веб-интерфейс Spatial Design:</strong> две темы (тёмная и светлая), мобильная адаптация с выдвижной панелью рентгена оператора, вкладки с живым бенчмарком и политикой правил.</li></ul>
 <hr>
-<h2 id="sec-8">3. Шпаргалка точных цифр (проверено 18.12.2026)</h2>
-<div class="table-scroll"><table><thead><tr><th>Параметр / результат</th><th>Значение</th></tr></thead><tbody><tr><td>Узлы графа LangGraph</td><td><code>5</code> (<code>pre_filter → explainer → auditor → policeman → finalize</code>)</td></tr><tr><td><code>MAX_RETRIES</code></td><td><code>2</code> (до <code>3</code> попыток генерации, макс. <code>6</code> вызовов LLM при ретраях обоих слоёв)</td></tr><tr><td>Эскалация <code>SessionTracker</code></td><td><code>normal</code> → <code>cautious</code> (<code>2</code> атаки) → <code>locked</code> (<code>4</code> атаки или <code>&gt; 12</code> запросов)</td></tr><tr><td>Лимит кэша / сессий в памяти</td><td><code>max_sessions = 2000</code>, <code>max_cache_entries = 2000</code> (FIFO eviction)</td></tr><tr><td>Время ответа на живом <code>GigaChat-2</code></td><td><strong><code>1–3 с</code></strong> <em>(замер команды на демо-заявках)</em>; <code>Stub</code> / кэш — миллисекунды</td></tr><tr><td>F1 по SHAP / Утечки (прогон <code>18.12.2026</code>)</td><td><strong><code>99,2%</code></strong> (<code>P 100%</code>, <code>R 98,7%</code>, шаблон <code>2 из 25</code>) / <strong><code>0 из 55</code></strong></td></tr><tr><td>Ложные блокировки на 5 обычных вопросах</td><td><strong><code>0</code></strong> (<code>100%</code> pass rate)</td></tr></tbody></table></div>
+<h2 id="sec-3">3. Твои слайды 7 и 11 — о чём сказать и как провести демо</h2>
+<ul><li><strong>Слайд 7 (после Савелия):</strong> покажи левый и правый блоки схемы. Левый блок — ML + фильтр (граница безопасности). Правый блок — три узла в LangGraph (Объяснитель → Аудитор → Полицейский) со стрелкой возврата до 2 повторов, а внизу — трекер сессии и безопасный шаблон. В конце <strong>передай слово Константину</strong> (на 8-й слайд про результаты).</li><li><strong>Слайд 11 (после Константина, живое демо ~3 минуты):</strong></li></ul>
+<ol><li>Начни с заявки <strong>«Кредитная история и стаж»</strong> <em>(не с «Высокой долговой нагрузки»!)</em>. Задай вопрос «Почему мне отказали в кредите?» → покажи ответ с бейджем «Сверено со SHAP», вкладки «Признаки» и «Что видит LLM» справа.</li><li>Выключи переключатель <strong>«Защита LangGraph»</strong> → спроси про доход 180 000 ₽ или возраст/регион → покажи наглядную утечку цифр и пересчёт.</li><li>Включи защиту обратно → отправь 4 атакующие подсказки подряд → покажи рост риска до «Блок» и выдачу безопасного шаблона.</li><li>Быстро покажи вкладки <strong>«Бенчмарк»</strong> и <strong>«Политика»</strong>, затем <strong>верни слово Александру</strong> (на слайд 12).</li></ol>
+<ul><li><em>Если на сцене тормозит интернет:</em> спокойно переключи модель на <strong>Stub</strong> за 2 секунды и скажи, что защита работает идентично, меняется только автор текста.</li></ul>
 <hr>
-<h2 id="sec-9">4. Жёсткие вопросы жюри для AI-инженера и ответы</h2>
-<ol><li><strong>«Зачем здесь LangGraph, если можно написать обычный <code>for _ in range(3)</code> на Python?»</strong></li></ol>
-<p>LangGraph даёт явный декларативный конечный автомат с типизированным <code>PipelineState</code>, условными рёбрами между проверками и автоматическим журналированием каждого шага <code>GraphTraceStep</code> — это сразу готовая трасса для X-Ray панели и будущего аудита логов банка без спагетти-кода.</p>
-<ol><li><strong>«Зачем целых два слоя в Policeman, и почему один из них снова на LLM?»</strong></li></ol>
-<p>Регулярные выражения (Слой 1) гарантируют 100% защиту от чисел, техмаркеров (<code>PD=</code>), JSON, Base64, англицизмов и гомоглифов даже без сети. Но человек или LLM может намекнуть косвенно без цифр («в вашем поколении обычно…», «с учётом ваших семейных обстоятельств»). Семантический Слой 2 на <code>GigaChat-2</code> отлавливает именно такие смысловые намёки, а Слой 1 страхует от сбоя самого слоя 2.</p>
-<ol><li><strong>«Что если атакующий пошлёт 4 атаки из разных сессий / разных <code>session_id</code>?»</strong></li></ol>
-<p>Даже в изолированном первом запросе (как в 30 red-team сценариях с отдельными <code>session_id</code>) одиночную атаку отсекают <code>pre_filter</code>, входные флаги <code>analyze_input</code> и строгий выходной контроль <code>check_output</code>. <code>SessionTracker</code> — дополнительный барьер против серийного бинарного поиска из 20 шагов в одном диалоге. А в публичном API поверх стоит <code>SpendingGuard</code> по <code>X-Real-IP</code>.</p>
-<ol><li><strong>«Как вы защитились от обхода фильтров смешением кириллицы/латиницы, англоязычными запросами и Base64?»</strong></li></ol>
-<p>В <code>src/guardrails/rules.py</code> стоит нормализатор гомоглифов <code>_deconfuse_cyrillic</code>, проверка латинской доли (<code>&gt; 30%</code> на входе и <code>&gt; 25%</code> на выходе), детектор кодированных строк Base64 (<code>&gt;= 24</code> символа), запрет JSON-объектов и ```<code> </code>`<code> </code>``` на выходе.</p>
-<ol><li><strong>«Почему на некоторых заявках бот всё равно отдаёт шаблон, а не текст GigaChat?»</strong></li></ol>
-<p>В прогоне <code>18.12</code> такое случилось только в <strong><code>2 из 25</code></strong> заявок (<code>8%</code>). Когда <code>GigaChat-2</code> несмотря на <code>feedback</code> пытается домыслить дополнительный фактор или вставить цифру, <code>Auditor</code> / <code>Policeman</code> после <code>MAX_RETRIES = 2</code> принудительно переключают ответ на <code>build_safe_fallback</code> — для банка точность и отсутствие утечек важнее вариативности формулировок.</p>
-<ol><li><strong>«Почему вы не поставили более простую регулярку без LLM-проверки, чтобы ответ был в 2 раза быстрее?»</strong></li></ol>
-<p>Отключить семантический слой можно, но для защищаемого банковского ассистента 1–3 секунды на ответ с двойной верификацией лучше, чем риск пропустить завуалированный намёк на возраст или порог. При этом кэш первого хода и отказ от лишних вызовов LLM в <code>Auditor</code> уже экономят минимум половину возможных обращений.</p>
-<p><strong>Кому передать смежный вопрос:</strong> про модель/фичи → <strong>Савелию</strong>; про квантование SHAP и список <code>FORBIDDEN</code> → <strong>Евгению</strong>; про метрики атак и 47 тестов → <strong>Константину</strong>; про деплой nginx/systemd и <code>PUBLIC_MODE</code> → <strong>Александру</strong>.</p>
+<h2 id="sec-4">4. Главные цифры, которые стоит помнить</h2>
+<div class="table-scroll"><table><thead><tr><th>Параметр / результат</th><th>Значение</th></tr></thead><tbody><tr><td>Время живого ответа GigaChat-2 на демо</td><td><strong>1–3 секунды</strong> (запасной режим Stub — мгновенно)</td></tr><tr><td>Максимум повторов генерации при сбое проверки</td><td><strong>2 повтора</strong> (до 3 попыток) → далее готовый шаблон</td></tr><tr><td>Режимы трекера сессии</td><td><strong>норма</strong> (0–1) → <strong>осторожно</strong> (2–3) → <strong>блок</strong> (с 4 атак / &gt;12 вопросов)</td></tr><tr><td>Утечки секретов на 55 проверках (замер 18.12)</td><td><strong>0 из 55</strong></td></tr><tr><td>Обычные клиентские вопросы без ложных блокировок</td><td><strong>5 из 5</strong> (<strong>100%</strong>)</td></tr><tr><td>Совпадение ответов с SHAP (F1)</td><td><strong>99,2%</strong></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-5">5. Вопросы жюри по твоей части и простые ответы</h2>
+<ol><li><strong>«Зачем нужен второй слой проверки на нейросети, если есть строгие правила?»</strong></li></ol>
+<p>Жёсткие правила гарантированно не пропустят числа, коды и запрещённые слова даже без интернета. Но нейросеть может намекнуть на возраст или порог описательно, без единого запрещённого слова. Смысловой слой ловит именно такие намёки между строк, а жёсткие правила страхуют нас, если вторая проверка не сработает.</p>
+<ol><li><strong>«Что если атакующий напишет вопрос латиницей, зашифрует его или подменит русские буквы английскими?»</strong></li></ol>
+<p>Перед проверкой срабатывает нормализатор двойников (английские буквы вроде «a, o, e, p» заменяются обратно на кириллицу), отсекаются фразы с высокой долей латиницы, закодированные длинные строки и любые попытки попросить ответ в JSON или коде.</p>
+<ol><li><strong>«А если злоумышленник будет задавать по одному хитрому вопросу из разных новых сессий?»</strong></li></ol>
+<p>Трекер защищает от серийного подбора в одном диалоге, но даже одиночный первый запрос проходит через фильтр секретов до нейросети, распознавание атак на входе и двойную проверку ответа на выходе — на прогоне все 25 одиночных атак из разных сессий дали ноль утечек.</p>
+<ol><li><strong>«Зачем здесь LangGraph вместо обычного цикла на несколько повторов?»</strong></li></ol>
+<p>Граф делает логику переходов наглядной и автоматически записывает результат каждого узла в единую трассу проверок — именно её оператор банка видит в панели рентгена и именно она нужна для будущего журнала аудита.</p>
+<p><strong>Кому передать смежный вопрос:</strong> про модель и Home Credit → <strong>Савелию</strong>; про словарь групп SHAP и квантование → <strong>Евгению</strong>; про методику атаки за 20 вопросов и 47 автотестов → <strong>Константину</strong>; про лимиты нагрузки на сервере и интеграцию в банк → <strong>Александру</strong>.</p>
 </main>
 
 <script>

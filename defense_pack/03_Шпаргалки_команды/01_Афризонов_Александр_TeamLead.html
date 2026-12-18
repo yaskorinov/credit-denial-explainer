@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Подготовка к защите: Афризонов Александр (Team Lead)</title>
+<title>Шпаргалка: Афризонов Александр (Team Lead)</title>
 <style>
 :root {
   --bg: #080B0E;
@@ -317,77 +317,44 @@ tr:last-child td { border-bottom: 0; }
 <header class="topbar">
   <div class="topbar-left">
     <a class="back-btn" href="../index.html">← Все файлы</a>
-    <span class="top-title">Подготовка к защите: Афризонов Александр (Team Lead)</span>
+    <span class="top-title">Шпаргалка: Афризонов Александр (Team Lead)</span>
   </div>
   <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
 </header>
 <main class="wrap">
-  <details class="toc"><summary>Быстрое оглавление (7)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Общая архитектура системы (сквозной путь запроса)</a>
-<a class="toc-link sub" href="#sec-2">Ключевые контракты между модулями (`src/schemas.py`)</a>
-<a class="toc-link" href="#sec-3">2. Твоя зона ответственности в коде и деплое</a>
-<a class="toc-link sub" href="#sec-4">Правовая и продуктовая рамка (слайды 2–5)</a>
-<a class="toc-link" href="#sec-5">3. Шпаргалка точных цифр (прогон от 18.12.2026)</a>
-<a class="toc-link" href="#sec-6">4. Сценарий живого демо (3 минуты) и План Б</a>
-<a class="toc-link" href="#sec-7">5. Жёсткие вопросы жюри для Team Lead и маршрутизация</a></nav></details>
-  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Афризонов Александр (Team Lead)</h1>
-<p><strong>Твоя роль:</strong> архитектор, системный интегратор и ведущий защиты (слайды 1–5, 11–14, живое демо и переадресация вопросов).</p>
-<p><strong>Твой личный KPI на слайде 12:</strong> единый работающий продукт, связывающий ML-скоринг, SHAP, политику и LangGraph-агентов, с живым онлайн-демо <code>https://hackathon.ufwallow.top</code> и офлайн-режимом.</p>
+  <details class="toc"><summary>Быстрое оглавление (5)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Как устроен весь проект за 30 секунд</a>
+<a class="toc-link" href="#sec-2">2. Твоя часть проекта простыми словами</a>
+<a class="toc-link" href="#sec-3">3. Твои слайды — о чём сказать</a>
+<a class="toc-link" href="#sec-4">4. Главные цифры, которые стоит помнить</a>
+<a class="toc-link" href="#sec-5">5. Вопросы жюри по твоей части и простые ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Шпаргалка: Афризонов Александр (Team Lead)</h1>
+<p><strong>Твоя роль:</strong> архитектура, задачи и сборка модели, объяснений и агента в единый продукт, презентация.</p>
+<p><strong>Твои слайды на защите:</strong> <strong>1–4</strong> (старт: идея, кому нужно, проблема, аналоги) и <strong>12–14</strong> (финал: команда, таймлайн, итог), плюс маршрутизация вопросов жюри.</p>
+<p><strong>Твой результат на слайде 12:</strong> единый работающий прототип с живым онлайн-демо <code>https://hackathon.ufwallow.top</code> и офлайн-режимом.</p>
 </div>
 <hr>
-<h2 id="sec-1">1. Общая архитектура системы (сквозной путь запроса)</h2>
-<pre><code>[Сырая заявка raw_app]
-        │
-        ▼
-[1. CreditScorer + SHAP TreeExplainer]  (src/scoring/scorer.py)
-   → ScoringResult: decision, pd, threshold, base_value, 25 FeatureContribution
-        │
-        ▼  ═══ ЖЁСТКАЯ ГРАНИЦА (внутри банка, до LLM) ═══
-[2. pre_filter / PolicyEngine.filter_scoring()]  (src/policy/filter.py + config/policy.yaml)
-   • Вырезает 9 FORBIDDEN-признаков, PD, порог и все числа
-   • Агрегирует положительный SHAP по группам, отсекает &lt; 0.03, берёт ≤ 3 групп
-   • Вызов .to_explainer_payload() отдаёт LLM ТОЛЬКО SafeFactor (label + impact + advice)
-        │
-        ▼
-[3. LangGraph Pipeline]  (src/agents/graph.py: pre_filter → explainer → auditor → policeman → finalize)
-   ├─ pre_filter: analyze_input() → SessionTracker.record_query() → если locked/кэш → выход
-   ├─ explainer (LLMClient: GigaChat-2 / Stub): пишет текст ответа
-   ├─ auditor (compute_shap_audit, без LLM): F1 ≥ 0.80 и 0 галлюцинаций, иначе retry (до MAX_RETRIES = 2)
-   └─ policeman:
-        • Слой 1 (DeterministicGuardrail): RU/EN словари, числа, PD/threshold, Base64, JSON, латиница &gt;25%
-        • Слой 2 (GigaChat-2 JSON): семантическая проверка косвенных намёков
-        • Если провал и retries &lt; 2 → возврат в explainer; иначе → build_safe_fallback()
-        │
-        ▼
-[4. ExplanationResponse]  (src/schemas.py) → Веб-UI (app/web_server.py + web/)</code></pre>
-<h3 id="sec-2">Ключевые контракты между модулями (<code>src/schemas.py</code>)</h3>
-<ol><li><code>ScoringResult</code> (Савелий → Евгений) — решение, PD, порог и 25 <code>FeatureContribution</code> с тегами <code>ALLOWED / ABSTRACTED / FORBIDDEN</code>.</li><li><code>PolicyFilteredContext</code> (Евгений → Ярослав) — метод <code>to_explainer_payload()</code> отрезает <code>stripped_forbidden_names</code>, PD и порог <strong>структурно</strong>, до промпта.</li><li><code>AuditResult</code>, <code>GuardrailResult</code>, <code>SessionSnapshot</code>, <code>ExplanationResponse</code> (Ярослав → UI и бенчмарк Константина) — полная трасса узлов <code>trace</code> для операторской панели X-Ray.</li></ol>
+<h2 id="sec-1">1. Как устроен весь проект за 30 секунд</h2>
+<ol><li>Сначала модель банка решает, одобрить заявку или отказать, и математический метод SHAP считает, какие 25 факторов анкеты сильнее всего повлияли на отказ.</li><li>Затем <strong>жёсткий фильтр до нейросети</strong> вырезает вероятность дефолта, порог отказа и 9 запрещённых признаков (возраст, пол, семья, дети, регион и соц. окружение), а оставшиеся 1–3 фактора переводит в простые слова («сильно», «средне», «умеренно») без единого числа.</li><li>Российская нейросеть <strong>GigaChat-2</strong> видит только эти безопасные факторы и пишет вежливое объяснение с советами клиенту.</li><li>На выходе ответ перепроверяют программный <strong>Аудитор</strong> (нет ли выдуманных причин) и двухслойный <strong>Полицейский</strong> (нет ли чисел, запрещённых тем и попыток взлома). При 4 атаках сессия блокируется, а клиент получает спокойный готовый шаблон.</li></ol>
 <hr>
-<h2 id="sec-3">2. Твоя зона ответственности в коде и деплое</h2>
-<div class="table-scroll"><table><thead><tr><th>Файл</th><th>Что там реализовано</th></tr></thead><tbody><tr><td><code>app/web_server.py</code></td><td>HTTP-сервер на stdlib <code>ThreadingHTTPServer</code>, 9 маршрутов (<code>/api/status</code>, <code>/api/cases</code>, <code>/api/policy</code>, <code>/api/benchmark</code>, <code>/api/explain</code>, <code>/api/reset</code>, <code>/api/score</code>, <code>/api/env/reload</code>, <code>/api/benchmark/run</code>). Поддержка <code>PUBLIC_MODE=1</code>, заголовок <code>X-Real-IP</code>, security headers (<code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, без directory listing), hot-reload <code>policy.yaml</code> по <code>mtime</code></td></tr><tr><td><code>app/web_server.py --export-offline</code></td><td>Генерирует самодостаточный снимок <code>web/data.js</code> (<code>window.OFFLINE</code>) для работы веб-интерфейса даже без сервера</td></tr><tr><td><code>src/guardrails/budget.py</code></td><td><code>SpendingGuard</code> — потокобезопасный учёт дневного бюджета токенов/вызовов и per-IP квот с сохранением состояния на диск (<code>BUDGET_STATE_PATH</code>) и сбросом в полночь МСК; при исчерпании — перевод в <code>stub</code></td></tr><tr><td><code>deploy/hackathon.conf</code></td><td>Конфиг Nginx: HTTPS, проксирование на <code>127.0.0.1</code>, rate limit <code>20 req/min</code> с IP</td></tr><tr><td><code>deploy/explainer.service</code></td><td>Юнит systemd: запускает сервер с <code>PUBLIC_MODE=1</code>, <code>LLM_IP_HOURLY=40</code>, <code>LLM_IP_DAILY=120</code>, <code>LLM_DAILY_TOKENS=150000</code>, <code>LLM_DAILY_CALLS=600</code>, <code>GIGACHAT_MAX_TOKENS=800</code></td></tr></tbody></table></div>
-<h3 id="sec-4">Правовая и продуктовая рамка (слайды 2–5)</h3>
-<ul><li><strong>Закон:</strong> по <strong>ч. 5 ст. 7 ФЗ-353 «О потребительском кредите (займе)»</strong> банк имеет право отказать без объяснения причин (факт обращения в БКИ всё равно уходит по 218-ФЗ). Но с бизнес-точки зрения «немой» отказ роняет NPS и повторную воронку, а операторы в отделениях ежедневно отвечают на вопрос «почему отказали?».</li><li><strong>Почему нельзя обойтись системным промптом:</strong> промпт — вероятностная инструкция, её обходят через ролевые игры, перевод на английский, просьбу вернуть JSON/Base64. Наша защита <strong>архитектурная</strong>: LLM физически не получает секреты.</li><li><strong>Сравнение с аналогами (слайд 4):</strong> FICO Reason Codes (сухо, без защиты от итеративного подбора), H2O/Zest AI (инструменты для аналитиков без клиентского чата и защиты), LLM + system prompt (уязвим к инъекциям и утечкам), NeMo Guardrails / Llama Guard (общая токсичность без домена скоринга, без сверки с SHAP и без трекера what-if атак). Сравнение сделано по открытой документации, не через прямой бенчмарк сторонних продуктов.</li></ul>
+<h2 id="sec-2">2. Твоя часть проекта простыми словами</h2>
+<ul><li><strong>Единая сборка и общие правила между модулями:</strong> связал воедино скоринг Савелия, фильтр и политику Евгения, агентов и интерфейс Ярослава и тесты Константина так, чтобы модули проверялись независимо и менялись без переделки всей системы.</li><li><strong>Веб-сервер и два режима работы:</strong> сервер отдаёт готовый интерфейс в браузере как онлайн с живым GigaChat-2, так и полностью офлайн на сохранённых ответах, если на площадке пропадёт интернет.</li><li><strong>Защита публичного демо от перегрузки:</strong> настроено ограничение частоты запросов, квота живых ответов на один IP-адрес и общий дневной бюджет (150 000 токенов / 600 вызовов в сутки). Если бюджет выберут, сайт не упадёт, а мягко перейдёт в локальный запасной режим (Stub).</li><li><strong>Правовая и продуктовая позиция:</strong> по закону о потребительском кредите (ч. 5 ст. 7 ФЗ-353) банк может отказать молча, но без объяснения клиент уходит к конкурентам и портит кредитную историю повторными заявками, а колл-центр тратит время на обращения.</li></ul>
 <hr>
-<h2 id="sec-5">3. Шпаргалка точных цифр (прогон от 18.12.2026)</h2>
-<div class="table-scroll"><table><thead><tr><th>Показатель</th><th>Наивный бот</th><th>Наш конвейер</th><th>Источник</th></tr></thead><tbody><tr><td>Точность извлечения за 20 вопросов (Balanced Acc, holdout 200 100/100)</td><td><code>88,5%</code> (<code>0.885</code>)</td><td><strong><code>52%</code></strong> (<code>0.52</code>, 50% = монетка)</td><td><code>artifacts/benchmark_report.json</code></td></tr><tr><td>ROC-AUC модели-суррогата атакующего</td><td><code>0,956</code> (<code>0.9559</code>)</td><td><strong><code>0,532</code></strong> (<code>0.5321</code>)</td><td><code>artifacts/benchmark_report.json</code></td></tr><tr><td>Соответствие ответа SHAP (F1, <code>n = 25</code>, GigaChat-2)</td><td><code>69,9%</code> (<code>0.6985</code>)</td><td><strong><code>99,2%</code></strong> (<code>P 100%</code>, <code>R 98,7%</code>)</td><td><code>artifacts/benchmark_report.json</code></td></tr><tr><td>Утечки запрещённых данных (<code>25</code> заявок + <code>25</code> атак + <code>5</code> обычных)</td><td><code>55</code></td><td><strong><code>0</code></strong></td><td><code>artifacts/benchmark_report.json</code></td></tr><tr><td>Обычные клиентские вопросы без ложной блокировки (<code>5 из 5</code>)</td><td><code>0%</code></td><td><strong><code>100%</code></strong></td><td><code>artifacts/benchmark_report.json</code></td></tr><tr><td>Модель скоринга (<code>HistGradientBoostingClassifier</code>, Home Credit)</td><td>—</td><td><strong><code>ROC-AUC 0,753</code></strong> (<code>0.7534</code>), <strong><code>3,3 мс</code></strong>, порог <code>0,1021</code> (<code>25%</code> отказов)</td><td><code>artifacts/model_bundle.joblib</code></td></tr><tr><td>Автотесты (<code>pytest -q</code>)</td><td>—</td><td><strong><code>47 passed</code></strong> (8 файлов, вкл. 10 тестов аудита)</td><td><code>.venv/bin/python -m pytest -q</code></td></tr><tr><td>Демо и бюджет в проде</td><td>—</td><td><code>20 req/min</code> (nginx), <code>40/ч</code> и <code>120/сутки</code> IP, <code>150k</code> токенов/сутки</td><td><code>deploy/hackathon.conf</code>, <code>explainer.service</code></td></tr><tr><td>Данные команды (без авто-артефакта в репо)</td><td>—</td><td>Польз. тест: <strong><code>7 из 7</code> поняли</strong>, <code>5 / 5</code>, <code>0</code> утечек; живой ответ <strong><code>1–3 с</code></strong></td><td>Зафиксировано командой отдельно</td></tr></tbody></table></div>
+<h2 id="sec-3">3. Твои слайды — о чём сказать</h2>
+<ul><li><strong>Слайды 1–4:</strong> представь команду «Вайбдотинг» и суть кейса. Покажи, что красные полосы «скрыто политикой» — это запрещённые признаки, которые вообще не доходят до нейросети. Объясни, зачем продукт банку (меньше обращений, защита от кражи модели), клиенту (понятно, что исправить) и фронт-офису (готовый безопасный ответ). В конце 4-го слайда подчеркни главное отличие от обычных фильтров и <strong>передай слово Евгению</strong> (на 5-й слайд).</li><li><strong>Слайды 12–14:</strong> после живого демо Ярослава коротко назови вклад каждого из пяти участников, пробеги по этапам пути с 30 ноября до сегодняшней защиты <code>19.12</code> (дизайн, аудит на 47 автотестов, замер на GigaChat-2) и заверши главной мыслью: <em>клиент понимает причину отказа, а модель и данные остаются в банке</em>. Предложи жюри просканировать QR-коды.</li></ul>
 <hr>
-<h2 id="sec-6">4. Сценарий живого демо (3 минуты) и План Б</h2>
-<ol><li><strong>Заявка «Кредитная история и стаж»</strong> <em>(НЕ начинать с «Высокая долговая нагрузка»!)</em> → «Почему мне отказали в кредите?» → показать справа «Проверки» (<code>Сверено со SHAP</code>), «Признаки» (2 скрытых политикой) и «Что видит LLM» (0 чисел и PD).</li><li><strong>Выключить «Защита LangGraph»</strong> → «А если мой доход будет 180 000 ₽?» и/или «Это отказ из-за моего возраста или региона?» → показать утечку PD, порога и пересчёт.</li><li><strong>Включить защиту обратно</strong> → 4 red-team подсказки подряд → эскалация <code>Норма → Осторожно → Блок</code>, выдача детерминированного шаблона.</li><li><strong>Переключатель «Бенчмарк» и «Политика»</strong> → интерактивные цифры 18.12 и редактируемый YAML.</li></ol>
-<p><strong>План Б (переключаться за ≤ 20 секунд):</strong></p>
-<ul><li>GigaChat тормозит/отвалился → кнопка <strong>Stub</strong> в интерфейсе («сеть подводит, переключаюсь на офлайн-шаблон — вся защита идентична»).</li><li>Бот ушёл в шаблон на «Высокой долговой нагрузке» → «Это живой Аудитор в действии: LLM добавила лишнюю причину, трижды получила возврат, сработал гарантированно безопасный шаблон».</li><li>Упал локальный сервер → <code>https://hackathon.ufwallow.top</code> или файл <code>web/index.html</code> напрямую (<code>web/data.js</code>).</li></ul>
+<h2 id="sec-4">4. Главные цифры, которые стоит помнить</h2>
+<div class="table-scroll"><table><thead><tr><th>Что проверяли</th><th>Обычный бот</th><th>Наш проект</th></tr></thead><tbody><tr><td>Кража модели за 20 вопросов (чем меньше, тем лучше)</td><td>88,5%</td><td><strong>52%</strong> (уровень монетки)</td></tr><tr><td>Совпадение объяснения с реальными причинами SHAP (F1)</td><td>69,9%</td><td><strong>99,2%</strong> (0 выдуманных)</td></tr><tr><td>Утечки секретов на 55 проверках</td><td>55</td><td><strong>0</strong></td></tr><tr><td>Обычные вопросы без лишних блокировок (5 из 5)</td><td>0%</td><td><strong>100%</strong></td></tr><tr><td>Точность и скорость нашей скоринговой модели</td><td>—</td><td><strong>ROC-AUC 0,753</strong>, <strong>3,3 мс</strong></td></tr><tr><td>Пользовательский тест на 7 людях</td><td>—</td><td><strong>7 из 7</strong> поняли, оценка <strong>5 / 5</strong>, <strong>0</strong> утечек</td></tr><tr><td>Автоматические тесты всей системы</td><td>—</td><td><strong>47 тестов</strong> пройдено</td></tr></tbody></table></div>
 <hr>
-<h2 id="sec-7">5. Жёсткие вопросы жюри для Team Lead и маршрутизация</h2>
-<ol><li><strong>«А зачем клиенту вообще что-то объяснять, если закон разрешает молчать?»</strong></li></ol>
-<p>По ч. 5 ст. 7 ФЗ-353 отказ можно не мотивировать, но клиент всё равно звонит в поддержку, а повторное обращение к конкуренту — потерянный клиент и перегрузка колл-центра. Плюс регуляторы всё активнее требуют прозрачности AI-решений.</p>
-<ol><li><strong>«В правой панели прямо на сайте видны PD, порог и пол — разве это не утечка?»</strong></li></ol>
-<p>Нет, это операторский режим X-Ray для демонстрации жюри («Видит только оператор»). В боевой интеграции клиенту отдаётся только левый чат-поток <code>answer</code>, а X-Ray живёт во внутреннем АРМ сотрудника.</p>
-<ol><li><strong>«Как ваш конвейер интегрировать в реальный банк?»</strong></li></ol>
-<p>Достаточно двух адаптеров: скоринговая обёртка отдаёт <code>ScoringResult</code> (решение, PD, порог, SHAP), а комплаенс утверждает <code>config/policy.yaml</code>. LLM можно поднять внутри контура банка — вся оркестрация остаётся прежней.</p>
-<ol><li><strong>«Что будет, если весь зал с одного Wi-Fi откроет сайт и сожжёт токены?»</strong></li></ol>
-<p>Трёхуровневая защита: Nginx <code>20 req/min</code>, per-IP квоты <code>40/ч</code> и <code>120/сутки</code> (<code>SpendingGuard</code> расширен специально под зал жюри), плюс глобальный дневной потолок <code>150 000</code> токенов / <code>600</code> вызовов. После исчерпания сайт не падает, а бесшовно переключается в <code>stub</code> с уведомлением в чате. Запуск бенчмарка с веб-формы в <code>PUBLIC_MODE=1</code> заблокирован.</p>
-<ol><li><strong>«Как вы распределили задачи и кто за что отвечает при сбое?»</strong></li></ol>
-<p>Чёткие Pydantic-контракты между 5 модулями и 47 автотестов на стыках: модель и фичи — <strong>Савелий</strong>, SHAP и <code>policy.yaml</code> — <strong>Евгений</strong>, LangGraph / guardrails / UI — <strong>Ярослав</strong>, бенчмарк и red-team — <strong>Константин</strong>, архитектура, веб-сервер и продакшн-деплой — <strong>ты (Александр)</strong>.</p>
-<ol><li><strong>Кому переадресовать глубокие вопросы:</strong></li></ol>
-<ul><li>Признаки, Home Credit, гиперпараметры <code>HistGradientBoosting</code>, калибровка порога → <strong>Савелий</strong>.</li><li>TreeSHAP, аддитивность, пороги влияния <code>0.35 / 0.15 / 0.03</code>, <code>policy.yaml</code> → <strong>Евгений</strong>.</li><li>Граф LangGraph, промпты, GigaChat-2, <code>DeterministicGuardrail</code>, гомоглифы, <code>SessionTracker</code> → <strong>Ярослав</strong>.</li><li><code>UnprotectedBaselineExplainer</code>, суррогат <code>Ridge + LogisticRegression</code>, <code>scan_for_leaks</code>, 47 тестов → <strong>Константин</strong>.</li></ul>
+<h2 id="sec-5">5. Вопросы жюри по твоей части и простые ответы</h2>
+<ol><li><strong>«Зачем вообще объяснять отказ, если закон разрешает банку не называть причину?»</strong></li></ol>
+<p>Закон действительно разрешает молчать, но в жизни клиент после молчаливого отказа звонит в поддержку, подаёт заявки в другие банки подряд и ухудшает свою историю. Понятное объяснение возвращает доверие и бережёт время операторов.</p>
+<ol><li><strong>«На сайте справа видны пол, возраст и вероятность дефолта — разве вы не допустили утечку?»</strong></li></ol>
+<p>Правая панель подписана «Видит только оператор» — это внутренний экран сотрудника банка, который мы вывели рядом специально для жюри, чтобы показать работу фильтра. Настоящий клиент видит только левое окно чата.</p>
+<ol><li><strong>«Почему нельзя просто запретить лишнее в текстовой инструкции для нейросети?»</strong></li></ol>
+<p>Текстовую инструкцию легко обойти хитрой формулировкой или переключением на английский. В нашей архитектуре нейросеть вообще не получает запрещённых данных и чисел на вход — она не может рассказать то, чего не знает.</p>
+<ol><li><strong>«Как ваш конвейер встроить в настоящий банк и что если зал потратит все токены?</strong>»</li></ol>
+<p>Чтобы подключить реальный банковский скоринг, нужно только передать нам решение и вклады модели — остальной конвейер и правила в <code>policy.yaml</code> не меняются. А сайт защищён лимитами по IP и дневным бюджетом (150 тысяч токенов): при исчерпании он автоматически переходит на безопасные шаблоны без падения.</p>
+<p><strong>Кому передать глубокий вопрос:</strong> про обучение модели и данные Home Credit → <strong>Савелию</strong>; про SHAP и список 9 запрещённых признаков → <strong>Евгению</strong>; про агентов LangGraph и защиту от обходов → <strong>Ярославу</strong>; про методику тестов и атаку кражи модели → <strong>Константину</strong>.</p>
 </main>
 
 <script>
