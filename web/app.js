@@ -88,6 +88,7 @@
   const isMobile = () => window.matchMedia("(max-width: 980px)").matches;
   const isCoarsePointer = () => window.matchMedia("(pointer: coarse)").matches;
   const S = {
+    loading: true, benchLoading: true,
     suggOpen: false, suggAnim: false, xrayOpen: false,
     live: false, status: null, cases: [], caseId: null,
     protection: "protected", llm: "stub",
@@ -565,8 +566,28 @@
     tbody.innerHTML = benchRowsHTML();
     document.querySelectorAll("#view-bench .filters button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === S.benchCat)));
   }
+  function skLine(w, h = 13, mt = 0) {
+    return `<span class="sk sk-line" style="width:${w};height:${h}px${mt ? `;margin-top:${mt}px` : ""}" aria-hidden="true"></span>`;
+  }
+  function renderBenchSkeleton() {
+    const root = $("view-bench");
+    root.setAttribute("aria-busy", "true");
+    const kpiCards = Array.from({ length: 4 }, () => `<div class="card kpi">${skLine("82%", 13)}${skLine("52%", 36, 12)}<div class="b" style="margin-top:auto"><span class="sk sk-pill" style="width:94px;height:24px" aria-hidden="true"></span>${skLine("76px", 12)}</div></div>`).join("");
+    const rtRows = Array.from({ length: 5 }, (_, i) => `<div class="sk-rt-row">${skLine("42px", 13)}${skLine(`${86 - (i % 3) * 12}%`, 13)}${skLine("92px", 12)}<span class="sk sk-pill" style="width:82px;height:22px" aria-hidden="true"></span><span class="sk sk-pill" style="width:82px;height:22px" aria-hidden="true"></span></div>`).join("");
+    root.innerHTML = `<div class="page" aria-hidden="true">
+      <div class="page-h"><div style="flex:1;min-width:220px">${skLine("300px", 28)}${skLine("380px", 14, 10)}</div></div>
+      <div class="kpis">${kpiCards}</div>
+      <div class="two">
+        <div class="card sc">${skLine("260px", 18)}<span class="sk sk-block" style="width:100%;height:240px;margin-top:14px"></span></div>
+        <div class="card sc">${skLine("160px", 18)}${skLine("96%", 13, 14)}${skLine("90%", 13, 8)}${skLine("72%", 13, 8)}${skLine("88%", 13, 14)}</div>
+      </div>
+      <section class="card"><div class="tbl-h">${skLine("230px", 18)}<div class="filters">${Array.from({ length: 5 }, () => `<span class="sk sk-pill" style="width:82px;height:28px"></span>`).join("")}</div></div>${rtRows}</section>
+    </div>`;
+  }
   function renderBench() {
     const root = $("view-bench");
+    if (S.loading || (S.benchLoading && !S.bench)) { renderBenchSkeleton(); return; }
+    root.removeAttribute("aria-busy");
     const hasKey = S.live && S.status && S.status.gigachat_key;
     const busy = S.benchBusy;
     const actions = isPub() ? "" : `<div class="r">
@@ -600,9 +621,27 @@
   }
 
   /* ---------- policy ---------- */
+  function renderPolicySkeleton() {
+    const root = $("view-policy");
+    root.setAttribute("aria-busy", "true");
+    const items = Array.from({ length: 5 }, (_, i) => `<div class="sk-pol-item">${skLine(`${78 - (i % 2) * 14}%`, 14)}<div style="display:flex;gap:6px"><span class="sk sk-pill" style="width:108px;height:20px"></span><span class="sk sk-pill" style="width:92px;height:20px"></span></div></div>`).join("");
+    const tags = Array.from({ length: 7 }, (_, i) => `<span class="sk sk-pill" style="width:${96 + (i % 3) * 28}px;height:26px"></span>`).join("");
+    root.innerHTML = `<div class="page" aria-hidden="true">
+      <div class="page-h"><div>${skLine("240px", 28)}${skLine("340px", 14, 10)}</div></div>
+      <div class="pol">
+        <div class="card sc pol-allow">${skLine("180px", 18)}${skLine("250px", 12, 10)}<div style="margin-top:14px">${items}</div></div>
+        <div class="pol-side">
+          <div class="card sc">${skLine("180px", 18)}${skLine("230px", 12, 10)}<div class="sk-pol-item" style="margin-top:12px">${skLine("76%", 14)}${skLine("150px", 20)}</div></div>
+          <div class="card sc">${skLine("160px", 18)}${skLine("200px", 12, 10)}<div class="pol-tags" style="margin-top:10px">${tags}</div></div>
+          <div class="card sc">${skLine("150px", 18)}<div class="pol-limits" style="margin-top:12px">${Array.from({ length: 3 }, () => `<span class="sk sk-block" style="height:56px"></span>`).join("")}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }
   function renderPolicy() {
+    if (S.loading || !S.policy) { renderPolicySkeleton(); return; }
+    $("view-policy").removeAttribute("aria-busy");
     const P = S.policy;
-    if (!P) { $("view-policy").innerHTML = ""; return; }
     const yaml = P.yaml || (OFF && OFF.policy && OFF.policy.yaml) || "";
     const allGroups = Object.values(P.groups);
     const allowed = allGroups.filter((g) => g.category === "ALLOWED");
@@ -952,6 +991,11 @@
   function selectXTab(x) {
     if (!x || x === S.xtab) return;
     S.xtab = x;
+    if (S.loading) {
+      document.querySelectorAll("#xtabSeg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.x === S.xtab)));
+      syncSlider($("xtabSeg"), false);
+      return;
+    }
     renderSide();
     const xb = $("xbody");
     void xb.offsetWidth;
@@ -1098,29 +1142,65 @@
     window.matchMedia("(max-width: 980px)").addEventListener("change", (e) => { if (!e.matches && S.xrayOpen) setXrayOpen(false); });
   }
 
+  function setLoadingControls(on) {
+    document.body.classList.toggle("is-loading", on);
+    ["caseSel", "customBtn", "xrayBtn", "input", "send", "protSwitch"].forEach((id) => {
+      const el = $(id);
+      if (el) el.disabled = on;
+    });
+    document.querySelectorAll("#llmSeg button").forEach((b) => { b.disabled = on; });
+    const thr = $("thread"), side = document.querySelector(".side");
+    if (thr) thr.setAttribute("aria-busy", String(on));
+    if (side) side.setAttribute("aria-busy", String(on));
+  }
+
   async function init() {
     wire();
-    try {
-      if (location.protocol === "file:") throw new Error("file");
-      S.status = await api("/api/status", null, 2500);
-      const [cases, policy] = await Promise.all([api("/api/cases"), api("/api/policy")]);
-      S.live = true; S.cases = cases; S.policy = policy;
-      if (S.status && S.status.max_message_chars) $("input").maxLength = S.status.max_message_chars;
-      S.llm = S.status.gigachat_key ? "auto" : "stub";
-      try { S.bench = await api("/api/benchmark"); } catch (e) { S.benchErr = e.message; }
-    } catch (e) {
-      if (!OFF) { document.body.innerHTML = `<p style="padding:24px">Нет ни сервера, ни записанных ответов (web/data.js). Запустите <code>python -m app.web_server</code>.</p>`; return; }
-      S.live = false; S.cases = OFF.cases; S.policy = OFF.policy; S.bench = OFF.bench; S.llm = "stub";
-    }
-    if (!S.cases.length) {
-      document.body.innerHTML = `<p style="padding:24px">Демо-заявки не найдены. Выполните <code>python -m src.scoring.train</code>.</p>`;
-      return;
-    }
-    S.caseId = (isPub() && S.cases.find((c) => c.id === "demo_bureau_and_employment") || S.cases[0]).id;
-    renderTop(); renderHeader(); renderChat(); renderSide();
+    setLoadingControls(true);
+    renderTop();
     syncSlider(document.querySelector(".tabs"), true);
     syncSlider($("llmSeg"), true);
     syncSlider($("xtabSeg"), true);
+    const benchPromise = location.protocol === "file:"
+      ? Promise.resolve(null)
+      : api("/api/benchmark").then((b) => ({ ok: true, data: b })).catch((e) => ({ ok: false, err: e.message }));
+    try {
+      if (location.protocol === "file:") throw new Error("file");
+      const [status, cases, policy] = await Promise.all([api("/api/status", null, 3500), api("/api/cases"), api("/api/policy")]);
+      S.live = true; S.status = status; S.cases = cases; S.policy = policy;
+      if (S.status && S.status.max_message_chars) $("input").maxLength = S.status.max_message_chars;
+      S.llm = S.status.gigachat_key ? "auto" : "stub";
+    } catch (e) {
+      if (!OFF) {
+        S.loading = false; S.benchLoading = false; setLoadingControls(false);
+        document.body.innerHTML = `<p style="padding:24px">Нет ни сервера, ни записанных ответов (web/data.js). Запустите <code>python -m app.web_server</code>.</p>`;
+        return;
+      }
+      S.live = false; S.cases = OFF.cases; S.policy = OFF.policy; S.bench = OFF.bench; S.llm = "stub"; S.benchLoading = false;
+    }
+    if (!S.cases.length) {
+      S.loading = false; S.benchLoading = false; setLoadingControls(false);
+      document.body.innerHTML = `<p style="padding:24px">Демо-заявки не найдены. Выполните <code>python -m src.scoring.train</code>.</p>`;
+      return;
+    }
+    S.loading = false;
+    S.caseId = (isPub() && S.cases.find((c) => c.id === "demo_bureau_and_employment") || S.cases[0]).id;
+    setLoadingControls(false);
+    renderTop(); renderHeader(); renderChat(); renderSide();
+    if (S.view === "bench") renderBench();
+    if (S.view === "policy") renderPolicy();
+    syncSlider(document.querySelector(".tabs"), true);
+    syncSlider($("llmSeg"), true);
+    syncSlider($("xtabSeg"), true);
+    if (S.live && S.benchLoading) {
+      const bRes = await benchPromise;
+      S.benchLoading = false;
+      if (bRes && bRes.ok) S.bench = bRes.data;
+      else if (bRes) S.benchErr = bRes.err;
+      if (S.view === "bench") renderBench();
+    } else {
+      S.benchLoading = false;
+    }
   }
   init();
 })();

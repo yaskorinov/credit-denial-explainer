@@ -90,6 +90,8 @@
   --r-side: 24px;
   --r-ctl: 14px;
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%234E5E6B' stroke-width='1.8'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  --skel-base: rgba(14, 38, 52, 0.085);
+  --skel-hi: rgba(255, 255, 255, 0.65);
 }
 
 :root[data-theme="dark"] {
@@ -173,6 +175,8 @@
   --shadow-pop: 0 0 0 1px var(--glass-ring), 0 36px 76px -18px rgba(0, 0, 0, 0.80);
   --shadow: var(--shadow-glass);
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%239BA6B2' stroke-width='1.8'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  --skel-base: rgba(255, 255, 255, 0.09);
+  --skel-hi: rgba(255, 255, 255, 0.19);
 }
 
 /* ---------- spatial keyframes ---------- */
@@ -228,6 +232,13 @@
   from { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.97); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sk-glaze {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+@keyframes sk-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -1320,6 +1331,76 @@ pre.yaml { margin: 0; padding: 0 20px 20px; font: 12px/1.6 var(--mono); color: v
   .top, .card, .side .card, .sheet { background: var(--card-solid); }
 }
 
+/* ---------- skeleton loading ---------- */
+.sk {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--skel-base) 20%, var(--skel-hi) 50%, var(--skel-base) 80%);
+  background-size: 220% 100%;
+  border-radius: 8px;
+  animation: sk-glaze 1.6s ease-in-out infinite;
+}
+.sk-line, .sk-pill { border-radius: 999px; }
+.sk-circle { border-radius: 50%; flex: none; }
+.sk-block { border-radius: 14px; flex: none; }
+
+.sk-welcome {
+  max-width: min(76%, 560px);
+  width: 100%;
+  align-self: flex-start;
+  padding: 20px;
+  border-radius: 22px 22px 22px 7px;
+  background: var(--bubble-in);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: sk-fade-in .24s var(--ease-spatial);
+}
+.sk-note { align-self: center; margin: 10px 0; }
+.sk-sugg { display: flex; align-items: center; gap: 10px; padding: 6px 2px 4px; }
+.sk-risk { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
+.sk-risk-col { display: flex; flex-direction: column; gap: 7px; }
+.sk-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.sk-steps { display: flex; flex-direction: column; gap: 14px; }
+.sk-step { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; }
+.sk-step-col { display: flex; flex-direction: column; gap: 6px; }
+.sk-rt-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 110px 92px 92px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.sk-pol-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body.is-loading #caseSel {
+  color: transparent;
+  background: linear-gradient(90deg, var(--skel-base) 20%, var(--skel-hi) 50%, var(--skel-base) 80%);
+  background-size: 220% 100%;
+  border-color: transparent;
+  box-shadow: none;
+  min-width: 190px;
+  pointer-events: none;
+  animation: sk-glaze 1.6s ease-in-out infinite;
+}
+body.is-loading #customBtn,
+body.is-loading #xrayBtn,
+body.is-loading #input,
+body.is-loading #send,
+body.is-loading #protSwitch,
+body.is-loading #llmSeg {
+  pointer-events: none;
+  opacity: 0.62;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1220px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1376,6 +1457,10 @@ pre.yaml { margin: 0; padding: 0 20px 20px; font: 12px/1.6 var(--mono); color: v
   .xray-open { display: inline-flex; }
 
   .thread { padding: 12px 12px 8px; gap: 4px; }
+  .sk-welcome { max-width: 100%; padding: 16px; border-radius: 18px; }
+  body.is-loading #caseSel { min-width: 0; }
+  .sk-rt-row { grid-template-columns: 44px 1fr 78px; gap: 10px; padding: 10px 12px; }
+  .sk-rt-row > :nth-child(n+4) { display: none; }
   .msg { max-width: 92%; padding: 11px 14px; font-size: 14.5px; line-height: 1.52; }
   .msg.in { max-width: 100%; width: 100%; }
   .welcome { max-width: 100%; padding: 16px; border-radius: 18px; }

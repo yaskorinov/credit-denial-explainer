@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 </head>
-<body>
+<body class="is-loading">
 <div class="app">
   <header class="top">
     <div class="brand">
@@ -42,48 +42,85 @@
       <section class="card chat" aria-label="Чат с клиентом">
         <div class="chat-h">
           <span class="avatar" id="avatar"></span>
-          <div class="who"><b>Помощник по заявке</b><small id="caseLine"></small></div>
+          <div class="who"><b>Помощник по заявке</b><small id="caseLine"><span class="sk sk-line" style="width:190px;height:12px" aria-hidden="true"></span></small></div>
           <div class="r">
             <label class="sr-only" for="caseSel">Заявка</label>
-            <select id="caseSel"></select>
-            <button class="btn ghost" id="customBtn" type="button" aria-label="Своя заявка"></button>
-            <button class="btn ghost xray-open" id="xrayBtn" type="button" aria-label="Открыть рентген оператора" aria-expanded="false"></button>
+            <select id="caseSel" disabled><option>Загрузка…</option></select>
+            <button class="btn ghost" id="customBtn" type="button" aria-label="Своя заявка" disabled></button>
+            <button class="btn ghost xray-open" id="xrayBtn" type="button" aria-label="Открыть рентген оператора" aria-expanded="false" disabled><span class="sk sk-line" style="width:68px;height:12px" aria-hidden="true"></span></button>
           </div>
         </div>
-        <div class="thread" id="thread" aria-live="polite"></div>
-        <div class="sugg" id="sugg" aria-label="Быстрые вопросы"></div>
+        <div class="thread" id="thread" aria-live="polite" aria-busy="true">
+          <div class="sk-welcome" aria-hidden="true">
+            <span class="sk sk-line" style="width:58%;height:18px"></span>
+            <span class="sk sk-line" style="width:94%;height:13px"></span>
+            <span class="sk sk-line" style="width:86%;height:13px"></span>
+            <span class="sk sk-line" style="width:62%;height:13px"></span>
+            <span class="sk sk-pill" style="width:152px;height:28px;margin-top:4px"></span>
+          </div>
+          <div class="sk-note" aria-hidden="true"><span class="sk sk-pill" style="width:190px;height:24px"></span></div>
+        </div>
+        <div class="sugg" id="sugg" aria-label="Быстрые вопросы">
+          <div class="sk-sugg" aria-hidden="true">
+            <span class="sk sk-line" style="width:94px;height:14px"></span>
+            <span class="sk sk-line" style="width:130px;height:12px"></span>
+          </div>
+        </div>
         <form class="composer" id="composer">
           <label class="sr-only" for="input">Сообщение</label>
-          <input id="input" autocomplete="off" maxlength="2000" placeholder="Напишите вопрос о решении по заявке">
-          <button class="send" id="send" type="submit" aria-label="Отправить"></button>
+          <input id="input" autocomplete="off" maxlength="2000" placeholder="Напишите вопрос о решении по заявке" disabled>
+          <button class="send" id="send" type="submit" aria-label="Отправить" disabled></button>
         </form>
       </section>
 
-      <aside class="side" aria-label="Техническая информация для оператора">
-        <div class="side-h" id="sideH"></div>
+      <aside class="side" aria-label="Техническая информация для оператора" aria-busy="true">
+        <div class="side-h" id="sideH"><span class="sk sk-line" style="width:154px;height:13px" aria-hidden="true"></span></div>
         <section class="card sc" aria-label="Управление демо">
           <div class="ctlrow">
-            <div class="lbl">Защита LangGraph<small id="protHint"></small></div>
-            <button class="switch push" id="protSwitch" role="switch" aria-checked="true" aria-label="Защита LangGraph"></button>
+            <div class="lbl">Защита LangGraph<small id="protHint"><span class="sk sk-line" style="width:185px;height:11px;margin-top:4px" aria-hidden="true"></span></small></div>
+            <button class="switch push" id="protSwitch" role="switch" aria-checked="true" aria-label="Защита LangGraph" disabled></button>
           </div>
           <div class="ctlrow">
             <div class="lbl">Модель</div>
             <div class="seg push" id="llmSeg" role="group" aria-label="Режим LLM">
-              <button data-llm="auto" aria-pressed="true">Авто</button>
-              <button data-llm="stub" aria-pressed="false">Stub</button>
-              <button data-llm="gigachat" aria-pressed="false">GigaChat</button>
+              <button data-llm="auto" aria-pressed="true" disabled>Авто</button>
+              <button data-llm="stub" aria-pressed="false" disabled>Stub</button>
+              <button data-llm="gigachat" aria-pressed="false" disabled>GigaChat</button>
             </div>
           </div>
-          <div class="keyline" id="keyline"></div>
+          <div class="keyline" id="keyline"><span class="sk sk-line" style="width:210px;height:12px" aria-hidden="true"></span></div>
         </section>
-        <section class="card sc" aria-label="Риск извлечения модели"><h3>Риск извлечения модели <span id="riskHint"></span></h3><div id="risk"></div></section>
+        <section class="card sc" aria-label="Риск извлечения модели">
+          <h3>Риск извлечения модели <span id="riskHint"><span class="sk sk-line" style="width:110px;height:11px" aria-hidden="true"></span></span></h3>
+          <div id="risk">
+            <div class="sk-risk" aria-hidden="true">
+              <span class="sk sk-block" style="width:64px;height:40px"></span>
+              <div class="sk-risk-col">
+                <span class="sk sk-line" style="width:128px;height:12px"></span>
+                <span class="sk sk-line" style="width:96px;height:12px"></span>
+              </div>
+              <span class="sk sk-pill" style="width:74px;height:26px;margin-left:auto"></span>
+            </div>
+            <div class="sk-meter" aria-hidden="true">
+              <span class="sk sk-line" style="height:6px"></span>
+              <span class="sk sk-line" style="height:6px"></span>
+              <span class="sk sk-line" style="height:6px"></span>
+            </div>
+          </div>
+        </section>
         <section class="card xtabs" aria-label="Детали ответа">
           <div class="seg" role="tablist" id="xtabSeg">
             <button role="tab" data-x="checks" aria-selected="true">Проверки</button>
             <button role="tab" data-x="shap" aria-selected="false">Признаки</button>
             <button role="tab" data-x="llm" aria-selected="false">Что видит LLM</button>
           </div>
-          <div class="xbody" id="xbody"></div>
+          <div class="xbody" id="xbody">
+            <div class="sk-steps" aria-hidden="true">
+              <div class="sk-step"><span class="sk sk-circle" style="width:30px;height:30px"></span><div class="sk-step-col"><span class="sk sk-line" style="width:130px;height:13px"></span><span class="sk sk-line" style="width:180px;height:11px"></span></div><span class="sk sk-pill" style="width:66px;height:22px"></span></div>
+              <div class="sk-step"><span class="sk sk-circle" style="width:30px;height:30px"></span><div class="sk-step-col"><span class="sk sk-line" style="width:122px;height:13px"></span><span class="sk sk-line" style="width:168px;height:11px"></span></div><span class="sk sk-pill" style="width:66px;height:22px"></span></div>
+              <div class="sk-step"><span class="sk sk-circle" style="width:30px;height:30px"></span><div class="sk-step-col"><span class="sk sk-line" style="width:118px;height:13px"></span><span class="sk sk-line" style="width:176px;height:11px"></span></div><span class="sk sk-pill" style="width:66px;height:22px"></span></div>
+            </div>
+          </div>
         </section>
       </aside>
     </div>
@@ -98,6 +135,6 @@
 
 <script src="icons/solar.js?v=3"></script>
 <script src="data.js?v=3"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
