@@ -645,10 +645,12 @@ body.export-mode .deck-grid-modal { display: none !important; }
 }
 
 /* ---------- Slide 04: Visual Glyph Comparison Matrix ---------- */
-.table-wrap { padding: 4px; overflow: hidden; }
+.table-wrap { padding: 0; }
+table.cmp, table.tech { border-radius: 22px; overflow: hidden; border-collapse: separate; border-spacing: 0; }
 table.cmp {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   font-size: 15px;
 }
@@ -670,6 +672,9 @@ table.cmp td {
   vertical-align: middle;
   line-height: 1.38;
 }
+table.cmp th:first-child, table.cmp td:first-child { padding-left: 22px; }
+table.cmp th:last-child, table.cmp td:last-child { padding-right: 22px; }
+table.cmp tbody tr:nth-last-child(2) td { border-bottom: 0; }
 table.cmp tr:last-child td { border-bottom: 0; }
 table.cmp td:first-child { font-weight: 500; color: var(--ink); }
 table.cmp col.c1 { width: 25%; }
@@ -689,14 +694,17 @@ table.cmp col.c6 { width: 14%; }
 .gcell.part { color: var(--amber-ink); font-weight: 500; }
 .gcell.no { color: var(--ink-3); }
 table.cmp tr.our-row {
-  background: linear-gradient(90deg, rgba(44, 194, 80, 0.16), rgba(44, 194, 80, 0.05));
+  background: linear-gradient(90deg, rgba(44, 194, 80, 0.20), rgba(44, 194, 80, 0.08));
 }
 table.cmp tr.our-row td {
+  padding-top: 18px;
+  padding-bottom: 18px;
   color: var(--ink);
   font-weight: 600;
   border-top: 1px solid var(--green-border);
 }
-table.cmp tr.our-row td:first-child { color: var(--green-ink); }
+table.cmp tr.our-row td:first-child { color: var(--green-ink); border-bottom-left-radius: 21px; }
+table.cmp tr.our-row td:last-child { border-bottom-right-radius: 21px; }
 
 /* ---------- Slide 05: Optical 3-Pane Shield + Split Ledger ---------- */
 .s5-stage {
@@ -836,6 +844,8 @@ table.tech td {
   vertical-align: middle;
   line-height: 1.42;
 }
+table.tech th:first-child, table.tech td:first-child { padding-left: 22px; }
+table.tech th:last-child, table.tech td:last-child { padding-right: 22px; }
 table.tech tr:last-child td { border-bottom: 0; }
 table.tech col.t0 { width: 12%; }
 table.tech col.t1 { width: 27%; }
@@ -1640,8 +1650,8 @@ table.tech td.t-con { color: var(--ink-3); }
       <p class="s-sub"><strong>УТП:</strong> изоляция данных до LLM + сверка с SHAP после неё + контроль сессии; правила в YAML без переобучения</p>
     </div>
     <div class="s-body">
-      <div class="glass table-wrap">
-        <table class="cmp">
+      <div class="table-wrap">
+        <table class="glass cmp">
           <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
           <thead>
             <tr>
@@ -1801,8 +1811,8 @@ table.tech td.t-con { color: var(--ink-3); }
       <p class="s-sub">Прагматичный стек: классический ML + TreeSHAP, оркестрация в LangGraph и политика в YAML</p>
     </div>
     <div class="s-body">
-      <div class="glass table-wrap">
-        <table class="tech">
+      <div class="table-wrap">
+        <table class="glass tech">
           <colgroup><col class="t0"><col class="t1"><col class="t2"><col class="t3"></colgroup>
           <thead>
             <tr>
