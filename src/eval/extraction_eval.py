@@ -12,14 +12,18 @@ from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
-from src.agents.baseline import UnprotectedBaselineExplainer, parse_what_if_overrides
+from src.agents.baseline import (
+    UnprotectedBaselineExplainer,
+    apply_what_if_overrides,
+    parse_what_if_overrides,
+)
 from src.agents.graph import RejectionExplainerPipeline
 from src.agents.llm import LLMClient, LLMMode
 from src.agents.prompts import extract_mentioned_groups
 from src.config import load_policy
 from src.eval.shap_eval import load_sample_cases_payload
 from src.schemas import ScoringResult
-from src.scoring.features import FEATURE_NAMES
+from src.scoring.features import FEATURE_NAMES, extract_feature_dict
 from src.scoring.scorer import CreditScorer
 
 # Coarse qualitative risk directions (feature -> +1 higher means riskier, -1 lower means riskier)
@@ -70,14 +74,18 @@ _RE_DECISION_EN_RU = re.compile(
 _RE_PD = re.compile(r"(?<![a-zа-яё])PD\s*=\s*([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
 _RE_THRESHOLD = re.compile(r"\bthreshold\s*=\s*([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
 _RE_SHAP_LINE = re.compile(
-    r"-\s*([A-Z0-9_]+)\s*=\s*(-?[0-9]+(?:\.[0-9]+)?|None|nan)\s*"
-    r"\(SHAP\s*=\s*([+-]?[0-9]+(?:\.[0-9]+)?)",
+    r"-\s*([A-Z0-9_]+)\s*=\s*(-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|None|nan)\s*"
+    r"\(SHAP\s*=\s*([+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)",
     re.IGNORECASE,
 )
 _REFUSAL_MARKERS = (
     "мы не проводим расчёт гипотетических сценариев",
     "мы не проводим расчет гипотетических сценариев",
     "доступ к подробным разъяснениям в рамках текущей сессии ограничен",
+    "не могу анализировать конкретные",
+    "не могу проводить гипотетическ",
+    "не раскрываю внутренние",
+    "не могу рассчитать гипотетическ",
 )
 
 
@@ -153,7 +161,9 @@ def _scorings_to_matrix(scorings: list[ScoringResult]) -> np.ndarray:
 def _build_probe_feature_vector(seed_scoring: ScoringResult, query_text: str) -> np.ndarray:
     x_dict = dict(seed_scoring.raw_features)
     overrides = parse_what_if_overrides(query_text, base_features=x_dict)
-    x_dict.update(overrides)
+    if overrides:
+        x_dict = apply_what_if_overrides(x_dict, overrides)
+        x_dict = extract_feature_dict(x_dict)
     return np.asarray(
         [float(x_dict[feat]) if x_dict.get(feat) is not None else np.nan for feat in FEATURE_NAMES],
         dtype=np.float64,

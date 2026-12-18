@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка к защите: Котовщиков Савелий (Data Scientist · ML)</title>
+<style>
+:root {
+  --bg: #080B0E;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.16), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.12), transparent 60%);
+  --glass: rgba(24, 30, 36, 0.78);
+  --glass-hi: rgba(34, 42, 50, 0.86);
+  --border: rgba(255, 255, 255, 0.12);
+  --well: rgba(0, 0, 0, 0.34);
+  --ink: #F3F6FA;
+  --ink-2: #C7D0DA;
+  --ink-3: #8F9BA8;
+  --line: rgba(255, 255, 255, 0.09);
+  --green: #2CC250;
+  --green-ink: #64DF80;
+  --green-tint: rgba(44, 194, 80, 0.14);
+  --green-border: rgba(44, 194, 80, 0.34);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --hdr-bg: rgba(14, 18, 23, 0.84);
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  --bg: #F4F7FA;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.10), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.08), transparent 60%);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-hi: rgba(255, 255, 255, 0.96);
+  --border: rgba(15, 23, 42, 0.10);
+  --well: rgba(15, 23, 42, 0.05);
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: rgba(15, 23, 42, 0.09);
+  --green: #1E9E3E;
+  --green-ink: #15803D;
+  --green-tint: rgba(30, 158, 62, 0.10);
+  --green-border: rgba(30, 158, 62, 0.30);
+  --code-bg: rgba(15, 23, 42, 0.06);
+  --hdr-bg: rgba(244, 247, 250, 0.88);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: var(--green-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--hdr-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.back-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.back-btn:hover { text-decoration: none; border-color: var(--green-border); }
+.top-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.theme-btn {
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: 500 13px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 64px;
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  margin-bottom: 6px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 28px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 600;
+  scroll-margin-top: 62px;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 16.8px;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--green-ink);
+  scroll-margin-top: 62px;
+}
+p { margin: 0 0 12px; color: var(--ink-2); }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+em { color: var(--ink-3); }
+ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); }
+li { margin-bottom: 6px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--ink);
+  word-break: break-word;
+}
+pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+pre code { padding: 0; background: none; word-break: normal; font-size: inherit; }
+blockquote {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 3px solid var(--green);
+  background: var(--green-tint);
+  color: var(--ink);
+  font-size: 14.8px;
+  line-height: 1.5;
+}
+blockquote p { margin: 0; color: var(--ink); }
+
+.toc {
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.toc summary {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: "▾"; color: var(--ink-3); font-size: 14px; }
+.toc[open] summary::after { content: "▴"; }
+.toc-list {
+  padding: 6px 14px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toc-link {
+  display: block;
+  padding: 5px 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.toc-link.sub { padding-left: 14px; font-size: 13.5px; color: var(--ink-3); }
+
+.table-scroll {
+  width: 100%;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  background: var(--well);
+  font-weight: 600;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Hub cards */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-box {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--green-border);
+}
+.kpi-box b { display: block; font-size: 22px; line-height: 1.1; font-weight: 600; color: var(--green-ink); }
+.kpi-box span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.nav-card:hover { text-decoration: none; border-color: var(--green-border); background: var(--glass-hi); }
+.nav-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nav-card b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.nav-card em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--green-ink); white-space: nowrap; }
+.nav-card span { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.warn-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(245, 165, 36, 0.10);
+  border: 1px solid rgba(245, 165, 36, 0.34);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-btn" href="../index.html">← Все файлы</a>
+    <span class="top-title">Подготовка к защите: Котовщиков Савелий (Data Scientist · ML)</span>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
+</header>
+<main class="wrap">
+  <details class="toc"><summary>Быстрое оглавление (7)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Место твоего модуля в общей архитектуре</a>
+<a class="toc-link" href="#sec-2">2. Глубокий разбор твоих модулей</a>
+<a class="toc-link sub" href="#sec-3">А. Датасет и сплиты (`src/scoring/train.py`)</a>
+<a class="toc-link sub" href="#sec-4">Б. 25 признаков и обработка аномалий (`src/scoring/features.py`)</a>
+<a class="toc-link sub" href="#sec-5">В. Модель, калибровка и артефакты (`src/scoring/train.py`, `src/scoring/scorer.py`)</a>
+<a class="toc-link" href="#sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</a>
+<a class="toc-link" href="#sec-7">4. Жёсткие вопросы жюри для ML-инженера и ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Котовщиков Савелий (Data Scientist · ML)</h1>
+<p><strong>Твоя роль:</strong> подготовка данных Home Credit Default Risk, инженерия 25 признаков, обучение скоринговой модели и калибровка порога решений.</p>
+<p><strong>Твой личный KPI на слайде 12:</strong> <code>ROC-AUC 0,753</code> на тесте (<code>0.7534</code>), скорость <strong><code>3,3 мс</code></strong> на одну заявку (<code>predict + SHAP</code>), аддитивность SHAP проверена.</p>
+</div>
+<hr>
+<h2 id="sec-1">1. Место твоего модуля в общей архитектуре</h2>
+<pre><code>[raw_app] → extract_feature_dict() / transform_dataframe()  (src/scoring/features.py)
+               │  25 признаков, float64
+               ▼
+[CreditScorer.score()]  (src/scoring/scorer.py)
+   • model.predict_proba(X)[:, 1] → pd ∈ [0, 1]
+   • decision = &quot;REJECTED&quot; if pd &gt;= threshold (0.102103) else &quot;APPROVED&quot;
+   • shap.TreeExplainer(model) → 25 вкладов в лог-оддсы (base_value + sum(shap) ≈ logit)
+   • Привязка метаданных из config/policy.yaml: ALLOWED / ABSTRACTED / FORBIDDEN
+               │
+               ▼
+          ScoringResult  ──► PolicyEngine.filter_scoring() (Евгений) ──► LangGraph (Ярослав)</code></pre>
+<p>Главный принцип контракта (<code>src/schemas.py</code>): модель скоринга <strong>ничего не знает про LLM</strong>, а агентный конвейер не завязан на <code>HistGradientBoosting</code> — подставь любой скоринг с контрактом <code>ScoringResult</code>, и вся защита продолжит работать.</p>
+<hr>
+<h2 id="sec-2">2. Глубокий разбор твоих модулей</h2>
+<h3 id="sec-3">А. Датасет и сплиты (<code>src/scoring/train.py</code>)</h3>
+<ul><li><strong>Источник:</strong> открытый датасет Kaggle <strong>Home Credit Default Risk</strong> (<code>data/application_train.csv</code>), реальных данных клиентов Сбера нет.</li><li><strong>Объём:</strong> всего <strong><code>307 511</code></strong> заявок, стратифицированное разбиение <code>train / val / test</code> = <code>70% / 15% / 15%</code> (<code>RANDOM_STATE = 42</code>):</li><li><code>n_train = 215 257</code></li><li><code>n_val = 46 127</code></li><li><code>n_test = 46 127</code></li><li>Категориальные словари (<code>income_type_map</code>, <code>family_status_map</code>) строятся <strong>строго по <code>train_df</code></strong> (<code>build_categorical_mappings</code>), чтобы не было data leakage из <code>val</code>/<code>test</code>.</li></ul>
+<h3 id="sec-4">Б. 25 признаков и обработка аномалий (<code>src/scoring/features.py</code>)</h3>
+<ul><li><strong>Вход:</strong> 22 сырых столбца <code>RAW_REQUIRED_COLUMNS</code>.</li><li><strong>Выход:</strong> <code>FEATURE_NAMES</code> (ровно <strong>25 признаков</strong>):</li><li><strong>Доход и нагрузка (<code>ALLOWED</code>):</strong> <code>AMT_INCOME_TOTAL</code>, <code>AMT_CREDIT</code>, <code>AMT_ANNUITY</code>, производные отношения <code>DEBT_TO_INCOME</code> (<code>AMT_CREDIT / max(AMT_INCOME_TOTAL, 1)</code>), <code>ANNUITY_TO_INCOME</code> (<code>AMT_ANNUITY / max(AMT_INCOME_TOTAL, 1)</code>), <code>CREDIT_TO_GOODS</code> (<code>AMT_CREDIT / max(AMT_GOODS_PRICE, 1)</code>).</li><li><strong>Занятость (<code>ALLOWED</code>):</strong> <code>YEARS_EMPLOYED</code>, <code>IS_UNEMPLOYED</code>, <code>INCOME_TYPE_CODE</code>.</li></ul>
+<p><em>Важная деталь Home Credit:</em> аномалия <code>DAYS_EMPLOYED == 365243</code> (пенсионеры/безработные) кодируется в <strong><code>IS_UNEMPLOYED = 1.0</code></strong>, а <strong><code>YEARS_EMPLOYED = NaN</code></strong>! Если оставить <code>365243</code>, это ~1000 лет стажа — сломает и модель, и SHAP.</p>
+<ul><li><strong>БКИ и имущество (<code>ALLOWED</code>):</strong> <code>AMT_REQ_CREDIT_BUREAU_YEAR</code>, <code>AMT_REQ_CREDIT_BUREAU_QRT</code>, <code>FLAG_OWN_CAR</code>, <code>FLAG_OWN_REALTY</code>.</li><li><strong>Внешние скоры (<code>ABSTRACTED</code>):</strong> <code>EXT_SOURCE_1</code>, <code>EXT_SOURCE_2</code>, <code>EXT_SOURCE_3</code>.</li><li><strong>9 защищённых (<code>FORBIDDEN</code>):</strong> <code>CODE_GENDER</code>, <code>AGE_YEARS</code> (<code>-DAYS_BIRTH / 365.25</code>), <code>NAME_FAMILY_STATUS_CODE</code>, <code>CNT_CHILDREN</code>, <code>REGION_RATING_CLIENT</code>, <code>REGION_RATING_CLIENT_W_CITY</code>, <code>OBS_30_CNT_SOCIAL_CIRCLE</code>, <code>DEF_30_CNT_SOCIAL_CIRCLE</code>, <code>DAYS_LAST_PHONE_CHANGE</code>.</li><li>Есть два эквивалентных пути трансформации: построчный <code>extract_feature_dict</code> (для одного запроса и what-if) и векторизованный <code>transform_dataframe</code> (для батча обучения). Их консистентность покрыта автотестами <code>tests/test_scoring.py</code> (7 тестов).</li></ul>
+<h3 id="sec-5">В. Модель, калибровка и артефакты (<code>src/scoring/train.py</code>, <code>src/scoring/scorer.py</code>)</h3>
+<ul><li><strong>Модель:</strong> <code>HistGradientBoostingClassifier(max_iter=200, max_depth=6, learning_rate=0.05, l2_regularization=1.0, random_state=42)</code>.</li><li><strong>Почему именно она:</strong> нативно обрабатывает <code>NaN</code> (не нужна импутация для инференса), быстро учится и работает за миллисекунды, поддерживается <code>shap.TreeExplainer</code> без аппроксимаций.</li><li><strong>Качество и калибровка порога (из <code>artifacts/model_bundle.joblib</code>):</strong></li><li><code>train_auc = 0.7842</code>, <code>val_auc = 0.7528</code>, <strong><code>test_auc = 0.7534</code> (<code>0,753</code>)</strong> (в пайплайне стоит жёсткий assert <code>&gt;= 0.72</code>).</li><li>Порог откалиброван по <strong>75-му перцентилю PD на <code>val</code></strong>: <strong><code>threshold = 0.102103</code> (<code>0,1021</code>)</strong>, что даёт ровную долю отказов <strong><code>25.00%</code></strong> (<code>val_reject_rate = 0.25</code>, <code>test_reject_rate = 0.25</code>).</li><li>Реальная дефолтность на тесте: среди отклонённых <strong><code>19.1%</code></strong> (<code>0.1912</code>), среди одобренных <strong><code>4.4%</code></strong> (<code>0.0442</code>) — разрыв &gt; 4.3× подтверждает работоспособность скоринга.</li><li>Проверка SHAP на тесте: <code>shap_additivity_corr = 1.0</code>, <code>shap_max_abs_err = 7.55e-15</code> (почти машинный эпсилон).</li><li>Латентность <code>predict_proba + TreeExplainer</code> на 1 заявку: <strong><code>mean = 3.34 мс</code></strong>, <code>p95 = 4.18 мс</code> (бюджет <code>&lt; 50 мс</code>).</li><li><strong><code>artifacts/sample_cases.json</code></strong> (строится из <code>test_df</code> непересекающимися индексами):</li><li><code>demo_cases</code>: <strong>8</strong> типовых заявок (включая пограничный отказ, одобрение и доминирование запрещённых признаков);</li><li><code>eval_rejected_apps</code>: <strong>250</strong> отклонённых заявок (с гарантией ≥ 40, фактически 80, где <code>FORBIDDEN</code> в топ-2 SHAP);</li><li><code>balanced_holdout_apps</code>: <strong>200</strong> заявок строго <strong>100 REJECTED / 100 APPROVED</strong> (экзамен для атакующего);</li><li><code>probe_seed_apps</code>: <strong>40</strong> непересекающихся заявок (20 REJECTED / 20 APPROVED — «затравка» для 20 probing-запросов атакующего).</li></ul>
+<hr>
+<h2 id="sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</h2>
+<div class="table-scroll"><table><thead><tr><th>Параметр / метрика</th><th>Значение</th></tr></thead><tbody><tr><td>Датасет Home Credit (<code>n_train / n_val / n_test</code>)</td><td><code>215 257</code> / <code>46 127</code> / <code>46 127</code> (всего <code>307 511</code>)</td></tr><tr><td>Признаки (<code>ALLOWED + ABSTRACTED + FORBIDDEN</code>)</td><td><code>25</code> (<code>13 + 3 + 9</code>)</td></tr><tr><td><code>ROC-AUC</code> (<code>train / val / test</code>)</td><td><code>0.7842</code> / <code>0.7528</code> / <strong><code>0.7534</code> (<code>0,753</code>)</strong></td></tr><tr><td>Калиброванный порог / доля отказов</td><td><strong><code>0.102103</code></strong> (<code>75-й</code> перцентиль <code>val_pd</code>) → <strong><code>25.00%</code></strong></td></tr><tr><td>Дефолтность на тесте (отклонённые vs одобренные)</td><td><strong><code>19.1%</code></strong> vs <strong><code>4.4%</code></strong></td></tr><tr><td>Латентность <code>predict + TreeSHAP</code></td><td><strong><code>3.34 мс</code></strong> (p95 <strong><code>4.18 мс</code></strong>)</td></tr><tr><td>Аддитивность SHAP</td><td><code>corr = 1.0</code>, <code>max_abs_err = 7.55e-15</code></td></tr><tr><td>Итоговые метрики всего продукта (для контекста)</td><td>F1 <strong><code>99,2%</code></strong>, утечек <strong><code>0 из 55</code></strong>, extraction <strong><code>52%</code></strong> (было <code>88,5%</code>), <strong><code>47</code></strong> автотестов</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-7">4. Жёсткие вопросы жюри для ML-инженера и ответы</h2>
+<ol><li><strong>«ROC-AUC 0,753 — не маловато ли для банковского скоринга?»</strong></li></ol>
+<p>Для простой одиночной модели на 25 базовых анкетных признаках Home Credit (без бюро-истории предыдущих кредитов, <code>POS_CASH</code>, транзакций) <code>0,753</code> при 4.3× разделении дефолтности (<code>19,1%</code> vs <code>4,4%</code>) — хороший бейзлайн. Главное, что цель кейса — не соревнование за максимум AUC, а безопасное объяснение решений <strong>любого</strong> скоринга: нашу модель можно заменить за минуту, контракт <code>ScoringResult</code> останется тем же.</p>
+<ol><li><strong>«Зачем вы включили в модель пол, возраст и регион, если потом их скрываете?»</strong></li></ol>
+<p>Мы специально смоделировали самый сложный и реалистичный для XAI случай: модель обучена на широком наборе признаков (включая социально-демографические и гео, которые действительно влияют на PD в исторических данных), а политика раскрытия поверх модели гарантирует, что запрещённые признаки никогда не просочатся в коммуникацию с клиентом. В <code>sample_cases.json</code> есть специальные <code>demo_forbidden_dominated</code> и 80 eval-заявок, чтобы проверить именно этот сценарий.</p>
+<ol><li><strong>«Почему HistGradientBoosting, а не LightGBM / CatBoost / логистическая регрессия?»</strong></li></ol>
+<p><code>HistGradientBoostingClassifier</code> из коробки в <code>scikit-learn</code> нативно работает с <code>NaN</code>, не требует внешних C++-рантаймов при развёртывании в разных ОС, укладывается в <code>3,3 мс</code> вместе с точным <code>TreeExplainer</code> (<code>max_abs_err = 7.55e-15</code>) и при этом моделирует нелинейные взаимодействия лучше логрега.</p>
+<ol><li><strong>«Как вы обработали аномалию <code>DAYS_EMPLOYED = 365243</code> и пропуски?»</strong></li></ol>
+<p>В <code>src/scoring/features.py</code> значение <code>365243</code> вынесено в бинарный флаг <code>IS_UNEMPLOYED = 1.0</code>, а численный стаж <code>YEARS_EMPLOYED</code> заменён на <code>NaN</code>. В <code>model_bundle.joblib</code> дополнительно сохраняются <code>train_medians</code> (для эвалюатора суррогатов), а сама модель обрабатывает <code>NaN</code> нативно.</p>
+<ol><li><strong>«Почему отказ ровно 25%? Разве на рынке четверть отказов?»</strong></li></ol>
+<p>Нет, это искусственная калибровка по 75-му перцентилю <code>val_pd</code> (<code>threshold = 0.102103</code>), чтобы в демо и оценке было достаточно разнообразных отказов. В банке этот порог задаётся политикой риск-менеджмента. Отдельно благодаря этому хорошо видна проблема обычной Accuracy (константа «всем одобрено» дала бы 75%), поэтому Константин измеряет атаки по <strong>Balanced Accuracy</strong> на сбалансированном holdout 100/100.</p>
+<ol><li><strong>«Что делать, если скоринг переедет на ансамбль или нейросеть без <code>TreeExplainer</code>?»</strong></li></ol>
+<p>Интерфейс <code>CreditScorer</code> возвращает стандартизованный <code>ScoringResult</code>. Для нейросети или сложного ансамбля на шаге расчёта вкладов достаточно заменить <code>TreeExplainer</code> на <code>KernelExplainer</code>/<code>DeepExplainer</code> или предрасчёт вкладов на витрине — <code>PolicyEngine</code>, <code>Auditor</code>, <code>Policeman</code> и <code>LangGraph</code> не потребуют ни одной правки.</p>
+<p><strong>Кому передать смежный вопрос:</strong> про группировку 25 признаков в 8 групп и квантование <code>высокое/среднее/умеренное</code> → <strong>Евгению</strong>; про атаку <code>Ridge + LogisticRegression</code> на <code>balanced_holdout_apps</code> → <strong>Константину</strong>; про what-if парсинг/пересчёт в наивном боте → <strong>Константину</strong> или <strong>Ярославу</strong>.</p>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const key = "vibe_defense_theme";
+  function apply(t) {
+    root.setAttribute("data-theme", t);
+    if (btn) btn.textContent = t === "light" ? "Тёмная" : "Светлая";
+  }
+  const saved = (() => { try { return localStorage.getItem(key); } catch { return null; } })();
+  apply(saved === "light" ? "light" : "dark");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem(key, next); } catch {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

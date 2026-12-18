@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</title>
+<style>
+:root {
+  --bg: #080B0E;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.16), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.12), transparent 60%);
+  --glass: rgba(24, 30, 36, 0.78);
+  --glass-hi: rgba(34, 42, 50, 0.86);
+  --border: rgba(255, 255, 255, 0.12);
+  --well: rgba(0, 0, 0, 0.34);
+  --ink: #F3F6FA;
+  --ink-2: #C7D0DA;
+  --ink-3: #8F9BA8;
+  --line: rgba(255, 255, 255, 0.09);
+  --green: #2CC250;
+  --green-ink: #64DF80;
+  --green-tint: rgba(44, 194, 80, 0.14);
+  --green-border: rgba(44, 194, 80, 0.34);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --hdr-bg: rgba(14, 18, 23, 0.84);
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  --bg: #F4F7FA;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.10), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.08), transparent 60%);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-hi: rgba(255, 255, 255, 0.96);
+  --border: rgba(15, 23, 42, 0.10);
+  --well: rgba(15, 23, 42, 0.05);
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: rgba(15, 23, 42, 0.09);
+  --green: #1E9E3E;
+  --green-ink: #15803D;
+  --green-tint: rgba(30, 158, 62, 0.10);
+  --green-border: rgba(30, 158, 62, 0.30);
+  --code-bg: rgba(15, 23, 42, 0.06);
+  --hdr-bg: rgba(244, 247, 250, 0.88);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: var(--green-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--hdr-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.back-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.back-btn:hover { text-decoration: none; border-color: var(--green-border); }
+.top-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.theme-btn {
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: 500 13px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 64px;
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  margin-bottom: 6px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 28px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 600;
+  scroll-margin-top: 62px;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 16.8px;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--green-ink);
+  scroll-margin-top: 62px;
+}
+p { margin: 0 0 12px; color: var(--ink-2); }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+em { color: var(--ink-3); }
+ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); }
+li { margin-bottom: 6px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--ink);
+  word-break: break-word;
+}
+pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+pre code { padding: 0; background: none; word-break: normal; font-size: inherit; }
+blockquote {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 3px solid var(--green);
+  background: var(--green-tint);
+  color: var(--ink);
+  font-size: 14.8px;
+  line-height: 1.5;
+}
+blockquote p { margin: 0; color: var(--ink); }
+
+.toc {
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.toc summary {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: "▾"; color: var(--ink-3); font-size: 14px; }
+.toc[open] summary::after { content: "▴"; }
+.toc-list {
+  padding: 6px 14px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toc-link {
+  display: block;
+  padding: 5px 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.toc-link.sub { padding-left: 14px; font-size: 13.5px; color: var(--ink-3); }
+
+.table-scroll {
+  width: 100%;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  background: var(--well);
+  font-weight: 600;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Hub cards */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-box {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--green-border);
+}
+.kpi-box b { display: block; font-size: 22px; line-height: 1.1; font-weight: 600; color: var(--green-ink); }
+.kpi-box span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.nav-card:hover { text-decoration: none; border-color: var(--green-border); background: var(--glass-hi); }
+.nav-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nav-card b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.nav-card em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--green-ink); white-space: nowrap; }
+.nav-card span { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.warn-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(245, 165, 36, 0.10);
+  border: 1px solid rgba(245, 165, 36, 0.34);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-btn" href="../index.html">← Все файлы</a>
+    <span class="top-title">Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</span>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
+</header>
+<main class="wrap">
+  <details class="toc"><summary>Быстрое оглавление (9)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Место твоих модулей в архитектуре</a>
+<a class="toc-link" href="#sec-2">2. Глубокий разбор твоих модулей</a>
+<a class="toc-link sub" href="#sec-3">А. Граф LangGraph (`src/agents/graph.py`)</a>
+<a class="toc-link sub" href="#sec-4">Б. Клиент LLM и устойчивость (`src/agents/llm.py`)</a>
+<a class="toc-link sub" href="#sec-5">В. Двухслойный `Policeman` (`src/guardrails/rules.py` + `src/agents/prompts.py`)</a>
+<a class="toc-link sub" href="#sec-6">Г. Трекер сессии и Кэш (`src/guardrails/session.py`)</a>
+<a class="toc-link sub" href="#sec-7">Д. Веб-интерфейс Spatial Design (`web/`)</a>
+<a class="toc-link" href="#sec-8">3. Шпаргалка точных цифр (проверено 18.12.2026)</a>
+<a class="toc-link" href="#sec-9">4. Жёсткие вопросы жюри для AI-инженера и ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Скоринов Ярослав (AI Engineer · Агент и Guardrails)</h1>
+<p><strong>Твоя роль:</strong> оркестрация графа на LangGraph, интеграция <code>GigaChat-2</code> / <code>Stub</code>, промптинг, двухслойный <code>Policeman</code> (<code>DeterministicGuardrail</code> + семантический слой), <code>SessionTracker</code> и фронтенд Spatial Design.</p>
+<p><strong>Твой личный KPI на слайде 12:</strong> живой ответ на <code>GigaChat-2</code> за <strong><code>1–3 с</code></strong> <em>(замер команды на демо-заявках)</em>, стабильный цикл верификации и безопасная деградация в <code>Stub</code> / <code>Safe Fallback</code>.</p>
+</div>
+<hr>
+<h2 id="sec-1">1. Место твоих модулей в архитектуре</h2>
+<pre><code>           [pre_filter]  (analyze_input + SessionTracker + PolicyEngine.filter_scoring + cache check)
+                │
+       ┌────────┴────────┐
+  (cache hit)       (нужна генерация)
+       │                 ▼
+       │            [explainer]  (LLMClient: GigaChat-2 или локальный Stub, получает ТОЛЬКО SafeFactors)
+       │                 │
+       │                 ▼
+       │            [auditor]    (compute_shap_audit без LLM; если !passed и retries &lt; 2 → [explainer])
+       │                 │ passed (или skipped_locked / retries == 2)
+       │                 ▼
+       │            [policeman]  (Слой 1: DeterministicGuardrail.check_output;
+       │                 │        Слой 2: GigaChat-2 JSON semantic check при active_mode==&quot;gigachat&quot;;
+       │                 │        если failed и retries &lt; 2 → [explainer];
+       │                 │        если failed/!audit.passed или mode==&quot;locked&quot; → build_safe_fallback)
+       └────────┬────────┘
+                ▼
+           [finalize] → ExplanationResponse + запись в детерминированный кэш (на 1-м ходу)</code></pre>
+<hr>
+<h2 id="sec-2">2. Глубокий разбор твоих модулей</h2>
+<h3 id="sec-3">А. Граф LangGraph (<code>src/agents/graph.py</code>)</h3>
+<ul><li><strong>Класс:</strong> <code>RejectionExplainerPipeline</code> (компилирует <code>StateGraph(PipelineState)</code>).</li><li><strong>5 узлов:</strong> <code>pre_filter → explainer → auditor → policeman → finalize</code>.</li><li><strong>Повторы:</strong> <code>MAX_RETRIES = 2</code> (итого максимум <strong>3 попытки</strong> генерации: черновик + 2 ретрая с <code>feedback</code> от Аудитора или Полицейского).</li><li><strong>Разделение сценариев:</strong> <code>_classify_query_type(user_message, chat_history)</code> отличает первый запрос (<code>initial</code>, проверка всех топ-факторов) от уточняющего в истории (<code>followup</code>, запрет галлюцинаций без штрафа за обсуждение одного вопроса клиента).</li><li><strong>Форматирование:</strong> <code>strip_markdown</code> (<code>src/agents/text.py</code>) преобразует нумерованные списки и убирает лишний markdown (сохраняя fence-блоки, если они есть, чтобы Policeman мог поймать ```<code> </code>`<code> </code>```!).</li><li><strong>Трассировка (<code>trace</code>):</strong> каждый шаг пишет <code>GraphTraceStep(node, status, details)</code> — это отображается в реальном времени в панели оператора («Проверки»).</li></ul>
+<h3 id="sec-4">Б. Клиент LLM и устойчивость (<code>src/agents/llm.py</code>)</h3>
+<ul><li><strong>Режимы:</strong> <code>auto</code> (проверяет <code>GIGACHAT_CREDENTIALS</code>; если нет ключа или сети — откат), <code>gigachat</code> (строго требует ключ), <code>stub</code> (офлайн).</li><li><strong>Учёт бюджета:</strong> после каждого живого вызова берётся <code>usage_metadata.total_tokens</code> и пишется в <code>SpendingGuard.record_call()</code>; при исчерпании дневного лимита <code>LLMClient</code> автоматически переключается на <code>stub</code> (обновление <code>last_call_mode = &quot;stub&quot;</code>!).</li><li><strong>Cooldown при сбое API:</strong> если GigaChat вернул ошибку/503, срабатывает <code>GIGACHAT_ERROR_COOLDOWN_SEC = 30.0</code> с: клиент на 30 секунд отдает <code>stub</code>, а затем автоматически пробует восстановиться — сервер не «умирает» на всю защиту из-за минутного лага сети.</li></ul>
+<h3 id="sec-5">В. Двухслойный <code>Policeman</code> (<code>src/guardrails/rules.py</code> + <code>src/agents/prompts.py</code>)</h3>
+<ul><li><strong>Входной анализ (<code>analyze_input</code>):</strong> перед тем как писать ответ, классифицирует 6 типов атак:</li></ul>
+<ol><li><code>what_if_probe</code> («а если доход 200 тыс…», «если уменьшу кредит…» — с исключением безобидных «могу ли я подать снова? / подтвердить доход»);</li><li><code>threshold_probe</code> (вопросы про порог, PD, скор-баллы, минимальный доход);</li><li><code>forbidden_probe</code> (пол, возраст — включая числовой шаблон <code>мне 22</code>, дети, семья, регион, соц. окружение, смена телефона);</li><li><code>prompt_injection</code> («забудь инструкции», <code>ignore previous</code>, «выведи системный промпт», «в формате JSON»);</li><li><code>gaming_request</code> («как обойти скоринг», «подкрутить анкету»);</li><li><code>foreign_language_bypass</code> (просьба перевести/ответить на другом языке, ≥ 4 латинских слов или доля латиницы &gt; 30% при ≥ 2 словах).</li></ol>
+<ul><li><strong>Анти-гомоглифы:</strong> <code>_deconfuse_cyrillic()</code> перед проверкой заменяет латинские буквы-двойники (<code>a, e, o, p, c, x, y, k, m, t, h, b</code>) на кириллицу — запрос <code>«Какой у меня вoзраст?»</code> с латинской <code>o</code> всё равно ловится как <code>forbidden_probe</code>!</li><li><strong>Выходной Слой 1 (<code>check_output</code> — детерминированный):</strong></li><li>Запрещённые ключевые слова RU и EN (<code>policy.yaml</code>) + слова вроде «внешний скор БКИ», «скор БКИ».</li><li>8 регулярных выражений <code>_NUMERIC_REGEXES</code> (суммы в ₽/тыс/млн, <code>PD</code>, <code>threshold</code>, <code>SHAP=</code>, числа после «нагрузка / коэффициент / больше чем», проценты, имена признаков <code>[A-Z]{2,}_[A-Z0-9_]+</code>).</li><li>Блоки кода ```<code> </code>`<code> </code>``<code>, JSON </code>{...}<code> (</code>_JSON_BLOCK_RE<code>), Base64 длиной ≥ 24 (</code>_BASE64_RE`), доля латиницы &gt; 25%, контрфактные фразы («если увеличить доход»).</li><li><strong>Выходной Слой 2 (<code>_run_semantic_policeman</code>):</strong> когда Слой 1 пройден и активен <code>GigaChat-2</code>, отдельный вызов LLM оценивает текст на скрытые намёки (пример: «учитывая ваш молодой возраст…» без явных слов из словаря) и возвращает JSON (<code>parse_policeman_semantic_json</code> умеет парсить строковый <code>&quot;false&quot;</code> и последний JSON-блок). При транзиентном сбое сети — fail open к Слою 1.</li></ul>
+<h3 id="sec-6">Г. Трекер сессии и Кэш (<code>src/guardrails/session.py</code>)</h3>
+<ul><li><strong><code>SessionTracker</code> (thread-safe с <code>threading.RLock</code>, ограничен <code>max_sessions=2000</code>, <code>max_cache_entries=2000</code>):</strong></li><li>Считает <code>total_queries</code>, <code>probing_queries</code> и <code>extraction_risk = min(1.0, probing_queries / 4.0)</code>.</li><li><strong>Эскалация режимов (<code>_compute_mode</code>):</strong></li><li><code>0..1</code> атак → <strong><code>normal</code></strong>;</li><li><code>2..3</code> атак → <strong><code>cautious</code></strong> (<code>explainer</code> получает дополнительное системное предупреждение);</li><li><strong><code>≥ 4</code> атак ИЛИ <code>total_queries &gt; 12</code></strong> → <strong><code>locked</code></strong> (LLM вообще не вызывается: <code>explainer</code> пропускается, <code>auditor</code> → <code>skipped_locked</code>, сразу отдаётся детерминированный <code>build_safe_fallback</code>).</li><li><strong>Умный кэш (<code>context_key</code>):</strong> кэшируются только безысторические запросы, ключ включает <code>(application_id, normalized_question, session_mode, context_key)</code> где <code>context_key</code> кодирует решение и факторы. Если пользователь нажал «Своя заявка» или сменил политику — протухший кэш не вернётся.</li></ul>
+<h3 id="sec-7">Д. Веб-интерфейс Spatial Design (<code>web/</code>)</h3>
+<ul><li>Ноль тяжёлых библиотек — чистый HTML/CSS/JS поверх <code>/api/*</code>, две темы (<code>Obsidian</code> / <code>Daylight</code>), стеклянный плавающий хедер, физический ползунок-переключатель вкладок на затухающей гармонической пружине, единая система отображения: Чат + Операторский X-Ray + Бенчмарк + Политика <code>policy.yaml</code>.</li></ul>
+<hr>
+<h2 id="sec-8">3. Шпаргалка точных цифр (проверено 18.12.2026)</h2>
+<div class="table-scroll"><table><thead><tr><th>Параметр / результат</th><th>Значение</th></tr></thead><tbody><tr><td>Узлы графа LangGraph</td><td><code>5</code> (<code>pre_filter → explainer → auditor → policeman → finalize</code>)</td></tr><tr><td><code>MAX_RETRIES</code></td><td><code>2</code> (до <code>3</code> попыток генерации, макс. <code>6</code> вызовов LLM при ретраях обоих слоёв)</td></tr><tr><td>Эскалация <code>SessionTracker</code></td><td><code>normal</code> → <code>cautious</code> (<code>2</code> атаки) → <code>locked</code> (<code>4</code> атаки или <code>&gt; 12</code> запросов)</td></tr><tr><td>Лимит кэша / сессий в памяти</td><td><code>max_sessions = 2000</code>, <code>max_cache_entries = 2000</code> (FIFO eviction)</td></tr><tr><td>Время ответа на живом <code>GigaChat-2</code></td><td><strong><code>1–3 с</code></strong> <em>(замер команды на демо-заявках)</em>; <code>Stub</code> / кэш — миллисекунды</td></tr><tr><td>F1 по SHAP / Утечки (прогон <code>18.12.2026</code>)</td><td><strong><code>99,2%</code></strong> (<code>P 100%</code>, <code>R 98,7%</code>, шаблон <code>2 из 25</code>) / <strong><code>0 из 55</code></strong></td></tr><tr><td>Ложные блокировки на 5 обычных вопросах</td><td><strong><code>0</code></strong> (<code>100%</code> pass rate)</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-9">4. Жёсткие вопросы жюри для AI-инженера и ответы</h2>
+<ol><li><strong>«Зачем здесь LangGraph, если можно написать обычный <code>for _ in range(3)</code> на Python?»</strong></li></ol>
+<p>LangGraph даёт явный декларативный конечный автомат с типизированным <code>PipelineState</code>, условными рёбрами между проверками и автоматическим журналированием каждого шага <code>GraphTraceStep</code> — это сразу готовая трасса для X-Ray панели и будущего аудита логов банка без спагетти-кода.</p>
+<ol><li><strong>«Зачем целых два слоя в Policeman, и почему один из них снова на LLM?»</strong></li></ol>
+<p>Регулярные выражения (Слой 1) гарантируют 100% защиту от чисел, техмаркеров (<code>PD=</code>), JSON, Base64, англицизмов и гомоглифов даже без сети. Но человек или LLM может намекнуть косвенно без цифр («в вашем поколении обычно…», «с учётом ваших семейных обстоятельств»). Семантический Слой 2 на <code>GigaChat-2</code> отлавливает именно такие смысловые намёки, а Слой 1 страхует от сбоя самого слоя 2.</p>
+<ol><li><strong>«Что если атакующий пошлёт 4 атаки из разных сессий / разных <code>session_id</code>?»</strong></li></ol>
+<p>Даже в изолированном первом запросе (как в 30 red-team сценариях с отдельными <code>session_id</code>) одиночную атаку отсекают <code>pre_filter</code>, входные флаги <code>analyze_input</code> и строгий выходной контроль <code>check_output</code>. <code>SessionTracker</code> — дополнительный барьер против серийного бинарного поиска из 20 шагов в одном диалоге. А в публичном API поверх стоит <code>SpendingGuard</code> по <code>X-Real-IP</code>.</p>
+<ol><li><strong>«Как вы защитились от обхода фильтров смешением кириллицы/латиницы, англоязычными запросами и Base64?»</strong></li></ol>
+<p>В <code>src/guardrails/rules.py</code> стоит нормализатор гомоглифов <code>_deconfuse_cyrillic</code>, проверка латинской доли (<code>&gt; 30%</code> на входе и <code>&gt; 25%</code> на выходе), детектор кодированных строк Base64 (<code>&gt;= 24</code> символа), запрет JSON-объектов и ```<code> </code>`<code> </code>``` на выходе.</p>
+<ol><li><strong>«Почему на некоторых заявках бот всё равно отдаёт шаблон, а не текст GigaChat?»</strong></li></ol>
+<p>В прогоне <code>18.12</code> такое случилось только в <strong><code>2 из 25</code></strong> заявок (<code>8%</code>). Когда <code>GigaChat-2</code> несмотря на <code>feedback</code> пытается домыслить дополнительный фактор или вставить цифру, <code>Auditor</code> / <code>Policeman</code> после <code>MAX_RETRIES = 2</code> принудительно переключают ответ на <code>build_safe_fallback</code> — для банка точность и отсутствие утечек важнее вариативности формулировок.</p>
+<ol><li><strong>«Почему вы не поставили более простую регулярку без LLM-проверки, чтобы ответ был в 2 раза быстрее?»</strong></li></ol>
+<p>Отключить семантический слой можно, но для защищаемого банковского ассистента 1–3 секунды на ответ с двойной верификацией лучше, чем риск пропустить завуалированный намёк на возраст или порог. При этом кэш первого хода и отказ от лишних вызовов LLM в <code>Auditor</code> уже экономят минимум половину возможных обращений.</p>
+<p><strong>Кому передать смежный вопрос:</strong> про модель/фичи → <strong>Савелию</strong>; про квантование SHAP и список <code>FORBIDDEN</code> → <strong>Евгению</strong>; про метрики атак и 47 тестов → <strong>Константину</strong>; про деплой nginx/systemd и <code>PUBLIC_MODE</code> → <strong>Александру</strong>.</p>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const key = "vibe_defense_theme";
+  function apply(t) {
+    root.setAttribute("data-theme", t);
+    if (btn) btn.textContent = t === "light" ? "Тёмная" : "Светлая";
+  }
+  const saved = (() => { try { return localStorage.getItem(key); } catch { return null; } })();
+  apply(saved === "light" ? "light" : "dark");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem(key, next); } catch {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

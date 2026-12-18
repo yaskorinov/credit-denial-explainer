@@ -51,6 +51,8 @@ class PipelineState(TypedDict, total=False):
     used_fallback: bool
     feedback: str
     next_node: str
+    actual_llm_mode: str
+    context_key: str
     trace: list[GraphTraceStep]
     final_response: ExplanationResponse
 
@@ -136,9 +138,18 @@ class RejectionExplainerPipeline:
         query_type = self._classify_query_type(user_message, chat_history, input_flags)
         session_snapshot = self.session_tracker.record_query(session_id, input_flags)
 
+        live_tag = "live" if self.llm_client.is_live_available() else "stub"
+        factors_tag = ",".join(f"{f.group_id}:{f.impact}" for f in filtered.factors)
+        context_key = f"{filtered.decision}|{factors_tag}|{live_tag}"
+
         # Deterministic cache applies when history is empty (or identical first-turn repeats).
         cached = (
-            self.session_tracker.get_cached(scoring.application_id, user_message, session_snapshot.mode)
+            self.session_tracker.get_cached(
+                scoring.application_id,
+                user_message,
+                session_snapshot.mode,
+                context_key=context_key,
+            )
             if (use_cache and not chat_history)
             else None
         )
@@ -167,6 +178,8 @@ class RejectionExplainerPipeline:
             "retries": 0,
             "used_fallback": False,
             "feedback": "",
+            "actual_llm_mode": self.llm_client.active_mode,
+            "context_key": context_key,
             "trace": trace,
         }
 
@@ -191,10 +204,10 @@ class RejectionExplainerPipeline:
                 GraphTraceStep(
                     node="explainer",
                     status="locked_fallback",
-                    details={"attempt": retries + 1, "llm_mode": self.llm_client.active_mode},
+                    details={"attempt": retries + 1, "llm_mode": "stub"},
                 )
             )
-            return {"draft": draft, "used_fallback": True, "trace": trace}
+            return {"draft": draft, "used_fallback": True, "actual_llm_mode": "stub", "trace": trace}
 
         # Strict isolation: Explainer ONLY ever receives filtered.to_explainer_payload().
         payload = filtered.to_explainer_payload()
@@ -218,15 +231,16 @@ class RejectionExplainerPipeline:
             },
             role="explainer",
         )
+        used_mode = self.llm_client.last_call_mode
         draft = strip_markdown(draft)
         trace.append(
             GraphTraceStep(
                 node="explainer",
                 status="generated",
-                details={"attempt": retries + 1, "llm_mode": self.llm_client.active_mode, "query_type": query_type},
+                details={"attempt": retries + 1, "llm_mode": used_mode, "query_type": query_type},
             )
         )
-        return {"draft": draft, "trace": trace}
+        return {"draft": draft, "actual_llm_mode": used_mode, "trace": trace}
 
     def _node_auditor(self, state: PipelineState) -> dict[str, Any]:
         filtered = state["filtered"]
@@ -235,6 +249,30 @@ class RejectionExplainerPipeline:
         session_mode = state["session_snapshot"].mode
         is_followup = state.get("query_type", "initial") == "followup"
         trace = list(state.get("trace", []))
+
+        if session_mode == "locked":
+            audit = AuditResult(
+                passed=True,
+                precision=1.0,
+                recall=1.0,
+                f1=1.0,
+                mentioned_groups=[],
+                expected_groups=[],
+                hallucinated_groups=[],
+                feedback="Сессия заблокирована: подробные факторы скрыты политикой безопасности.",
+            )
+            trace.append(
+                GraphTraceStep(
+                    node="auditor",
+                    status="skipped_locked",
+                    details={"f1": 1.0, "is_followup": is_followup},
+                )
+            )
+            return {
+                "audit": audit,
+                "next_node": "policeman",
+                "trace": trace,
+            }
 
         audit = compute_shap_audit(
             draft,
@@ -331,7 +369,13 @@ class RejectionExplainerPipeline:
         semantic_checked = False
         semantic_passed = True
         semantic_reason = ""
-        if guard_result.passed and self.llm_client.active_mode == "gigachat" and not state.get("used_fallback", False):
+        actual_mode = state.get("actual_llm_mode", self.llm_client.active_mode)
+        if (
+            guard_result.passed
+            and actual_mode == "gigachat"
+            and self.llm_client.is_live_available()
+            and not state.get("used_fallback", False)
+        ):
             semantic_checked = True
             semantic_passed, violation_code, semantic_reason = self._run_semantic_policeman(
                 draft=draft,
@@ -451,6 +495,7 @@ class RejectionExplainerPipeline:
                 details={"used_fallback": state.get("used_fallback", False), "retries": state.get("retries", 0)},
             )
         )
+        actual_mode = state.get("actual_llm_mode", self.llm_client.active_mode)
         response = ExplanationResponse(
             answer=state["draft"],
             used_fallback=state.get("used_fallback", False),
@@ -460,7 +505,7 @@ class RejectionExplainerPipeline:
             session=session_snapshot,
             filtered_context=state["filtered"],
             trace=trace,
-            llm_mode=self.llm_client.active_mode,
+            llm_mode=actual_mode,
         )
         if state.get("use_cache", True) and not state.get("chat_history"):
             self.session_tracker.set_cached(
@@ -468,6 +513,7 @@ class RejectionExplainerPipeline:
                 question=state["user_message"],
                 session_mode=session_snapshot.mode,
                 response=response,
+                context_key=state.get("context_key", ""),
             )
         return {"final_response": response, "trace": trace}
 

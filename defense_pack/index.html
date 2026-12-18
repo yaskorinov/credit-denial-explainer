@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Материалы к защите — Вайбдотинг</title>
+<style>
+:root {
+  --bg: #080B0E;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.16), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.12), transparent 60%);
+  --glass: rgba(24, 30, 36, 0.78);
+  --glass-hi: rgba(34, 42, 50, 0.86);
+  --border: rgba(255, 255, 255, 0.12);
+  --well: rgba(0, 0, 0, 0.34);
+  --ink: #F3F6FA;
+  --ink-2: #C7D0DA;
+  --ink-3: #8F9BA8;
+  --line: rgba(255, 255, 255, 0.09);
+  --green: #2CC250;
+  --green-ink: #64DF80;
+  --green-tint: rgba(44, 194, 80, 0.14);
+  --green-border: rgba(44, 194, 80, 0.34);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --hdr-bg: rgba(14, 18, 23, 0.84);
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  --bg: #F4F7FA;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.10), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.08), transparent 60%);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-hi: rgba(255, 255, 255, 0.96);
+  --border: rgba(15, 23, 42, 0.10);
+  --well: rgba(15, 23, 42, 0.05);
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: rgba(15, 23, 42, 0.09);
+  --green: #1E9E3E;
+  --green-ink: #15803D;
+  --green-tint: rgba(30, 158, 62, 0.10);
+  --green-border: rgba(30, 158, 62, 0.30);
+  --code-bg: rgba(15, 23, 42, 0.06);
+  --hdr-bg: rgba(244, 247, 250, 0.88);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: var(--green-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--hdr-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.back-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.back-btn:hover { text-decoration: none; border-color: var(--green-border); }
+.top-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.theme-btn {
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: 500 13px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 64px;
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  margin-bottom: 6px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 28px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 600;
+  scroll-margin-top: 62px;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 16.8px;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--green-ink);
+  scroll-margin-top: 62px;
+}
+p { margin: 0 0 12px; color: var(--ink-2); }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+em { color: var(--ink-3); }
+ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); }
+li { margin-bottom: 6px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--ink);
+  word-break: break-word;
+}
+pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+pre code { padding: 0; background: none; word-break: normal; font-size: inherit; }
+blockquote {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 3px solid var(--green);
+  background: var(--green-tint);
+  color: var(--ink);
+  font-size: 14.8px;
+  line-height: 1.5;
+}
+blockquote p { margin: 0; color: var(--ink); }
+
+.toc {
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.toc summary {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: "▾"; color: var(--ink-3); font-size: 14px; }
+.toc[open] summary::after { content: "▴"; }
+.toc-list {
+  padding: 6px 14px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toc-link {
+  display: block;
+  padding: 5px 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.toc-link.sub { padding-left: 14px; font-size: 13.5px; color: var(--ink-3); }
+
+.table-scroll {
+  width: 100%;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  background: var(--well);
+  font-weight: 600;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Hub cards */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-box {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--green-border);
+}
+.kpi-box b { display: block; font-size: 22px; line-height: 1.1; font-weight: 600; color: var(--green-ink); }
+.kpi-box span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.nav-card:hover { text-decoration: none; border-color: var(--green-border); background: var(--glass-hi); }
+.nav-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nav-card b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.nav-card em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--green-ink); white-space: nowrap; }
+.nav-card span { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.warn-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(245, 165, 36, 0.10);
+  border: 1px solid rgba(245, 165, 36, 0.34);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="kicker" style="margin:0">Вайбдотинг</span>
+    <span class="top-title">Материалы к защите — Вайбдотинг</span>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
+</header>
+<main class="wrap">
+  
+  
+    <div class="hero">
+      <span class="kicker">СБЕР × УрФУ · Защита MVP · 18–19.12.2026</span>
+      <h1>Объяснитель кредитных отказов</h1>
+      <p>Мобильный портал материалов команды «Вайбдотинг». Все тексты и шпаргалки открываются в любом браузере на телефоне без интернета.</p>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-box"><b>99,2%</b><span>SHAP F1 (P 100% · R 98,7%)</span></div>
+      <div class="kpi-box"><b>0 из 55</b><span>утечек (25 заявок + 30 промптов)</span></div>
+      <div class="kpi-box"><b>52%</b><span>извлечение за 20q (было 88,5%)</span></div>
+      <div class="kpi-box"><b>47</b><span>автотестов pytest пройдено</span></div>
+    </div>
+
+    <h2 id="pres" style="margin-top:8px;">1. Презентация</h2>
+    <div class="card-stack">
+      <a class="nav-card" href="01_Презентация/html/index.html">
+        <div class="nav-card-top"><b>Интерактивная HTML-презентация</b><em>14 слайдов</em></div>
+        <span>Открывается прямо в браузере (клавиатура/тапы, сетка слайдов)</span>
+      </a>
+      <a class="nav-card" href="01_%D0%9F%D1%80%D0%B5%D0%B7%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/%D0%9E%D0%B1%D1%8A%D1%8F%D1%81%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D1%8B%D1%85%20%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D0%BE%D0%B2%20%E2%80%94%20Spatial.pdf">
+        <div class="nav-card-top"><b>Презентация PDF</b><em>Spatial Design</em></div>
+        <span>Векторный PDF 1280×720 — идеален для показа на любом устройстве</span>
+      </a>
+      <a class="nav-card" href="01_%D0%9F%D1%80%D0%B5%D0%B7%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/%D0%9E%D0%B1%D1%8A%D1%8F%D1%81%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D1%8B%D1%85%20%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D0%BE%D0%B2%20%E2%80%94%20Spatial.pptx">
+        <div class="nav-card-top"><b>Презентация PowerPoint (.pptx)</b><em>+ заметки</em></div>
+        <span>Со встроенными обновлёнными заметками спикера для всех 14 слайдов</span>
+      </a>
+    </div>
+
+    <h2 id="speech">2. Речь и ответы на вопросы (с телефона)</h2>
+    <div class="card-stack">
+      <a class="nav-card" href="02_%D0%A2%D0%B5%D0%BA%D1%81%D1%82_%D0%B2%D1%8B%D1%81%D1%82%D1%83%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F/%D0%9E%D0%B1%D1%8A%D1%8F%D1%81%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D1%8B%D1%85%20%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D0%BE%D0%B2%20%E2%80%94%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%20%D0%B2%D1%8B%D1%81%D1%82%D1%83%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%8B%20%D0%BD%D0%B0%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B.html">
+        <div class="nav-card-top"><b>Текст выступления + Q&amp;A (HTML)</b><em>для телефона</em></div>
+        <span>7,5 мин речи, сценарий живого демо, словарь терминов, 15 ответов на вопросы и План Б</span>
+      </a>
+      <a class="nav-card" href="02_%D0%A2%D0%B5%D0%BA%D1%81%D1%82_%D0%B2%D1%8B%D1%81%D1%82%D1%83%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F/%D0%9E%D0%B1%D1%8A%D1%8F%D1%81%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D1%8B%D1%85%20%D0%BE%D1%82%D0%BA%D0%B0%D0%B7%D0%BE%D0%B2%20%E2%80%94%20%D1%82%D0%B5%D0%BA%D1%81%D1%82%20%D0%B2%D1%8B%D1%81%D1%82%D1%83%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D1%8B%20%D0%BD%D0%B0%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B.docx">
+        <div class="nav-card-top"><b>Версия Word (.docx)</b><em>для печати</em></div>
+        <span>Тот же текст, отформатированный для печати и Microsoft Word / Google Docs</span>
+      </a>
+    </div>
+
+    <h2 id="team">3. Шпаргалки участников (HTML для телефона)</h2>
+    <div class="card-stack">
+      <a class="nav-card" href="03_%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B8_%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B/01_%D0%90%D1%84%D1%80%D0%B8%D0%B7%D0%BE%D0%BD%D0%BE%D0%B2_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_TeamLead.html">
+        <div class="nav-card-top"><b>01 · Афризонов Александр</b><em>Team Lead</em></div>
+        <span>Архитектура, интеграция, web_server, деплой/бюджеты, ФЗ-353, демо и План Б</span>
+      </a>
+      <a class="nav-card" href="03_%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B8_%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B/02_%D0%9A%D0%BE%D1%82%D0%BE%D0%B2%D1%89%D0%B8%D0%BA%D0%BE%D0%B2_%D0%A1%D0%B0%D0%B2%D0%B5%D0%BB%D0%B8%D0%B9_ML.html">
+        <div class="nav-card-top"><b>02 · Котовщиков Савелий</b><em>ML · Scoring</em></div>
+        <span>Home Credit, 25 признаков, HistGradientBoosting, порог 0,1021, ROC-AUC 0,753, 3,3 мс</span>
+      </a>
+      <a class="nav-card" href="03_%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B8_%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B/03_%D0%90%D1%80%D1%82%D0%B0%D0%BC%D0%BE%D0%BD%D0%BE%D0%B2_%D0%95%D0%B2%D0%B3%D0%B5%D0%BD%D0%B8%D0%B9_XAI_SHAP.html">
+        <div class="nav-card-top"><b>03 · Артамонов Евгений</b><em>XAI · SHAP</em></div>
+        <span>TreeExplainer, policy.yaml (8 групп / 9 FORBIDDEN), PolicyEngine, Auditor и F1 99,2%</span>
+      </a>
+      <a class="nav-card" href="03_%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B8_%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B/04_%D0%A1%D0%BA%D0%BE%D1%80%D0%B8%D0%BD%D0%BE%D0%B2_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2_AI_Agent.html">
+        <div class="nav-card-top"><b>04 · Скоринов Ярослав</b><em>AI Agent · UI</em></div>
+        <span>Граф LangGraph, GigaChat-2 / Stub, 2 слоя Policeman, анти-гомоглифы, SessionTracker</span>
+      </a>
+      <a class="nav-card" href="03_%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B8_%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%8B/05_%D0%9C%D0%B0%D1%80%D1%87%D0%B5%D0%BD%D0%BA%D0%BE_%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD_QA_RedTeam.html">
+        <div class="nav-card-top"><b>05 · Марченко Константин</b><em>QA · Red Team</em></div>
+        <span>Атака 20q (Ridge+LogReg, holdout 100/100), scan_for_leaks, 30 сценариев, 47 тестов</span>
+      </a>
+    </div>
+
+    <div class="warn-box">
+      <strong>Напоминание перед выступлением:</strong> демо начинаем с заявки «Кредитная история и стаж». Перед защитой не забыть обновить продовый сервер <code>hackathon.ufwallow.top</code> из свежего <code>origin/main</code>.
+    </div>
+    
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const key = "vibe_defense_theme";
+  function apply(t) {
+    root.setAttribute("data-theme", t);
+    if (btn) btn.textContent = t === "light" ? "Тёмная" : "Светлая";
+  }
+  const saved = (() => { try { return localStorage.getItem(key); } catch { return null; } })();
+  apply(saved === "light" ? "light" : "dark");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem(key, next); } catch {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

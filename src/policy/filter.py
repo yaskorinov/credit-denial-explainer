@@ -132,6 +132,16 @@ class PolicyEngine:
 
             group_shaps[group_id] += float(contrib.shap_value)
 
+        if scoring.decision == "APPROVED":
+            return PolicyFilteredContext(
+                application_id=scoring.application_id,
+                decision=scoring.decision,
+                factors=[],
+                has_explainable_factors=False,
+                stripped_forbidden_count=len(stripped_names),
+                stripped_forbidden_names=stripped_names,
+            )
+
         min_abs_shap = float(self.coarsening.get("min_abs_shap", 0.03))
         max_factors = int(self.coarsening.get("max_factors", 3))
 

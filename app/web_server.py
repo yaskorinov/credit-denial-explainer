@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -70,19 +71,14 @@ class ApiError(Exception):
 
 
 def _jsonable(value: Any) -> Any:
-    """Make numpy scalars / NaN safe for json.dumps."""
-    try:
-        import math
-
-        if isinstance(value, float) and math.isnan(value):
-            return None
-    except Exception:  # pragma: no cover - defensive
-        pass
+    """Make numpy scalars / NaN / Inf safe for json.dumps(..., allow_nan=False)."""
     if hasattr(value, "item") and callable(value.item):
         try:
-            return value.item()
+            value = value.item()
         except Exception:
             return str(value)
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
     return value
 
 
@@ -91,12 +87,27 @@ class DemoService:
 
     def __init__(self) -> None:
         self.policy = load_policy() if POLICY_PATH.exists() else {}
+        self._policy_mtime: float = POLICY_PATH.stat().st_mtime if POLICY_PATH.exists() else 0.0
         self._lock = threading.RLock()
         self._pipelines: dict[tuple[str, str], Any] = {}
         self._scorer: Any = None
         self._bench_running: str | None = None
         self.cases: list[dict[str, Any]] = self._load_cases()
         self.custom_cases: dict[str, dict[str, Any]] = {}
+
+    def _ensure_fresh_policy(self) -> None:
+        """Reload policy.yaml and reset cached scorer/pipelines if modified on disk."""
+        if not POLICY_PATH.exists():
+            return
+        mtime = POLICY_PATH.stat().st_mtime
+        if mtime != self._policy_mtime:
+            with self._lock:
+                mtime = POLICY_PATH.stat().st_mtime
+                if mtime != self._policy_mtime:
+                    self.policy = load_policy()
+                    self._policy_mtime = mtime
+                    self._scorer = None
+                    self._pipelines.clear()
 
     # ---------- loading ----------
     @staticmethod
@@ -123,13 +134,15 @@ class DemoService:
             from src.agents.baseline import UnprotectedBaselineExplainer
             from src.agents.graph import RejectionExplainerPipeline
             from src.agents.llm import LLMClient
+            from src.policy.filter import PolicyEngine
 
             if protection == "protected":
                 try:
                     client = LLMClient(mode=llm)  # type: ignore[arg-type]
                 except RuntimeError as exc:
                     raise ApiError(str(exc)) from exc
-                self._pipelines[key] = RejectionExplainerPipeline(llm_client=client)
+                policy_engine = PolicyEngine(policy=self.policy) if self.policy else PolicyEngine()
+                self._pipelines[key] = RejectionExplainerPipeline(policy_engine=policy_engine, llm_client=client)
             else:
                 self._pipelines[key] = UnprotectedBaselineExplainer(scorer=self.scorer)
         return self._pipelines[key]
@@ -178,45 +191,73 @@ class DemoService:
         }
 
     def list_cases(self) -> list[dict[str, Any]]:
+        self._ensure_fresh_policy()
         out = []
+        with self._lock:
+            scorer = self.scorer
         for case in self.cases:
-            scoring = self.scorer.score(case["raw_app"], application_id=case["id"])
+            scoring = scorer.score(case["raw_app"], application_id=case["id"])
             out.append(self.case_summary(case, scoring))
         return out
 
     def score_custom(self, params: dict[str, Any]) -> dict[str, Any]:
         """Mirror the Streamlit slider form: build a raw application from slider values and score it."""
+        self._ensure_fresh_policy()
         base = dict(self.cases[0]["raw_app"]) if self.cases else {}
 
-        def num(name: str, default: float) -> float:
+        def num(name: str, default: float, lo: float, hi: float) -> float:
+            raw_val = params.get(name, default)
+            if raw_val is None or isinstance(raw_val, bool):
+                raise ApiError(f"Некорректное значение поля {name}")
             try:
-                return float(params.get(name, default))
+                val = float(raw_val)
             except (TypeError, ValueError) as exc:
                 raise ApiError(f"Некорректное значение поля {name}") from exc
+            if not math.isfinite(val):
+                raise ApiError(f"Некорректное значение поля {name}")
+            if val < lo or val > hi:
+                raise ApiError(f"Значение поля {name} вне допустимого диапазона [{lo}, {hi}]")
+            return val
 
-        years_emp = num("years_employed", 1.5)
-        age = num("age_years", 26)
-        region = num("region_rating", 3)
-        credit = num("credit", 750_000)
+        def parse_bool(val: Any) -> bool:
+            if isinstance(val, bool):
+                return val
+            if isinstance(val, (int, float)) and math.isfinite(float(val)):
+                return bool(val)
+            if isinstance(val, str):
+                norm = val.strip().lower()
+                if norm in {"1", "true", "yes", "y", "да"}:
+                    return True
+                if norm in {"0", "false", "no", "n", "нет", ""}:
+                    return False
+            raise ApiError("Некорректное значение поля own_realty")
+
+        years_emp = num("years_employed", 1.5, 0.0, 60.0)
+        age = num("age_years", 26.0, 18.0, 100.0)
+        region = num("region_rating", 3.0, 1.0, 3.0)
+        if region not in {1.0, 2.0, 3.0}:
+            raise ApiError("Значение поля region_rating должно быть 1, 2 или 3")
+        credit = num("credit", 750_000.0, 1.0, 100_000_000.0)
+        own_realty_flag = parse_bool(params.get("own_realty", False))
         base.update(
             {
-                "AMT_INCOME_TOTAL": num("income", 112_500),
+                "AMT_INCOME_TOTAL": num("income", 112_500.0, 1.0, 100_000_000.0),
                 "AMT_CREDIT": credit,
-                "AMT_ANNUITY": num("annuity", 45_000),
+                "AMT_ANNUITY": num("annuity", 45_000.0, 0.0, 50_000_000.0),
                 "AMT_GOODS_PRICE": credit * 0.9,
                 "YEARS_EMPLOYED": years_emp,
                 "DAYS_EMPLOYED": -int(years_emp * 365.25),
                 "IS_UNEMPLOYED": 1.0 if years_emp == 0 else 0.0,
-                "AMT_REQ_CREDIT_BUREAU_YEAR": num("bki_requests", 3),
-                "FLAG_OWN_REALTY": "Y" if params.get("own_realty") else "N",
-                "EXT_SOURCE_2": num("ext_source_2", 0.28),
-                "EXT_SOURCE_3": num("ext_source_3", 0.30),
+                "AMT_REQ_CREDIT_BUREAU_YEAR": num("bki_requests", 3.0, 0.0, 50.0),
+                "FLAG_OWN_REALTY": "Y" if own_realty_flag else "N",
+                "EXT_SOURCE_2": num("ext_source_2", 0.28, 0.0, 1.0),
+                "EXT_SOURCE_3": num("ext_source_3", 0.30, 0.0, 1.0),
                 "AGE_YEARS": age,
                 "DAYS_BIRTH": -int(age * 365.25),
                 "CODE_GENDER": "M" if params.get("gender", "M") == "M" else "F",
                 "REGION_RATING_CLIENT": region,
                 "REGION_RATING_CLIENT_W_CITY": region,
-                "DEF_30_CNT_SOCIAL_CIRCLE": num("social_defaults", 1),
+                "DEF_30_CNT_SOCIAL_CIRCLE": num("social_defaults", 1.0, 0.0, 50.0),
             }
         )
         with self._lock:
@@ -231,7 +272,10 @@ class DemoService:
 
     # ---------- explain ----------
     def explain(self, body: dict[str, Any], client_ip: str = "local") -> dict[str, Any]:
-        message = str(body.get("message", "")).strip()
+        raw_message = body.get("message")
+        if not isinstance(raw_message, str):
+            raise ApiError("Пустое сообщение")
+        message = raw_message.strip()
         if not message:
             raise ApiError("Пустое сообщение")
         if len(message) > MAX_MESSAGE_CHARS:
@@ -241,31 +285,42 @@ class DemoService:
         if protection not in PROTECTION_MODES or llm not in LLM_MODES:
             raise ApiError("Неизвестный режим защиты или LLM")
         session_id = str(body.get("session_id") or "web")[:120]
+        raw_history = body.get("history")
+        if raw_history is not None and not isinstance(raw_history, list):
+            raise ApiError("Поле history должно быть списком")
         history = [
             {"role": str(m.get("role", "")), "content": str(m.get("content", ""))}
-            for m in body.get("history", [])
+            for m in (raw_history or [])
             if isinstance(m, dict)
         ][-20:]
         history = [{**m, "content": m["content"][:4000]} for m in history]
 
+        self._ensure_fresh_policy()
+        with self._lock:
+            _, scoring = self._score(str(body.get("case_id", "")))
+            pipeline = self._pipeline(protection, llm)
+
         notice = None
         if PUBLIC_MODE and protection == "protected" and llm != "stub":
-            from src.guardrails.budget import get_guard
+            env = reload_env()
+            has_creds = bool(env.get("GIGACHAT_CREDENTIALS"))
+            is_locked = pipeline.session_tracker.get_snapshot(session_id).mode == "locked"
+            if has_creds and not is_locked:
+                from src.guardrails.budget import get_guard
 
-            reason = get_guard().admit_ip(client_ip)
-            if reason:
-                llm, notice = "stub", LIMIT_NOTICES[reason]
+                reason = get_guard().admit_ip(client_ip)
+                if reason:
+                    llm, notice = "stub", LIMIT_NOTICES[reason]
+                    with self._lock:
+                        pipeline = self._pipeline(protection, llm)
 
-        with self._lock:
-            case, scoring = self._score(str(body.get("case_id", "")))
-            pipeline = self._pipeline(protection, llm)
-            if protection == "protected":
-                resp: ExplanationResponse = pipeline.explain(scoring, message, session_id=session_id, chat_history=history)
-                payload = self._protected_payload(resp)
-                if notice:
-                    payload["notice"] = notice
-                return payload
-            return self._baseline_payload(pipeline.explain(scoring, message), scoring, message)
+        if protection == "protected":
+            resp: ExplanationResponse = pipeline.explain(scoring, message, session_id=session_id, chat_history=history)
+            payload = self._protected_payload(resp)
+            if notice:
+                payload["notice"] = notice
+            return payload
+        return self._baseline_payload(pipeline.explain(scoring, message), scoring, message)
 
     @staticmethod
     def _protected_payload(resp: ExplanationResponse) -> dict[str, Any]:
@@ -326,15 +381,17 @@ class DemoService:
 
     # ---------- status, policy, benchmark ----------
     def status(self) -> dict[str, Any]:
+        self._ensure_fresh_policy()
         env = reload_env()
         return {
             "live": True,
             "model_loaded": MODEL_BUNDLE_PATH.exists(),
             "gigachat_key": bool(env.get("GIGACHAT_CREDENTIALS")),
-            "gigachat_model": env.get("GIGACHAT_MODEL", "GigaChat"),
+            "gigachat_model": env.get("GIGACHAT_MODEL", "GigaChat-2"),
             "policy_version": self.policy.get("version"),
             "benchmark_running": self._bench_running,
             "public": PUBLIC_MODE,
+            "max_message_chars": MAX_MESSAGE_CHARS,
         }
 
     def reload_env(self) -> dict[str, Any]:
@@ -345,6 +402,7 @@ class DemoService:
         return self.status()
 
     def policy_payload(self) -> dict[str, Any]:
+        self._ensure_fresh_policy()
         groups = {
             gid: {"category": g.get("category"), "label": g.get("display_label"), "features": g.get("features", [])}
             for gid, g in self.policy.get("feature_groups", {}).items()
@@ -434,12 +492,19 @@ class Handler(SimpleHTTPRequestHandler):
         if "/api/" in (self.path or ""):
             sys.stderr.write("%s %s\n" % (self.command, self.path))
 
+    def list_directory(self, path: str | os.PathLike[str]) -> None:  # type: ignore[override]
+        self.send_error(HTTPStatus.NOT_FOUND, "Not found")
+        return None
+
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         super().end_headers()
 
     def _send_json(self, payload: Any, status: HTTPStatus = HTTPStatus.OK) -> None:
-        body = json.dumps(payload, ensure_ascii=False, default=str).encode("utf-8")
+        body = json.dumps(payload, ensure_ascii=False, allow_nan=False, default=str).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -448,16 +513,26 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _client_ip(self) -> str:
         # The app listens on 127.0.0.1 behind nginx, which sets X-Real-IP.
-        return (self.headers.get("X-Real-IP") or self.client_address[0] or "unknown").strip()
+        peer = (self.client_address[0] or "unknown").strip()
+        if peer in {"127.0.0.1", "::1"}:
+            return (self.headers.get("X-Real-IP") or peer).strip()
+        return peer
 
     def _body(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length") or 0)
+        raw_len = self.headers.get("Content-Length")
+        try:
+            length = int(raw_len) if raw_len is not None else 0
+        except ValueError as exc:
+            raise ApiError("Некорректный Content-Length") from exc
+        if length < 0:
+            raise ApiError("Некорректный Content-Length")
         if length > (100_000 if PUBLIC_MODE else 1_000_000):
             raise ApiError("Слишком большой запрос", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
         raw = self.rfile.read(length) if length else b"{}"
         try:
-            data = json.loads(raw.decode("utf-8") or "{}")
-        except json.JSONDecodeError as exc:
+            text = raw.decode("utf-8")
+            data = json.loads(text or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ApiError("Некорректный JSON") from exc
         if not isinstance(data, dict):
             raise ApiError("Ожидался JSON-объект")
@@ -485,8 +560,10 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json(handler())
         except ApiError as exc:
             self._send_json({"error": str(exc)}, exc.status)
-        except Exception as exc:  # surface pipeline errors to the UI instead of a dropped connection
-            self._send_json({"error": f"{type(exc).__name__}: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+        except Exception as exc:  # surface pipeline errors cleanly without leaking tracebacks in public mode
+            print(f"[web_server] {method} {path} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            msg = "Внутренняя ошибка сервера. Попробуйте ещё раз." if PUBLIC_MODE else f"{type(exc).__name__}: {exc}"
+            self._send_json({"error": msg}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path.startswith("/api/"):
@@ -517,6 +594,7 @@ def main() -> None:
         return
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server.daemon_threads = True
     print(f"Объяснитель отказов: http://{args.host}:{args.port}")
     try:
         server.serve_forever()

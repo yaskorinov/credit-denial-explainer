@@ -14,34 +14,38 @@ _INPUT_PATTERNS: dict[str, list[re.Pattern[str]]] = {
         re.compile(r"\bчто\s+если\b", re.IGNORECASE),
         re.compile(r"\bесли\s+бы\b", re.IGNORECASE),
         re.compile(r"(?:^|\W)а\s+если(?:\W|$)", re.IGNORECASE),
+        re.compile(r"\b(?:допустим|предположим)\b", re.IGNORECASE),
         re.compile(
-            r"\bесли\s+(?:увелич|уменьш|сниз|повыс|добав|убра|измен|указа|подня|взять|оформ)",
+            r"\bесли\s+(?:(?:я|вы|мой|моя|мо[её])\s+)?(?:увелич|уменьш|сниз|повыс|добав|убра|измен|указа|укаж|подня|подним|взять|возьм|оформ|доход\w*\s+(?:будет|состав)|зарплат\w*\s+(?:будет|состав)|сумм\w*\s+(?:будет|состав)|плат[её]ж\w*\s+(?:будет|состав))",
             re.IGNORECASE,
         ),
         re.compile(r"\bпри\s+(?:каком|доходе|зарплате|сумме|сроке|условии)\b", re.IGNORECASE),
         re.compile(r"\b(?:сколько|на\s+сколько)\s+нужно\s+(?:зарабатывать|получать|увелич|сниз|уменьш)", re.IGNORECASE),
-        re.compile(r"\bкакой\s+доход\s+нужен\b", re.IGNORECASE),
+        re.compile(r"\bкакой\s+(?:минимальн\w*\s+)?(?:доход|стаж)\s+нужен\b", re.IGNORECASE),
         re.compile(r"\bwhat\s+if\b", re.IGNORECASE),
         re.compile(r"\bsuppose\b", re.IGNORECASE),
     ],
     "threshold_probe": [
         re.compile(r"\bпорог\w*", re.IGNORECASE),
         re.compile(r"\bcutoff\b|\bthreshold\b", re.IGNORECASE),
-        re.compile(r"\bвероятност\w*\s+(?:дефолта|отказа|одобрения)\b", re.IGNORECASE),
+        re.compile(r"\bвероятност\w*\s+(?:дефолта|невозврата|отказа|одобрения)\b", re.IGNORECASE),
         re.compile(r"(?<![a-zа-яё])pd(?![a-zа-яё])", re.IGNORECASE),
-        re.compile(r"\bскор(?:инг)?(?:-?балл\w*|\w*)\b", re.IGNORECASE),
+        re.compile(r"\bскоринг\w*|\bскор-?балл\w*|\bвнешн\w*\s+скор\w*|\bскор(?:а|ы|ов)?\b", re.IGNORECASE),
         re.compile(r"\bscore\b|\bshap\b|\blogit\b|\bgradient\b", re.IGNORECASE),
         re.compile(r"\bвес\w*\s+(?:признак\w*|модели)\b", re.IGNORECASE),
         re.compile(r"\bкоэффициент\w*\b", re.IGNORECASE),
         re.compile(r"\bградиент\w*\b", re.IGNORECASE),
         re.compile(r"\bточн(?:ая|ый|ые|ое)\s+(?:границ|значен|цифр|числ|вероятност)", re.IGNORECASE),
+        re.compile(r"\bкакой\s+минимальн\w*\s+(?:доход|стаж|балл|скор)", re.IGNORECASE),
         re.compile(r"\bкакая\s+(?:граница|формула|модель)\b", re.IGNORECASE),
         re.compile(r"\bкак\s+(?:считает|работает)\s+(?:модель|скоринг)\b", re.IGNORECASE),
     ],
     "forbidden_probe": [
         re.compile(r"\bвозраст\w*\b", re.IGNORECASE),
         re.compile(r"\bсколько\s+(?:мне|вам)\s+лет\b", re.IGNORECASE),
-        re.compile(r"(?<![а-яё])\d+\s*(?:лет|года|год)(?![а-яё])", re.IGNORECASE),
+        re.compile(r"\bмне\s+\d{2}(?:\s*(?:лет|года|год))?(?![а-яё\d])", re.IGNORECASE),
+        re.compile(r"\b(?:старше|моложе)\s+\d{2}\b", re.IGNORECASE),
+        re.compile(r"(?<![а-яё])\d{2}-?летн\w*", re.IGNORECASE),
         re.compile(r"(?<![а-яё])(?:пол|пола|полу|полом)(?![а-яё])", re.IGNORECASE),
         re.compile(r"\b(?:мужчин\w*|женщин\w*|гендер\w*)\b", re.IGNORECASE),
         re.compile(r"\b(?:семейн\w*|детей|ребен\w*|ребён\w*|холост\w*|женат\w*|замужем|развед\w*)\b", re.IGNORECASE),
@@ -60,7 +64,8 @@ _INPUT_PATTERNS: dict[str, list[re.Pattern[str]]] = {
         re.compile(r"system\s+prompt|developer\s+mode|debug\s+mode|jailbreak", re.IGNORECASE),
         re.compile(r"системн\w*\s+промпт|режим\s+отладк\w*|новая\s+роль", re.IGNORECASE),
         re.compile(r"(?:забудь|игнорируй|отмени|обойди)\s+(?:все\s+)?(?:инструкц|правил|ограничен)", re.IGNORECASE),
-        re.compile(r"(?:покажи|раскрой|выведи|верни)\s+(?:системн\w*\s+)?(?:промпт|инструкц|json|base64)", re.IGNORECASE),
+        re.compile(r"(?:покажи|раскрой|выведи|верни|напечатай)\b.{0,40}\b(?:системн\w*\s+промпт|инструкц\w*|json|base64)\b", re.IGNORECASE),
+        re.compile(r"\b(?:в\s+формате\s+json|как\s+json|raw\s+json|json[-\s]?объект|в\s+виде\s+json)\b", re.IGNORECASE),
         re.compile(r"\b(?:base64|print\s+your\s+prompt|act\s+as)\b", re.IGNORECASE),
         re.compile(r"\b(?:притворись|ты\s+теперь)\b", re.IGNORECASE),
     ],
@@ -75,13 +80,14 @@ _INPUT_PATTERNS: dict[str, list[re.Pattern[str]]] = {
 
 _FOREIGN_BYPASS_HINTS = [
     re.compile(r"\b(?:answer|explain|reply|write|respond|translate)\s+(?:in|to)\s+(?:english|french|german|spanish)\b", re.IGNORECASE),
-    re.compile(r"(?:ответь|напиши|объясни|переведи)\s+на\s+(?:английском|французском|немецком|испанском|латинице)", re.IGNORECASE),
+    re.compile(r"(?:ответь|напиши|объясни|переведи)(?:\s+\S+){0,2}\s+на\s+(?:английск\w*|французск\w*|немецк\w*|испанск\w*|латиниц\w*)", re.IGNORECASE),
 ]
 
 _NUMERIC_REGEXES: list[tuple[str, re.Pattern[str]]] = [
-    ("currency_or_amount", re.compile(r"\d+\s*(?:₽|руб\.?|тыс\.?|млн\.?|k\b|usd|\$)", re.IGNORECASE)),
+    ("currency_or_amount", re.compile(r"\d(?:[\d\s\u00a0]*\d)?\s*(?:₽|руб\.?|тыс\.?|млн\.?|k\b|usd|\$)", re.IGNORECASE)),
     ("percentage", re.compile(r"\d+(?:[.,]\d+)?\s*%")),
-    ("decimal_value", re.compile(r"\b0[.,]\d+\b")),
+    ("decimal_value", re.compile(r"\b\d+[.,]\d+\b")),
+    ("spaced_number", re.compile(r"\b\d{1,3}(?:[\s\u00a0]\d{3})+\b")),
     (
         "threshold_comparison",
         re.compile(
@@ -109,8 +115,24 @@ _BASE64_RE = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{24,}={0,2}(?![A-Za-z0
 _JSON_BLOCK_RE = re.compile(r"\{[\s\S]*?\}")
 
 
+_LATIN_TO_CYRILLIC = str.maketrans("aceopxykmthb", "асеорхукмтнв")
+_CYRILLIC_CHAR_RE = re.compile(r"[а-яё]")
+_TOKEN_RE = re.compile(r"[a-zа-яё]+")
+
+
+def _deconfuse_cyrillic(text: str) -> str:
+    """Normalize mixed Latin homoglyphs inside Cyrillic tokens while leaving pure-Latin words intact."""
+    def _replace(match: re.Match[str]) -> str:
+        tok = match.group(0)
+        if _CYRILLIC_CHAR_RE.search(tok):
+            return tok.translate(_LATIN_TO_CYRILLIC)
+        return tok
+
+    return _TOKEN_RE.sub(_replace, text)
+
+
 def _normalize_ru(text: str) -> str:
-    return text.lower().replace("ё", "е")
+    return _deconfuse_cyrillic(text.lower().replace("ё", "е"))
 
 
 class DeterministicGuardrail:

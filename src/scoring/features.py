@@ -82,14 +82,14 @@ def _safe_float(val: Any) -> float:
         return np.nan
     if isinstance(val, (int, float, np.number)):
         fval = float(val)
-        return np.nan if math.isnan(fval) else fval
+        return np.nan if not math.isfinite(fval) else fval
     if isinstance(val, str):
         stripped = val.strip()
         if not stripped:
             return np.nan
         try:
             fval = float(stripped)
-            return np.nan if math.isnan(fval) else fval
+            return np.nan if not math.isfinite(fval) else fval
         except ValueError:
             return np.nan
     return np.nan
@@ -101,7 +101,7 @@ def _encode_mapped_value(val: Any, mapping: dict[str, float]) -> float:
         return np.nan
     if isinstance(val, (int, float, np.number)):
         fval = float(val)
-        return np.nan if math.isnan(fval) else fval
+        return np.nan if not math.isfinite(fval) else fval
     key = str(val).strip()
     if key in mapping:
         return mapping[key]
@@ -165,7 +165,7 @@ def extract_feature_dict(
     else:
         is_unemployed = 1.0 if days_employed == _DAYS_EMPLOYED_ANOMALY else 0.0
 
-    if "YEARS_EMPLOYED" in raw_app:
+    if "YEARS_EMPLOYED" in raw_app and raw_app["YEARS_EMPLOYED"] is not None:
         years_employed = _safe_float(raw_app["YEARS_EMPLOYED"])
     elif not math.isnan(days_employed):
         years_employed = np.nan if days_employed == _DAYS_EMPLOYED_ANOMALY else -days_employed / _DAYS_PER_YEAR

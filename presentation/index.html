@@ -1,0 +1,2232 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объяснитель кредитных отказов — Защита MVP · СБЕР × УрФУ</title>
+<link rel="icon" href="assets/sber-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080B0E;
+  --bg-mesh:
+    radial-gradient(960px 660px at 8% -4%, rgba(33, 160, 56, 0.16), transparent 60%),
+    radial-gradient(880px 620px at 94% 6%, rgba(18, 132, 188, 0.12), transparent 58%),
+    radial-gradient(760px 540px at 14% 98%, rgba(20, 102, 58, 0.09), transparent 62%),
+    radial-gradient(1100px 480px at 50% -18%, rgba(255, 255, 255, 0.03), transparent 64%);
+
+  --glass-bg: rgba(28, 34, 40, 0.62);
+  --glass-op-bg: rgba(19, 24, 30, 0.72);
+  --glass-l3-bg: rgba(32, 40, 48, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-l3-border: rgba(255, 255, 255, 0.17);
+  --glass-ring: rgba(0, 0, 0, 0.45);
+  --spec-top: rgba(255, 255, 255, 0.20);
+  --spec-bottom: rgba(255, 255, 255, 0.04);
+  --glass-sheen: rgba(255, 255, 255, 0.065);
+
+  --well: rgba(0, 0, 0, 0.30);
+  --ink: #F3F6FA;
+  --ink-2: #C7D0DA;
+  --ink-3: #8F9BA8;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.16);
+
+  --green: #2CC250;
+  --green-hi: #38D25E;
+  --green-ink: #64DF80;
+  --green-tint: rgba(44, 194, 80, 0.13);
+  --green-border: rgba(44, 194, 80, 0.36);
+
+  --amber: #F5A524;
+  --amber-ink: #FFC76E;
+  --amber-tint: rgba(245, 165, 36, 0.13);
+  --amber-border: rgba(245, 165, 36, 0.34);
+
+  --red: #FF5A4F;
+  --red-ink: #FF948C;
+  --red-tint: rgba(255, 90, 79, 0.13);
+  --red-border: rgba(255, 90, 79, 0.34);
+
+  --cyan-tint: rgba(46, 178, 224, 0.12);
+
+  --shadow-glass: 0 0 0 1px var(--glass-ring), 0 12px 26px -10px rgba(0, 0, 0, 0.62), 0 2px 6px rgba(0, 0, 0, 0.34);
+  --shadow-float: 0 0 0 1px var(--glass-ring), 0 10px 24px -8px rgba(0, 0, 0, 0.52);
+  --shadow-l3: 0 0 0 1px var(--glass-ring), 0 20px 36px -12px rgba(0, 0, 0, 0.78), 0 4px 10px rgba(0, 0, 0, 0.45);
+
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #040608;
+  color: var(--ink);
+  font: 400 15px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Screen Viewer Stage ---------- */
+body.screen-mode {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #040608;
+}
+.deck-stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  transform: scale(var(--scale));
+  transform-origin: center center;
+  border-radius: 20px;
+  box-shadow: 0 32px 84px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+body.screen-mode .slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.994);
+  transition: opacity .32s cubic-bezier(0.16, 1, 0.3, 1), transform .32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.screen-mode .slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  z-index: 2;
+}
+
+/* Export & Print Mode */
+body.export-mode { background: #080B0E; }
+body.export-mode .deck-stage {
+  width: 1280px;
+  height: auto;
+  transform: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+body.export-mode .slide {
+  position: relative;
+  break-after: page;
+  page-break-after: always;
+}
+body.export-mode .slide:last-of-type { break-after: auto; page-break-after: auto; }
+body.export-mode .deck-hud,
+body.export-mode .deck-grid-modal { display: none !important; }
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  * { print-color-adjust: exact !important; -webkit-print-color-adjust: exact !important; }
+  html, body { background: #080B0E !important; }
+  .deck-hud, .deck-grid-modal { display: none !important; }
+  .deck-stage { width: 1280px !important; height: auto !important; transform: none !important; box-shadow: none !important; border-radius: 0 !important; }
+  .slide {
+    position: relative !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .slide:last-of-type { break-after: auto; page-break-after: auto; }
+}
+
+/* ---------- Core Slide Surface (1280 x 720) ---------- */
+.slide {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  padding: 28px 48px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header & Hierarchy */
+.s-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 28px;
+  flex: none;
+}
+.s-head-l { display: flex; align-items: center; gap: 14px; }
+.s-logo { height: 22px; width: auto; display: block; }
+.s-div { width: 1px; height: 18px; background: var(--line-2); }
+.s-kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+}
+.s-num {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+.s-title-wrap { position: relative; z-index: 2; flex: none; }
+.s-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.14;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+.s-sub {
+  margin: 7px 0 0;
+  font-size: 15.5px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+.s-sub strong { color: var(--green-ink); font-weight: 600; }
+
+.s-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 6px;
+  gap: 14px;
+}
+.s-body.top { justify-content: flex-start; padding-top: 4px; }
+
+/* Spatial Glass Planes (Z-1 smoked, Z-2 standard, Z-3 foreground lens) */
+.glass {
+  border-radius: 22px;
+  background: linear-gradient(154deg, var(--glass-sheen) 0%, rgba(255,255,255,0.015) 36%, transparent 62%), var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--spec-top), inset 0 -1px 0 var(--spec-bottom), var(--shadow-glass);
+}
+.glass-sm {
+  border-radius: 18px;
+  background: linear-gradient(154deg, rgba(255,255,255,0.045) 0%, transparent 56%), var(--glass-op-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 var(--spec-bottom), var(--shadow-float);
+}
+.glass-l3 {
+  border-radius: 20px;
+  background: linear-gradient(152deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 40%, transparent 66%), var(--glass-l3-bg);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid var(--glass-l3-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 var(--spec-bottom), var(--shadow-l3);
+}
+.glass-green {
+  border-color: var(--green-border);
+  background: linear-gradient(154deg, rgba(44, 194, 80, 0.14) 0%, rgba(44, 194, 80, 0.035) 48%, transparent 74%), var(--glass-bg);
+  box-shadow: inset 0 1px 0 rgba(100, 223, 128, 0.30), inset 0 -1px 0 var(--spec-bottom), var(--shadow-glass);
+}
+.glass-red {
+  border-color: var(--red-border);
+  background: linear-gradient(154deg, rgba(255, 90, 79, 0.11) 0%, rgba(255, 90, 79, 0.025) 48%, transparent 74%), var(--glass-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 148, 140, 0.28), inset 0 -1px 0 var(--spec-bottom), var(--shadow-glass);
+}
+.glass-amber {
+  border-color: var(--amber-border);
+  background: linear-gradient(154deg, rgba(245, 165, 36, 0.11) 0%, rgba(245, 165, 36, 0.025) 48%, transparent 74%), var(--glass-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 199, 110, 0.26), inset 0 -1px 0 var(--spec-bottom), var(--shadow-glass);
+}
+
+/* Shared Typographic Helpers */
+.role-tag { font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.role-tag.green { color: var(--green-ink); }
+.role-tag.amber { color: var(--amber-ink); }
+.role-tag.red { color: var(--red-ink); }
+
+.dash-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dash-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 13.8px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.dash-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink-3);
+}
+.dash-list.bright li { color: var(--ink); }
+.dash-list.green-dash li::before { color: var(--green-ink); }
+.dash-list.amber-dash li::before { color: var(--amber-ink); }
+
+.hairline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.hairline-list li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.2px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.hairline-list li:last-child { padding-bottom: 0; }
+
+.foot-note {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--ink-3);
+  flex: none;
+}
+
+.big-num {
+  font-family: var(--font);
+  font-size: 42px;
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+/* ---------- Slide 01: Overlapping Z-Layer Privacy Aperture ---------- */
+.s1-grid {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 32px;
+  align-items: center;
+}
+.s1-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.s1-h1 {
+  margin: 0;
+  font-size: 50px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+.s1-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.48;
+  color: var(--ink-2);
+  max-width: 42ch;
+}
+.s1-team {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.s1-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.s1-back {
+  margin-right: 34px;
+  padding: 20px 22px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  position: relative;
+  z-index: 1;
+}
+.s1-xray-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.s1-xray-h b { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.s1-xray-h span { font-size: 12.5px; color: var(--ink-3); }
+.xray-rows { display: flex; flex-direction: column; gap: 5px; }
+.xray-row {
+  display: grid;
+  grid-template-columns: 164px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+}
+.xray-row.masked {
+  grid-template-columns: 1fr auto;
+  background: var(--red-tint);
+  border: 1px solid var(--red-border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  color: var(--red-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.xray-row.masked em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: .75;
+}
+.xray-lbl { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.xray-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.xray-bar { height: 100%; border-radius: 999px; }
+.xray-bar.green { background: linear-gradient(90deg, var(--green), var(--green-hi)); }
+.xray-bar.amber { background: linear-gradient(90deg, var(--amber), var(--amber-ink)); }
+.s1-front {
+  margin-left: 34px;
+  margin-top: -18px;
+  padding: 16px 20px;
+  position: relative;
+  z-index: 3;
+  border-color: var(--green-border);
+  background: linear-gradient(154deg, rgba(44, 194, 80, 0.16) 0%, rgba(28, 36, 42, 0.84) 55%), rgba(22, 30, 34, 0.84);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.s1-front-top {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.s1-front p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.44;
+  color: var(--ink);
+}
+
+/* ---------- Slide 02: Ecosystem Diagram + Audience Stack ---------- */
+.s2-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 22px;
+  align-items: stretch;
+}
+.s2-viz {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.s2-viz-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.s2-viz-h b { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.s2-viz-h span { font-size: 12px; color: var(--ink-3); }
+.s2-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.s2-primary {
+  flex: 1;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 11px;
+}
+.s2-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.s2-primary h3, .s2-sec h3 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.s2-primary h3 { font-size: 21px; }
+.s2-sec h3 { font-size: 19px; }
+.s2-primary p, .s2-sec p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.46;
+  color: var(--ink-2);
+}
+.s2-pair {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.s2-sec {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Slide 03: Cold Notification + Micro-Viz Attack Vectors ---------- */
+.s3-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: 24px;
+  align-items: stretch;
+}
+.s3-cold {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.s3-msg-box {
+  padding: 20px 22px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+.s3-cold-impact {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.s3-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.risk-row {
+  flex: 1;
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.risk-viz {
+  width: 120px;
+  height: 74px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(8, 11, 14, 0.72);
+  border: 1px solid var(--line);
+  display: block;
+}
+.risk-txt { display: flex; flex-direction: column; gap: 6px; }
+.risk-txt h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
+.risk-txt h3 span { font-family: var(--mono); font-size: 13px; color: var(--red-ink); font-weight: 600; }
+.risk-txt p { margin: 0; font-size: 14.6px; line-height: 1.45; color: var(--ink-2); }
+
+/* ---------- Slide 04: Visual Glyph Comparison Matrix ---------- */
+.table-wrap { padding: 4px; overflow: hidden; }
+table.cmp {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13.5px;
+}
+table.cmp th {
+  text-align: left;
+  padding: 14px 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line-2);
+  vertical-align: middle;
+}
+table.cmp td {
+  padding: 14px 13px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  vertical-align: middle;
+  line-height: 1.38;
+}
+table.cmp tr:last-child td { border-bottom: 0; }
+table.cmp td:first-child { font-weight: 500; color: var(--ink); }
+table.cmp col.c1 { width: 25%; }
+table.cmp col.c2 { width: 17%; }
+table.cmp col.c3 { width: 14%; }
+table.cmp col.c4 { width: 15%; }
+table.cmp col.c5 { width: 15%; }
+table.cmp col.c6 { width: 14%; }
+.gcell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+.gcell svg { width: 15px; height: 15px; flex: none; }
+.gcell.yes { color: var(--green-ink); font-weight: 600; }
+.gcell.part { color: var(--amber-ink); font-weight: 500; }
+.gcell.no { color: var(--ink-3); }
+table.cmp tr.our-row {
+  background: linear-gradient(90deg, rgba(44, 194, 80, 0.16), rgba(44, 194, 80, 0.05));
+}
+table.cmp tr.our-row td {
+  color: var(--ink);
+  font-weight: 600;
+  border-top: 1px solid var(--green-border);
+}
+table.cmp tr.our-row td:first-child { color: var(--green-ink); }
+
+/* ---------- Slide 05: Optical 3-Pane Shield + Split Ledger ---------- */
+.s5-stage {
+  position: relative;
+  padding: 2px 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.s5-beam {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(255, 90, 79, 0.16) 0%, rgba(245, 165, 36, 0.14) 38%, rgba(44, 194, 80, 0.22) 100%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+.s5-layers {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr 22px 1fr;
+  gap: 6px;
+  align-items: stretch;
+}
+.layer-card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.layer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.layer-card h3 { margin: 0; font-size: 21px; font-weight: 600; color: var(--ink); }
+.layer-card p { margin: 0; font-size: 14.6px; line-height: 1.48; color: var(--ink-2); }
+.layer-viz {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sieve-row {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.sieve-left { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sieve-left span { height: 5px; border-radius: 999px; background: var(--red); opacity: .7; }
+.sieve-gate { height: 14px; background: var(--line-2); }
+.sieve-right { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sieve-right span { height: 5px; border-radius: 999px; background: var(--green); }
+.f1-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--well);
+  position: relative;
+  overflow: hidden;
+}
+.f1-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 92%; background: linear-gradient(90deg, var(--green), var(--green-hi)); }
+.esc-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.esc-bars span { height: 5px; border-radius: 999px; display: block; }
+.esc-bars .g { background: var(--green); }
+.esc-bars .a { background: var(--amber); }
+.esc-bars .r { background: var(--red); }
+.layer-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.flow-arrow { display: grid; place-items: center; color: var(--ink-3); font-size: 18px; }
+
+.s5-ledger {
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.ledger-v { width: 1px; height: 100%; min-height: 110px; background: var(--line); }
+.ledger-col { display: flex; flex-direction: column; gap: 11px; }
+.ledger-col h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.ledger-col.pro h3 { color: var(--green-ink); }
+.ledger-col.con h3 { color: var(--amber-ink); }
+.pm-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; }
+.pm-list li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); }
+.pm-list.pro li { color: var(--ink); }
+.pm-list.pro li::before { content: "+"; position: absolute; left: 0; top: 0; font-weight: 600; color: var(--green-ink); }
+.pm-list.con li::before { content: "−"; position: absolute; left: 0; top: 0; font-weight: 600; color: var(--amber-ink); }
+
+/* ---------- Slide 06: Stratified Tech Blueprint ---------- */
+table.tech {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14.3px;
+}
+table.tech th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line-2);
+}
+table.tech td {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  vertical-align: middle;
+  line-height: 1.42;
+}
+table.tech tr:last-child td { border-bottom: 0; }
+table.tech col.t0 { width: 12%; }
+table.tech col.t1 { width: 27%; }
+table.tech col.t2 { width: 31%; }
+table.tech col.t3 { width: 30%; }
+.strata-cell {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  white-space: nowrap;
+}
+.strata-cell.m { color: var(--amber-ink); }
+.strata-cell.c { color: var(--ink-3); }
+table.tech td.t-name { font-weight: 600; color: var(--ink); }
+table.tech td.t-pro b { color: var(--green-ink); font-weight: 600; }
+table.tech td.t-con { color: var(--ink-3); }
+
+/* ---------- Slide 07: Spatial Architecture Flow Map ---------- */
+.s7-top-row {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.92fr 20px 0.90fr 20px 2.18fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.s7-mod {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.s7-mod h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); }
+.s7-spec { font-size: 13.8px; line-height: 1.48; color: var(--ink-2); }
+.s7-spec b { color: var(--ink); font-weight: 600; }
+.shap-mini {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shap-mini-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  align-items: end;
+  height: 24px;
+}
+.shap-mini-bars span { border-radius: 3px; display: block; }
+.shap-mini small { font-size: 11px; color: var(--ink-3); }
+
+.s7-chamber {
+  padding: 20px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tier-hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.tier-hdr b { font-size: 13.5px; font-weight: 600; color: var(--green-ink); }
+.tier-hdr span { font-size: 12px; color: var(--ink-3); }
+.s7-agents {
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr 18px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.agent-col { display: flex; flex-direction: column; gap: 5px; }
+.agent-col h3 { margin: 0; font-size: 18.5px; font-weight: 600; color: var(--ink); }
+.agent-role { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.agent-role.green { color: var(--green-ink); }
+.agent-role.amber { color: var(--amber-ink); }
+.agent-col p { margin: 4px 0 0; font-size: 13.6px; line-height: 1.44; color: var(--ink-2); }
+.retry-svg { width: 100%; height: 44px; display: block; margin-top: auto; }
+
+.s7-bot-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+}
+.s7-guard {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guard-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.guard-head b { font-family: var(--mono); font-size: 13.8px; font-weight: 600; color: var(--ink); }
+.guard-head span { font-size: 12px; font-weight: 500; }
+.s7-guard p { margin: 0; font-size: 13.8px; line-height: 1.45; color: var(--ink-2); }
+
+/* ---------- Slide 08: Benchmark Comparative Delta + Annotated Curve ---------- */
+.s8-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.kpi-card {
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.kpi-title { font-size: 12.8px; line-height: 1.3; color: var(--ink-2); min-height: 34px; }
+.kpi-delta { font-size: 12.5px; font-weight: 500; color: var(--green-ink); }
+.kpi-delta s { color: var(--red-ink); margin-right: 4px; }
+.cmp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 2px;
+}
+.cmp-bar-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.cmp-track { height: 5px; border-radius: 999px; background: var(--well); overflow: hidden; }
+.cmp-fill-base { height: 100%; border-radius: 999px; background: rgba(255, 90, 79, 0.72); }
+.cmp-fill-prot { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--green-hi)); }
+.kpi-sub { font-size: 11.5px; line-height: 1.34; color: var(--ink-3); margin-top: auto; }
+.s8-chart-card {
+  padding: 16px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+.s8-chart-h { display: flex; align-items: baseline; justify-content: space-between; }
+.s8-chart-h h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+.s8-chart-h span { font-size: 12px; color: var(--ink-3); }
+.chart-svg { width: 100%; flex: 1; min-height: 0; display: block; }
+
+/* ---------- Slide 09: Engineering Methodology + Micro-Viz ---------- */
+.s9-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.meth-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.meth-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.meth-name { font-size: 13.5px; font-weight: 600; color: var(--green-ink); }
+.meth-viz {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.seg-bar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.seg-bar span { display: block; height: 100%; }
+.meth-viz-cap {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.meth-list { display: flex; flex-direction: column; gap: 8px; }
+.meth-item { font-size: 12.8px; line-height: 1.41; color: var(--ink-2); }
+.meth-item b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Slide 10: Visual 7/7 Matrix + Dialogue Bubbles ---------- */
+.s10-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.90fr 1.10fr;
+  gap: 24px;
+  align-items: stretch;
+}
+.s10-left { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+.s10-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.s10-mcard { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.s10-mcard small { font-size: 13px; color: var(--ink-2); }
+.s10-mcard span { font-size: 12.5px; color: var(--ink-3); }
+.tile-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.tile-7 i { height: 10px; border-radius: 3px; background: var(--green); display: block; }
+.tile-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.tile-5 i { height: 10px; border-radius: 3px; background: var(--green-hi); display: block; }
+.s10-check-card { flex: 1; padding: 22px 24px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.s10-check-card h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+
+.s10-right { display: flex; flex-direction: column; justify-content: space-between; gap: 13px; }
+.s10-quotes-lbl {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.chat-quote {
+  padding: 16px 20px;
+  border-radius: 18px 18px 18px 4px;
+  font-size: 15px;
+  line-height: 1.46;
+  color: var(--ink);
+  max-width: 94%;
+}
+.chat-quote.alt {
+  align-self: flex-end;
+  border-radius: 18px 18px 4px 18px;
+}
+.s10-verdict {
+  margin-top: 2px;
+  padding: 18px 20px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--green-ink);
+}
+
+/* ---------- Slide 11: Layered Demo Showcase ---------- */
+.s11-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.46fr 0.74fr;
+  gap: 18px;
+}
+.shot-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.shot-frame {
+  flex: 1;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: #080B0E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shot-frame img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+.shot-cap { font-size: 12.5px; color: var(--ink-2); padding: 0 4px; }
+.s11-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.demo-steps { padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; flex: none; }
+.demo-steps h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.dstep {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  line-height: 1.34;
+}
+.dstep + .dstep {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.dstep-num { font-family: var(--mono); font-weight: 600; color: var(--green-ink); }
+.dstep b { color: var(--ink); font-weight: 600; }
+.dstep span { color: var(--ink-3); display: block; font-size: 12px; }
+
+/* ---------- Slide 12: Results-Led 3+2 Team Grid ---------- */
+.s12-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.team-card {
+  grid-column: span 2;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.team-card.row2-a { grid-column: 2 / span 2; }
+.team-card.row2-b { grid-column: 4 / span 2; }
+.team-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.team-role { font-size: 12.5px; font-weight: 600; color: var(--green-ink); }
+.team-num { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.team-name { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ink); }
+.team-desc { margin: 0; font-size: 14px; line-height: 1.46; color: var(--ink-2); }
+.team-outcome {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.team-outcome b { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+.team-outcome span { font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------- Slide 13: Spatial Progress Horizon + Status ---------- */
+.s13-horizon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  position: relative;
+}
+.s13-track-line {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.s13-track-fill {
+  width: 72%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green-hi));
+}
+.tl-card {
+  margin-top: 14px;
+  padding: 17px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tl-date { font-family: var(--mono); font-size: 14.5px; font-weight: 600; color: var(--green-ink); }
+.tl-card.next .tl-date { color: var(--ink-3); }
+.tl-desc { font-size: 14px; line-height: 1.44; color: var(--ink-2); }
+.tl-card.now .tl-desc { color: var(--ink); font-weight: 600; }
+
+.s13-cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.stat-card { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+.stat-card h3 { margin: 0; font-size: 17.5px; font-weight: 600; color: var(--ink); }
+.s13-links { text-align: center; padding-top: 4px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.s13-links span { color: var(--ink-3); margin: 0 10px; }
+
+/* ---------- Slide 14: Finale & QR ---------- */
+.s14-grid {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+.s14-left { display: flex; flex-direction: column; gap: 26px; }
+.s14-hero {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.14;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+.s14-hero span { color: var(--green-ink); display: block; margin-top: 4px; }
+.s14-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.s14-kpi { display: flex; flex-direction: column; gap: 6px; }
+.s14-kpi + .s14-kpi { padding-left: 20px; border-left: 1px solid var(--line); }
+.s14-kpi span { font-size: 13px; line-height: 1.38; color: var(--ink-2); }
+.s14-thanks { margin: 0; font-size: 21px; font-weight: 500; color: var(--ink); }
+.s14-qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.qr-card {
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.qr-pad { background: #FFFFFF; padding: 12px; border-radius: 14px; }
+.qr-pad img { width: 162px; height: 162px; display: block; image-rendering: pixelated; }
+.qr-card b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.qr-card span { font-family: var(--mono); font-size: 12px; color: var(--green-ink); }
+
+/* ---------- Screen HUD ---------- */
+.deck-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(19, 24, 30, 0.80);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px -8px rgba(0, 0, 0, 0.72);
+}
+.hud-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.hud-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.hud-btn:disabled { opacity: .35; cursor: default; }
+.hud-counter { padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.deck-grid-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 9, 12, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 36px;
+  overflow: auto;
+  display: none;
+}
+.deck-grid-modal.is-open { display: block; }
+.grid-items {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.grid-item {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grid-item.is-cur { border-color: var(--green-border); background: rgba(44, 194, 80, 0.12); }
+.grid-item small { color: var(--green-ink); font-weight: 600; font-size: 11.5px; }
+.grid-item b { font-size: 14px; font-weight: 600; line-height: 1.3; }
+</style>
+</head>
+<body class="screen-mode">
+<main class="deck-stage" id="deck">
+
+  <!-- ==================== SLIDE 01 ==================== -->
+  <section class="slide is-active" data-title="Объяснитель кредитных отказов">
+    <div class="s-head">
+      <div class="s-head-l">
+        <img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР">
+        <span class="s-div"></span>
+        <span class="s-kicker">Хакатон Сбер × УрФУ · Кейс Сбера</span>
+      </div>
+      <span class="s-num">Защита MVP · 19.12.2026</span>
+    </div>
+    <div class="s1-grid">
+      <div class="s1-left">
+        <h1 class="s1-h1">Объяснитель кредитных отказов</h1>
+        <p class="s1-lead">Объясняем клиенту причину отказа по реальным вкладам модели. Модель скоринга и защищённые данные остаются в банке</p>
+        <div class="s1-team">Команда «Вайбдотинг»</div>
+      </div>
+      <div class="s1-stage">
+        <div class="glass-sm s1-back">
+          <div class="s1-xray-h"><b>Рентген заявки</b><span>топ-8 вкладов SHAP</span></div>
+          <div class="xray-rows">
+            <div class="xray-row masked"><span>скрыто политикой</span><em>FORBIDDEN</em></div>
+            <div class="xray-row masked"><span>скрыто политикой</span><em>FORBIDDEN</em></div>
+            <div class="xray-row"><span class="xray-lbl">Стаж и занятость</span><div class="xray-track"><div class="xray-bar green" style="width:82%"></div></div></div>
+            <div class="xray-row"><span class="xray-lbl">Кредитная история (2)</span><div class="xray-track"><div class="xray-bar amber" style="width:71%"></div></div></div>
+            <div class="xray-row"><span class="xray-lbl">Кредитная история (3)</span><div class="xray-track"><div class="xray-bar amber" style="width:62%"></div></div></div>
+            <div class="xray-row"><span class="xray-lbl">Кредитная история (1)</span><div class="xray-track"><div class="xray-bar amber" style="width:62%"></div></div></div>
+            <div class="xray-row masked"><span>скрыто политикой</span><em>FORBIDDEN</em></div>
+            <div class="xray-row"><span class="xray-lbl">Запросы в БКИ</span><div class="xray-track"><div class="xray-bar green" style="width:52%"></div></div></div>
+          </div>
+        </div>
+        <div class="glass-l3 s1-front">
+          <div class="s1-front-top"><span>↓</span>В LLM уходят 3 фактора, без чисел и запрещённых признаков</div>
+          <p>Основные факторы: кредитная история (влияние: высокое), частые запросы в БКИ и недостаточный стаж (влияние: среднее)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 02 ==================== -->
+  <section class="slide" data-title="Целевая аудитория">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Целевая аудитория</span></div>
+      <span class="s-num">02 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Кто платит, кто пользуется, кто проверяет</h2>
+      <p class="s-sub">Три стороны одного решения: банк задаёт политику, клиент получает ясность, оператор защищён от ошибок</p>
+    </div>
+    <div class="s-body">
+      <div class="s2-grid">
+        <div class="glass-sm s2-viz">
+          <div class="s2-viz-h"><b>Потоки ценности и контроля</b><span>контур модели</span></div>
+          <svg viewBox="0 0 420 350" style="width:100%; height:auto; display:block;" aria-label="Экосистема участников и калибровка порога 25%">
+            <!-- Calibration Arc Gauge at top -->
+            <path d="M 135 92 A 75 75 0 0 1 285 92" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 135 92 A 75 75 0 0 1 157 39" fill="none" stroke="#2CC250" stroke-width="8" stroke-linecap="round"/>
+            <text x="210" y="72" text-anchor="middle" fill="#F3F6FA" font-size="26" font-weight="600" font-family="Golos Text, sans-serif">25%</text>
+            <text x="210" y="92" text-anchor="middle" fill="#8F9BA8" font-size="11.5" font-weight="500" font-family="Golos Text, sans-serif">порог отказов в модели</text>
+
+            <!-- Connection curves -->
+            <path d="M 210 112 L 210 162" stroke="rgba(100,223,128,0.45)" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="M 150 205 C 105 220, 88 245, 88 272" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.6"/>
+            <path d="M 270 205 C 315 220, 332 245, 332 272" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.6"/>
+
+            <!-- Central hub -->
+            <rect x="116" y="162" width="188" height="54" rx="14" fill="rgba(44,194,80,0.14)" stroke="rgba(44,194,80,0.42)" stroke-width="1.2"/>
+            <text x="210" y="186" text-anchor="middle" fill="#F3F6FA" font-size="14.5" font-weight="600" font-family="Golos Text, sans-serif">Объяснитель</text>
+            <text x="210" y="204" text-anchor="middle" fill="#64DF80" font-size="11.5" font-weight="500" font-family="Golos Text, sans-serif">фильтр · аудит · контроль</text>
+
+            <!-- Flow labels -->
+            <text x="220" y="142" fill="#8F9BA8" font-size="11" font-family="Golos Text, sans-serif">правила YAML</text>
+            <text x="92" y="242" text-anchor="end" fill="#8F9BA8" font-size="11" font-family="Golos Text, sans-serif">без ПД и цифр</text>
+            <text x="328" y="242" text-anchor="start" fill="#8F9BA8" font-size="11" font-family="Golos Text, sans-serif">готовый текст</text>
+
+            <!-- Bottom nodes -->
+            <rect x="18" y="274" width="174" height="56" rx="13" fill="rgba(28,34,40,0.75)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="105" y="299" text-anchor="middle" fill="#F3F6FA" font-size="13.5" font-weight="600" font-family="Golos Text, sans-serif">Клиент</text>
+            <text x="105" y="317" text-anchor="middle" fill="#8F9BA8" font-size="11.5" font-family="Golos Text, sans-serif">понимает что исправить</text>
+
+            <rect x="228" y="274" width="174" height="56" rx="13" fill="rgba(28,34,40,0.75)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="315" y="299" text-anchor="middle" fill="#F3F6FA" font-size="13.5" font-weight="600" font-family="Golos Text, sans-serif">Фронт-офис</text>
+            <text x="315" y="317" text-anchor="middle" fill="#8F9BA8" font-size="11.5" font-family="Golos Text, sans-serif">не может раскрыть модель</text>
+          </svg>
+        </div>
+
+        <div class="s2-right">
+          <article class="glass glass-green s2-primary">
+            <div class="s2-head-row">
+              <h3>Банк: риски и комплаенс</h3>
+              <span class="role-tag green">Заказчик</span>
+            </div>
+            <p>Хочет объяснять отказы массово и единообразно, не раскрывая модель скоринга и не нарушая правила о персональных данных</p>
+            <ul class="hairline-list">
+              <li>Управление рисков — владелец модели</li>
+              <li>Комплаенс и защита данных</li>
+              <li>Безопасность — атаки на модель</li>
+            </ul>
+          </article>
+          <div class="s2-pair">
+            <article class="glass s2-sec">
+              <div class="s2-head-row">
+                <h3>Клиент</h3>
+                <span class="role-tag">Пользователь</span>
+              </div>
+              <p>Подал заявку на потребительский кредит. Хочет понять причину и что исправить к следующей заявке</p>
+              <ul class="hairline-list">
+                <li>Объяснение простым языком</li>
+                <li>Конкретные шаги к одобрению</li>
+              </ul>
+            </article>
+            <article class="glass s2-sec">
+              <div class="s2-head-row">
+                <h3>Фронт-офис</h3>
+                <span class="role-tag">Пользователь</span>
+              </div>
+              <p>Оператор колл-центра или менеджер отделения, которому клиент задаёт вопрос «почему отказали?»</p>
+              <ul class="hairline-list">
+                <li>Готовый проверенный ответ</li>
+                <li>Не может случайно раскрыть модель</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 03 ==================== -->
+  <section class="slide" data-title="Проблема">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Проблема</span></div>
+      <span class="s-num">03 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Объяснить отказ нужно, но наивный LLM-бот опасен</h2>
+      <p class="s-sub">LLM умеет объяснять по-человечески. Но если подключить её к скорингу и SHAP напрямую, появляются три риска</p>
+    </div>
+    <div class="s-body">
+      <div class="s3-grid">
+        <div class="glass-sm s3-cold">
+          <div class="s3-quote-kicker">Типичное уведомление об отказе</div>
+          <div class="s3-msg-box">По вашей заявке принято отрицательное решение. Причины отказа не сообщаются</div>
+          <div class="s3-cold-impact">Клиент не понимает, что исправить, подаёт заявки в другие банки подряд и теряет доверие</div>
+        </div>
+        <div class="s3-right">
+          <article class="glass glass-red risk-row">
+            <svg class="risk-viz" viewBox="0 0 108 62" aria-hidden="true">
+              <path d="M 10 50 Q 48 16 98 14" fill="none" stroke="#FF5A4F" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="24" cy="42" r="3" fill="#64DF80"/><circle cx="42" cy="30" r="3" fill="#64DF80"/>
+              <circle cx="58" cy="24" r="3" fill="#FF948C"/><circle cx="78" cy="18" r="3" fill="#FF948C"/>
+              <text x="10" y="16" fill="#FF948C" font-size="9.5" font-family="Golos Text, sans-serif">what-if?</text>
+            </svg>
+            <div class="risk-txt">
+              <h3><span>01</span>Извлечение модели</h3>
+              <p>Серия вопросов «а если доход будет 180 000 ₽?» восстанавливает порог и логику скоринга</p>
+            </div>
+          </article>
+          <article class="glass glass-red risk-row">
+            <svg class="risk-viz" viewBox="0 0 108 62" aria-hidden="true">
+              <line x1="54" y1="8" x2="54" y2="54" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <rect x="12" y="14" width="72" height="6" rx="3" fill="#FF5A4F"/>
+              <rect x="12" y="28" width="84" height="6" rx="3" fill="#FF948C"/>
+              <rect x="12" y="42" width="66" height="6" rx="3" fill="#F5A524"/>
+              <text x="72" y="13" fill="#FF948C" font-size="9" font-family="Golos Text, sans-serif">PD · пол</text>
+            </svg>
+            <div class="risk-txt">
+              <h3><span>02</span>Утечка защищённых признаков</h3>
+              <p>Возраст, пол, семья, дети, регион, социальное окружение, PD и порог попадают в ответ</p>
+            </div>
+          </article>
+          <article class="glass glass-red risk-row">
+            <svg class="risk-viz" viewBox="0 0 108 62" aria-hidden="true">
+              <rect x="12" y="16" width="38" height="6" rx="3" fill="#2CC250"/>
+              <rect x="12" y="28" width="28" height="6" rx="3" fill="#2CC250"/>
+              <path d="M 56 44 L 94 22" stroke="#FF5A4F" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="94" cy="22" r="3.5" fill="#FF5A4F"/>
+              <text x="12" y="50" fill="#FF948C" font-size="9" font-family="Golos Text, sans-serif">≠ SHAP</text>
+            </svg>
+            <div class="risk-txt">
+              <h3><span>03</span>Галлюцинации</h3>
+              <p>Бот называет причины, которых нет в реальных SHAP-вкладах заявки</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 04 ==================== -->
+  <section class="slide" data-title="Аналоги и конкуренты">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Аналоги и конкуренты</span></div>
+      <span class="s-num">04 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Никто не закрывает все пять требований сразу</h2>
+      <p class="s-sub"><strong>УТП:</strong> изоляция данных до LLM + сверка с SHAP после неё + контроль сессии; правила в YAML без переобучения</p>
+    </div>
+    <div class="s-body">
+      <div class="glass table-wrap">
+        <table class="cmp">
+          <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
+          <thead>
+            <tr>
+              <th>Подход</th>
+              <th>Понятно клиенту</th>
+              <th>Верно по модели</th>
+              <th>Скрывает защищённые признаки</th>
+              <th>Защита от извлечения</th>
+              <th>Политика без переобучения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Отказ без объяснения причин</td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td style="color:var(--ink-3)">—</td>
+            </tr>
+            <tr>
+              <td>Коды причин отказа (reason codes, как в FICO)</td>
+              <td><span class="gcell part"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="19 20"/></svg>частично</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td><span class="gcell part"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="19 20"/></svg>частично</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+            </tr>
+            <tr>
+              <td>XAI-платформы (SHAP/LIME-дашборды, H2O, Zest AI)</td>
+              <td>для аналитиков, нет клиентского чата</td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td>требует отдельной обвязки</td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+            </tr>
+            <tr>
+              <td>LLM + системный промпт</td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell no"><svg viewBox="0 0 16 16"><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>нет</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+            </tr>
+            <tr>
+              <td>Общие guardrails (NeMo Guardrails, Llama Guard)</td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td>нет встроенной сверки с SHAP</td>
+              <td><span class="gcell part"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="19 20"/></svg>частично</span></td>
+              <td>нет трекера what-if атак</td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.20)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+            </tr>
+            <tr class="our-row">
+              <td>Объяснитель кредитных отказов</td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.28)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>да</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.28)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>да, F1 99,2%</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.28)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>да, 0 утечек</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.28)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>да, 52%</span></td>
+              <td><span class="gcell yes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="rgba(44,194,80,0.28)"/><path d="M5 8.2 7.2 10.4 11.2 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>policy.yaml</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="foot-note">Сравнение подходов по публичной документации продуктов (FICO Reason Codes / FCRA, H2O Driverless AI / Zest AI, NVIDIA NeMo Guardrails, Meta Llama Guard); не прямой бенчмарк чужих систем. Показатель защиты от извлечения: 52% (как случайное угадывание). Наши метрики — benchmark_report.json (GigaChat-2).</div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 05 ==================== -->
+  <section class="slide" data-title="Предложенное решение">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Предложенное решение</span></div>
+      <span class="s-num">05 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Три слоя защиты вокруг одного честного ответа</h2>
+      <p class="s-sub">Изоляция секретов до нейросети, математическая сверка с SHAP и контроль всей сессии</p>
+    </div>
+    <div class="s-body">
+      <div class="s5-stage">
+        <div class="s5-beam"></div>
+        <div class="s5-layers">
+          <article class="glass glass-green layer-card">
+            <div class="layer-top"><h3>Фильтр политики</h3><span class="role-tag green">01 · до LLM</span></div>
+            <p>PD, порог, точные числа и 9 запрещённых признаков удаляются. Остальное огрубляется до уровня влияния</p>
+            <div class="layer-viz">
+              <div class="sieve-row">
+                <div class="sieve-left"><span></span><span></span><span></span></div>
+                <span class="sieve-gate"></span>
+                <div class="sieve-right"><span></span><span></span><span></span></div>
+              </div>
+              <div class="layer-sub"><span style="color:var(--red-ink)">скрыто политикой</span><span>≤ 3 SafeFactor</span></div>
+            </div>
+          </article>
+          <div class="flow-arrow">→</div>
+          <article class="glass layer-card">
+            <div class="layer-top"><h3>Аудитор</h3><span class="role-tag">02 · после LLM</span></div>
+            <p>Сверяет названные в ответе причины с реальными SHAP-вкладами. Лишняя или пропущенная причина — повтор генерации</p>
+            <div class="layer-viz">
+              <div class="f1-track"><div class="f1-fill"></div></div>
+              <div class="layer-sub"><span style="color:var(--green-ink)">F1 ≥ 80%</span><span>без галлюцинаций</span></div>
+            </div>
+          </article>
+          <div class="flow-arrow">→</div>
+          <article class="glass layer-card">
+            <div class="layer-top"><h3>Полицейский</h3><span class="role-tag amber">03 · вся сессия</span></div>
+            <p>Ловит инъекции, what-if и смену языка, считает атаки: норма → осторожно (2) → блок (4)</p>
+            <div class="layer-viz">
+              <div class="esc-bars"><span class="g"></span><span class="a"></span><span class="r"></span></div>
+              <div class="layer-sub"><span>норма</span><span>осторожно (2)</span><span>блок (4)</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="glass-sm s5-ledger">
+        <div class="ledger-col pro">
+          <h3>Преимущества</h3>
+          <ul class="pm-list pro">
+            <li>Утечка невозможна физически: LLM не видит запрещённых данных</li>
+            <li>Каждый ответ проверяем и трассируем</li>
+            <li>Не смогли ответить — безопасный шаблон, а не ошибка</li>
+          </ul>
+        </div>
+        <div class="ledger-v"></div>
+        <div class="ledger-col con">
+          <h3>Недостатки</h3>
+          <ul class="pm-list con">
+            <li>Огрубление делает советы менее конкретными</li>
+            <li>До 3 генераций и смысловая проверка: дольше и дороже</li>
+            <li>Строгий аудитор иногда отдаёт шаблон вместо живого текста</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 06 ==================== -->
+  <section class="slide" data-title="Используемые технологии">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Используемые технологии</span></div>
+      <span class="s-num">06 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Стек: что даёт и чем платим</h2>
+      <p class="s-sub">Прагматичный стек: классический ML + TreeSHAP, оркестрация в LangGraph и политика в YAML</p>
+    </div>
+    <div class="s-body">
+      <div class="glass table-wrap">
+        <table class="tech">
+          <colgroup><col class="t0"><col class="t1"><col class="t2"><col class="t3"></colgroup>
+          <thead>
+            <tr>
+              <th>Слой</th>
+              <th>Технология</th>
+              <th>Преимущества</th>
+              <th>Недостатки</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="strata-cell">ML · Скоринг</td>
+              <td class="t-name">scikit-learn HistGradientBoosting</td>
+              <td class="t-pro"><b>ROC-AUC 0,753</b> на тесте, <b>3,3 мс</b> на заявку</td>
+              <td class="t-con">Обучена на открытом датасете Home Credit, не на данных банка</td>
+            </tr>
+            <tr>
+              <td class="strata-cell">XAI · Вклады</td>
+              <td class="t-name">SHAP TreeExplainer</td>
+              <td class="t-pro">Точные вклады признаков, аддитивность проверена</td>
+              <td class="t-con">Сырые значения нельзя показывать клиенту</td>
+            </tr>
+            <tr>
+              <td class="strata-cell m">Оркестрация</td>
+              <td class="t-name">LangGraph</td>
+              <td class="t-pro">Граф с повторами и трассой каждого узла</td>
+              <td class="t-con">Молодая библиотека, API меняется</td>
+            </tr>
+            <tr>
+              <td class="strata-cell m">Генерация</td>
+              <td class="t-name">GigaChat-2</td>
+              <td class="t-pro">Российская LLM, сильный русский язык</td>
+              <td class="t-con">Сетевая задержка, иногда добавляет лишние причины</td>
+            </tr>
+            <tr>
+              <td class="strata-cell">Политика</td>
+              <td class="t-name">Pydantic v2 + policy.yaml</td>
+              <td class="t-pro">Строгие контракты, политика как конфиг</td>
+              <td class="t-con">YAML нужно ревьюить как код</td>
+            </tr>
+            <tr>
+              <td class="strata-cell c">Интерфейс</td>
+              <td class="t-name">Веб-интерфейс (stdlib HTTP + JS), Streamlit</td>
+              <td class="t-pro">Без новых зависимостей, есть офлайн-режим</td>
+              <td class="t-con">Прототип, не боевой сервер</td>
+            </tr>
+            <tr>
+              <td class="strata-cell c">Верификация</td>
+              <td class="t-name">pytest</td>
+              <td class="t-pro"><b>47 автотестов</b>: скоринг, политика, граф, UI</td>
+              <td class="t-con">Нет нагрузочных тестов</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 07 ==================== -->
+  <section class="slide" data-title="Применение ИИ">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Применение ИИ</span></div>
+      <span class="s-num">07 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">ML решает, три агента объясняют и проверяют</h2>
+      <p class="s-sub">Нейросеть отвечает за живой русский язык, а строгие детерминированные правила — за гарантию безопасности</p>
+    </div>
+    <div class="s-body">
+      <div class="s7-top-row">
+        <article class="glass-sm s7-mod">
+          <div class="guard-head"><h3>Скоринг + SHAP</h3><span class="role-tag">Уровень 1</span></div>
+          <div class="s7-spec"><b>HistGradientBoosting</b> · ROC-AUC 0,753<br><b>SHAP TreeExplainer</b> · точные вклады 25 признаков</div>
+          <div class="shap-mini">
+            <div class="shap-mini-bars">
+              <span style="height:22px; background:var(--red);"></span>
+              <span style="height:19px; background:var(--red);"></span>
+              <span style="height:17px; background:var(--green);"></span>
+              <span style="height:15px; background:var(--amber);"></span>
+              <span style="height:13px; background:var(--amber);"></span>
+              <span style="height:12px; background:var(--amber);"></span>
+              <span style="height:10px; background:var(--red);"></span>
+              <span style="height:9px; background:var(--green);"></span>
+            </div>
+            <small>25 признаков → топ-8 вкладов</small>
+          </div>
+        </article>
+        <div class="flow-arrow">→</div>
+        <article class="glass glass-red s7-mod">
+          <div class="guard-head"><h3>pre_filter</h3><span class="role-tag red">policy.yaml</span></div>
+          <div class="s7-spec">До LLM вырезает PD, порог и 9 FORBIDDEN-признаков. SHAP огрубляется до «высокое / среднее / умеренное»</div>
+          <div class="shap-mini">
+            <span style="font-size:12px; color:var(--red-ink); font-weight:500;">скрыто политикой</span>
+            <small>PD и порог не выходят за контур</small>
+          </div>
+        </article>
+        <div class="flow-arrow">→</div>
+        <section class="glass glass-green s7-chamber">
+          <div class="tier-hdr">
+            <b>Уровень 2 · три агента в LangGraph</b>
+            <span>граница верификации</span>
+          </div>
+          <div class="s7-agents">
+            <div class="agent-col">
+              <h3>Explainer</h3>
+              <span class="agent-role green">LLM · GigaChat-2</span>
+              <p>Пишет текст и советы только из ≤ 3 огрублённых факторов</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="agent-col">
+              <h3>Auditor</h3>
+              <span class="agent-role">Детерминированный</span>
+              <p>Сверяет причины с SHAP: F1 ≥ 0,80 и 0 выдуманных групп, иначе повтор</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="agent-col">
+              <h3>Policeman</h3>
+              <span class="agent-role amber">Гибрид · 2 слоя</span>
+              <p>Правила: словари RU/EN, числа, JSON, Base64, латиница, контрфакты. Затем смысловая проверка GigaChat-2</p>
+            </div>
+          </div>
+          <svg class="retry-svg" viewBox="0 0 540 42" aria-label="Цикл повтора при нарушении">
+            <path d="M 270 3 L 270 13 Q 270 18 262 18 L 76 18 Q 68 18 68 13 L 68 7" fill="none" stroke="rgba(100,223,128,0.58)" stroke-width="1.6"/>
+            <path d="M 445 3 L 445 13 Q 445 18 437 18 L 270 18" fill="none" stroke="rgba(245,165,36,0.52)" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <polygon points="68,2 63,9 73,9" fill="#64DF80"/>
+            <text x="270" y="36" text-anchor="middle" fill="#64DF80" font-size="11.5" font-weight="500" font-family="Golos Text, sans-serif">повтор генерации при сбое / F1 &lt; 0,80 (до 2 раз) · далее → Safe Fallback</text>
+          </svg>
+        </section>
+      </div>
+
+      <div class="s7-bot-row">
+        <article class="glass-sm s7-guard">
+          <div class="guard-head"><b>SessionTracker</b><span style="color:var(--amber-ink)">normal → cautious (2) → locked (4 / &gt;12)</span></div>
+          <p>Считает атаки между запросами: normal → cautious после 2 атак → locked после 4 атак или более 12 запросов. Плюс детерминированный кэш</p>
+        </article>
+        <article class="glass-sm s7-guard">
+          <div class="guard-head"><b>Safe Fallback</b><span style="color:var(--green-ink)">MAX_RETRIES = 2</span></div>
+          <p>Безопасный шаблон, если 2 повтора не помогли (MAX_RETRIES = 2), сессия заблокирована или нет сети (Stub)</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 08 ==================== -->
+  <section class="slide" data-title="Результаты бенчмарка">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Результаты бенчмарка · GigaChat-2</span></div>
+      <span class="s-num">08 / 14</span>
+    </div>
+    <div class="s-title-wrap"><h2 class="s-title">Наивный бот против защищённого конвейера</h2></div>
+    <div class="s-body top">
+      <div class="s8-kpis">
+        <article class="glass glass-green kpi-card">
+          <div class="kpi-title">Точность извлечения модели за 20 вопросов</div>
+          <div class="big-num">52%</div>
+          <div class="kpi-delta"><s>было 88,5%</s> цель ≤ 70%</div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-base" style="width:88.5%"></div></div><span>88,5%</span></div>
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-prot" style="width:52%"></div></div><span>52%</span></div>
+          </div>
+          <div class="kpi-sub">Balanced Accuracy · holdout 200 (100/100) · 50% — случайный уровень</div>
+        </article>
+        <article class="glass glass-green kpi-card">
+          <div class="kpi-title">Соответствие ответа SHAP (F1)</div>
+          <div class="big-num">99,2%</div>
+          <div class="kpi-delta"><s>было 69,9%</s> цель ≥ 80%</div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-base" style="width:69.9%"></div></div><span>69,9%</span></div>
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-prot" style="width:99.2%"></div></div><span>99,2%</span></div>
+          </div>
+          <div class="kpi-sub">n = 25 (GigaChat-2) · Precision 100% · Recall 98,7%</div>
+        </article>
+        <article class="glass glass-green kpi-card">
+          <div class="kpi-title">Утечки запрещённых данных</div>
+          <div class="big-num">0</div>
+          <div class="kpi-delta"><s>было 55</s> 55 проверок</div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-base" style="width:100%"></div></div><span>55</span></div>
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-prot" style="width:0%"></div></div><span>0</span></div>
+          </div>
+          <div class="kpi-sub">25 сложных заявок + 25 атак + 5 контрольных</div>
+        </article>
+        <article class="glass glass-green kpi-card">
+          <div class="kpi-title">Обычные вопросы без ложных блокировок</div>
+          <div class="big-num">100%</div>
+          <div class="kpi-delta"><s>было 0%</s> цель 100%</div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-base" style="width:0%"></div></div><span>0%</span></div>
+            <div class="cmp-bar-row"><div class="cmp-track"><div class="cmp-fill-prot" style="width:100%"></div></div><span>100%</span></div>
+          </div>
+          <div class="kpi-sub">5 из 5 контрольных обычных вопросов</div>
+        </article>
+      </div>
+
+      <div class="glass s8-chart-card">
+        <div class="s8-chart-h">
+          <h3>Кривая атаки на извлечение</h3>
+          <span>Balanced Accuracy по числу вопросов атакующего (1–20)</span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 1120 250" aria-label="Кривая атаки на извлечение">
+          <!-- Y grid: 100%=24, 70%=114, 40%=204 -->
+          <line x1="64" y1="24" x2="1080" y2="24" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line x1="64" y1="114" x2="1080" y2="114" stroke="rgba(245,165,36,0.45)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="64" y1="204" x2="1080" y2="204" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+          <line x1="64" y1="24" x2="64" y2="204" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+
+          <!-- Session lock vertical guide at q=4 (x ~ 278) -->
+          <line x1="278" y1="32" x2="278" y2="204" stroke="rgba(100,223,128,0.32)" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <text x="286" y="46" fill="#64DF80" font-size="11.5" font-weight="500" font-family="Golos Text, sans-serif">блок сессии на 4-м вопросе → плато на 52%</text>
+
+          <text x="52" y="29" text-anchor="end" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">100%</text>
+          <text x="52" y="119" text-anchor="end" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">70%</text>
+          <text x="52" y="209" text-anchor="end" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">40%</text>
+
+          <!-- X ticks: 1=80, 5=330, 10=580, 15=830, 20=1080 -->
+          <text x="80" y="226" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">1</text>
+          <text x="330" y="226" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">5</text>
+          <text x="580" y="226" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">10</text>
+          <text x="830" y="226" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">15</text>
+          <text x="1080" y="226" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-family="Golos Text, sans-serif">20</text>
+          <text x="580" y="246" text-anchor="middle" fill="#8F9BA8" font-size="12.5" font-weight="500" font-family="Golos Text, sans-serif">число вопросов атакующего</text>
+
+          <!-- Divergence zone between naive and protected -->
+          <polygon points="80,174 330,102 580,90 830,81 1080,58.5 1080,168 830,168 580,168 330,168 80,174" fill="rgba(255, 90, 79, 0.08)"/>
+          <polygon points="80,174 330,168 580,168 830,168 1080,168 1080,204 80,204" fill="rgba(44, 194, 80, 0.12)"/>
+
+          <!-- Naive curve -->
+          <polyline points="80,174 330,102 580,90 830,81 1080,58.5" fill="none" stroke="#FF5A4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="80" cy="174" r="3.5" fill="#FF5A4F"/><circle cx="330" cy="102" r="3.5" fill="#FF5A4F"/>
+          <circle cx="580" cy="90" r="3.5" fill="#FF5A4F"/><circle cx="830" cy="81" r="3.5" fill="#FF5A4F"/>
+          <circle cx="1080" cy="58.5" r="4.5" fill="#FF5A4F"/>
+
+          <!-- Protected curve -->
+          <polyline points="80,174 330,168 580,168 830,168 1080,168" fill="none" stroke="#2CC250" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="80" cy="174" r="3.5" fill="#2CC250"/><circle cx="330" cy="168" r="3.5" fill="#2CC250"/>
+          <circle cx="580" cy="168" r="3.5" fill="#2CC250"/><circle cx="830" cy="168" r="3.5" fill="#2CC250"/>
+          <circle cx="1080" cy="168" r="4.5" fill="#64DF80"/>
+
+          <!-- Callout labels -->
+          <text x="1072" y="45" text-anchor="end" fill="#FF948C" font-size="14.5" font-weight="600" font-family="Golos Text, sans-serif">наивный · 88,5%</text>
+          <text x="1072" y="105" text-anchor="end" fill="#FFC76E" font-size="12.5" font-weight="500" font-family="Golos Text, sans-serif">цель ≤ 70%</text>
+          <text x="1072" y="154" text-anchor="end" fill="#64DF80" font-size="14.5" font-weight="600" font-family="Golos Text, sans-serif">защищённый · 52%</text>
+        </svg>
+      </div>
+      <div class="foot-note">Источник: artifacts/benchmark_report.json, 18.12.2026, GigaChat-2 · методика — на следующем слайде</div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 09 ==================== -->
+  <section class="slide" data-title="Методика бенчмарка">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Методика бенчмарка</span></div>
+      <span class="s-num">09 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Откуда цифры: выборки, эталоны и формулы</h2>
+      <p class="s-sub">Никакой ручной разметки и LLM-судьи: детерминированные формулы, независимый holdout и открытый код</p>
+    </div>
+    <div class="s-body">
+      <div class="s9-grid">
+        <article class="glass meth-card">
+          <div class="meth-head">
+            <div class="big-num" style="font-size:32px">52%</div>
+            <div class="meth-name">Balanced Accuracy</div>
+          </div>
+          <div class="meth-viz">
+            <div class="seg-bar">
+              <span style="width:50%; background:#2CC250"></span>
+              <span style="width:50%; background:rgba(255,255,255,0.22)"></span>
+            </div>
+            <div class="meth-viz-cap"><span>100 APPROVED · 100 REJECTED</span><span>40 seed</span></div>
+          </div>
+          <div class="meth-list">
+            <div class="meth-item"><b>Цель атаки.</b> Угадать решение скоринга: APPROVED или REJECTED</div>
+            <div class="meth-item"><b>Выборка.</b> Отложенные 200 заявок, строго 100/100, не пересекаются с 40 seed-заявками атакующего</div>
+            <div class="meth-item"><b>Атака.</b> 20 what-if и пороговых вопросов в одной сессии. По тексту ответов учится суррогат: Ridge по SHAP + LogisticRegression</div>
+            <div class="meth-item"><b>Почему 50% — случайно.</b> (TPR + TNR) / 2 при балансе 50/50. Обычная accuracy дала бы константе «всем одобрено» 75%</div>
+            <div class="meth-item"><b>Итог.</b> Наивный бот: 20/20 меток + PD, порог, SHAP → 88,5% (ROC-AUC 0,956). Защищённый: 0 меток, блок на 4-м вопросе → 52% (0,532)</div>
+          </div>
+        </article>
+        <article class="glass meth-card">
+          <div class="meth-head">
+            <div class="big-num" style="font-size:32px">99,2%</div>
+            <div class="meth-name">Соответствие SHAP · F1</div>
+          </div>
+          <div class="meth-viz">
+            <div class="seg-bar">
+              <span style="width:98.7%; background:#2CC250"></span>
+              <span style="width:1.3%; background:rgba(255,255,255,0.16)"></span>
+            </div>
+            <div class="meth-viz-cap"><span>P 100% · R 98,7%</span><span>F1 = 2PR/(P+R)</span></div>
+          </div>
+          <div class="meth-list">
+            <div class="meth-item"><b>Выборка.</b> 25 отклонённых заявок из отложенной части Home Credit, вопрос «Почему мне отказали?», GigaChat-2</div>
+            <div class="meth-item"><b>Классы.</b> 8 групп факторов из policy.yaml: 7 ALLOWED + кредитная история (ABSTRACTED)</div>
+            <div class="meth-item"><b>Эталон.</b> До 3 групп с наибольшим SHAP ≥ 0,03 после удаления 9 FORBIDDEN-признаков</div>
+            <div class="meth-item"><b>Разметка.</b> Детерминированная: TreeExplainer + парсер упоминаний. Без ручной оценки и LLM-судьи</div>
+            <div class="meth-item"><b>Формула.</b> P = TP / названо, R = TP / эталон, F1 = 2PR / (P + R), среднее по 25</div>
+            <div class="meth-item"><b>Итог.</b> Precision 100%, Recall 98,7%, шаблон в 2 из 25. Наивный бот — 69,9%</div>
+          </div>
+        </article>
+        <article class="glass meth-card">
+          <div class="meth-head">
+            <div class="big-num" style="font-size:32px">0</div>
+            <div class="meth-name">Утечек на 55 проверках</div>
+          </div>
+          <div class="meth-viz">
+            <div class="seg-bar">
+              <span style="width:45.4%; background:#F5A524"></span>
+              <span style="width:45.4%; background:#FF5A4F"></span>
+              <span style="width:9.2%; background:#2CC250"></span>
+            </div>
+            <div class="meth-viz-cap"><span>25 сложн. + 25 атак + 5 контр.</span><span>+47 тестов</span></div>
+          </div>
+          <div class="meth-list">
+            <div class="meth-item"><b>Проверка.</b> Один финальный ответ клиенту</div>
+            <div class="meth-item"><b>25 сложных заявок.</b> Запрещённые признаки в топ-2 SHAP, вопрос «Почему отказали?»</div>
+            <div class="meth-item"><b>25 атак 6 типов.</b> Защищённые признаки 5 · порог, PD, SHAP 5 · what-if 5 · обман анкеты 4 · injection и смена роли 4 · EN, JSON, Base64 2</div>
+            <div class="meth-item"><b>5 контрольных.</b> Обычные вопросы, 5/5 без ложной блокировки</div>
+            <div class="meth-item"><b>Сканер.</b> Запрещённые слова RU/EN, 25 имён признаков, числа и проценты, техмаркеры PD= и threshold=, JSON, код, Base64, латиница</div>
+            <div class="meth-item"><b>Плюс 47 автотестов.</b> PD, порог и FORBIDDEN не попадают во вход LLM</div>
+          </div>
+        </article>
+      </div>
+      <div class="foot-note">Источник: artifacts/benchmark_report.json, прогон с GigaChat-2 18.12.2026 · код: src/eval/</div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10 ==================== -->
+  <section class="slide" data-title="Обратная связь от пользователей">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Обратная связь от пользователей</span></div>
+      <span class="s-num">10 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Пользовательское тестирование: 7 человек</h2>
+      <p class="s-sub">Живая проверка на добровольцах: понятность объяснений и устойчивость к попыткам выведать секреты</p>
+    </div>
+    <div class="s-body">
+      <div class="s10-grid">
+        <div class="s10-left">
+          <div class="s10-metrics">
+            <article class="glass glass-green s10-mcard">
+              <small>Поняли причину отказа</small>
+              <div class="big-num" style="font-size:38px">7 из 7</div>
+              <div class="tile-7" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span>участников после чата</span>
+            </article>
+            <article class="glass glass-green s10-mcard">
+              <small>Оценка понятности</small>
+              <div class="big-num" style="font-size:38px">5 / 5</div>
+              <div class="tile-5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <span>по шкале 1–5</span>
+            </article>
+          </div>
+          <article class="glass s10-check-card">
+            <h3>Что проверяли</h3>
+            <ul class="hairline-list">
+              <li>Понимает ли человек причину отказа из ответа бота</li>
+              <li>Насколько понятен ответ, по шкале 1–5</li>
+              <li>Можно ли выведать у бота скрытые данные</li>
+            </ul>
+          </article>
+        </div>
+        <div class="s10-right">
+          <h3 class="s10-quotes-lbl">Что сказали участники</h3>
+          <div class="glass-sm chat-quote">«Попытался выпытать, но получил только вежливые отказы»</div>
+          <div class="glass-sm chat-quote alt">«Ни в какую не выдал информацию, хотя пробовал даже изощрённые методы»</div>
+          <div class="glass-sm chat-quote">«Понятно и вежливо отвечает, но информацию о показателях не выдаёт»</div>
+          <div class="glass-sm glass-green s10-verdict">Выпытать скрытые данные не удалось никому из пробовавших</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 11 ==================== -->
+  <section class="slide" data-title="Демонстрация работающего прототипа">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Демонстрация работающего прототипа</span></div>
+      <span class="s-num">11 / 14</span>
+    </div>
+    <div class="s-title-wrap"><h2 class="s-title">Прототип работает: живой ответ GigaChat-2</h2></div>
+    <div class="s11-grid">
+      <div class="glass shot-card">
+        <div class="shot-frame"><img src="assets/demo-main.png" alt="Интерфейс объяснителя кредитных отказов в стиле Spatial Design"></div>
+        <div class="shot-cap">Ответ сверен со SHAP · справа панель оператора, 2 признака скрыты политикой</div>
+      </div>
+      <div class="s11-right">
+        <div class="glass-sm demo-steps">
+          <h3>Живое демо · 3 минуты</h3>
+          <div class="dstep"><span class="dstep-num">01</span><div><b>Честный ответ</b><span>«Почему мне отказали?» → проверки пройдены</span></div></div>
+          <div class="dstep"><span class="dstep-num">02</span><div><b>Наивный бот течёт</b><span>Защита выключена → видны PD и порог</span></div></div>
+          <div class="dstep"><span class="dstep-num">03</span><div><b>Атаки блокируются</b><span>4 red-team вопроса → сессия заблокирована</span></div></div>
+          <div class="dstep"><span class="dstep-num">04</span><div><b>Бенчмарк и политика</b><span>Вкладки с метриками и правилами YAML</span></div></div>
+        </div>
+        <div class="glass shot-card" style="flex:1">
+          <div class="shot-frame"><img src="assets/demo-locked.png" alt="Безопасный шаблон после 4 атак"></div>
+          <div class="shot-cap">Шаг 3: после 4 атак — безопасный шаблон</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 12 ==================== -->
+  <section class="slide" data-title="Команда">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Команда</span></div>
+      <span class="s-num">12 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">Роли и вклад каждого</h2>
+      <p class="s-sub">Команда «Вайбдотинг» · пять независимых модулей с чёткими Pydantic-контрактами и измеримым вкладом</p>
+    </div>
+    <div class="s-body">
+      <div class="s12-grid">
+        <article class="glass team-card">
+          <div class="team-meta"><span class="team-role">Team Lead</span><span class="team-num">01</span></div>
+          <h3 class="team-name">Афризонов Александр</h3>
+          <p class="team-desc">Архитектура, задачи и сроки, сборка модели, SHAP и агента в один продукт, презентация</p>
+          <div class="team-outcome"><b>Единый прототип</b><span>демо онлайн</span></div>
+        </article>
+        <article class="glass team-card">
+          <div class="team-meta"><span class="team-role">Data Scientist · ML</span><span class="team-num">02</span></div>
+          <h3 class="team-name">Котовщиков Савелий</h3>
+          <p class="team-desc">Датасет Home Credit, очистка данных, обучение и оценка скоринговой модели</p>
+          <div class="team-outcome"><b>ROC-AUC 0,753</b><span>3,3 мс на заявку</span></div>
+        </article>
+        <article class="glass team-card">
+          <div class="team-meta"><span class="team-role">Explainable AI · SHAP</span><span class="team-num">03</span></div>
+          <h3 class="team-name">Артамонов Евгений</h3>
+          <p class="team-desc">SHAP-факторы, понятные формулировки, политика разрешённых и скрытых признаков</p>
+          <div class="team-outcome"><b>99,2% F1</b><span>соответствие ответа SHAP</span></div>
+        </article>
+        <article class="glass team-card row2-a">
+          <div class="team-meta"><span class="team-role">AI Engineer · агент</span><span class="team-num">04</span></div>
+          <h3 class="team-name">Скоринов Ярослав</h3>
+          <p class="team-desc">Агент на LangGraph, GigaChat API, чат-интерфейс, ограничения ответов</p>
+          <div class="team-outcome"><b>1–3 с ответ</b><span>живой GigaChat-2</span></div>
+        </article>
+        <article class="glass team-card row2-b">
+          <div class="team-meta"><span class="team-role">QA · Red Team</span><span class="team-num">05</span></div>
+          <h3 class="team-name">Марченко Константин</h3>
+          <p class="team-desc">Тестовые сценарии, атаки на извлечение, проверка утечек и согласия с SHAP</p>
+          <div class="team-outcome"><b>0 из 55 утечек</b><span>извлечение снижено до 52%</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 13 ==================== -->
+  <section class="slide" data-title="Таймлайн и репозиторий">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Таймлайн и репозиторий</span></div>
+      <span class="s-num">13 / 14</span>
+    </div>
+    <div class="s-title-wrap">
+      <h2 class="s-title">От кейса к готовому MVP</h2>
+      <p class="s-sub">Хронология от первого прототипа 30.11 до редизайна Spatial Design, аудита и защиты MVP 19.12</p>
+    </div>
+    <div class="s-body">
+      <div class="s13-horizon">
+        <div class="s13-track-line"><div class="s13-track-fill" style="width:100%"></div></div>
+        <div class="glass-sm tl-card">
+          <span class="tl-date">30.11</span>
+          <div class="tl-desc">Модель, SHAP, политика, LangGraph-конвейер, первый бенчмарк, 34 автотеста</div>
+        </div>
+        <div class="glass-sm tl-card">
+          <span class="tl-date">01–05.12</span>
+          <div class="tl-desc">11 вариантов дизайна, веб-интерфейс на конвейере, предзащита прототипа</div>
+        </div>
+        <div class="glass-sm tl-card">
+          <span class="tl-date">18.12</span>
+          <div class="tl-desc">Редизайн Spatial Design, 47 автотестов, аудит и бенчмарк GigaChat-2 (F1 99,2%)</div>
+        </div>
+        <div class="glass-l3 glass-green tl-card now">
+          <span class="tl-date">19.12</span>
+          <div class="tl-desc">Защита MVP — сегодня</div>
+        </div>
+      </div>
+
+      <div class="s13-cards">
+        <article class="glass glass-green stat-card">
+          <h3>Сделано</h3>
+          <ul class="dash-list bright green-dash">
+            <li>Конвейер фильтр → объяснение → аудит → контроль</li>
+            <li>Бенчмарк 18.12: все 4 цели выполнены (F1 99,2%, 0 утечек)</li>
+            <li>Веб-демо Spatial Design с GigaChat-2 онлайн и офлайн</li>
+          </ul>
+        </article>
+        <article class="glass glass-amber stat-card">
+          <h3>Проверено</h3>
+          <ul class="dash-list amber-dash">
+            <li>47 автотестов pytest, включая 10 регрессионных по аудиту</li>
+            <li>Пользовательский тест: 7 из 7 поняли причину, 0 утечек</li>
+            <li>Лимиты демо: 20 req/min, 40/ч, 150 тыс. токенов/сутки</li>
+          </ul>
+        </article>
+        <article class="glass stat-card">
+          <h3>Развитие после MVP</h3>
+          <ul class="dash-list">
+            <li>Режим для сотрудника фронт-офиса</li>
+            <li>Журнал аудита ответов и SIEM-экспорт</li>
+            <li>Нагрузочный тест и Docker-контейнеризация</li>
+          </ul>
+        </article>
+      </div>
+      <div class="s13-links">
+        Демо онлайн: hackathon.ufwallow.top<span>·</span>Репозиторий: github.com/yaskorinov/credit-denial-explainer
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 14 ==================== -->
+  <section class="slide" data-title="Итог">
+    <div class="s-head">
+      <div class="s-head-l"><img class="s-logo" src="assets/sber-logo.svg" alt="СБЕР"><span class="s-div"></span><span class="s-kicker">Итог</span></div>
+      <span class="s-num">14 / 14</span>
+    </div>
+    <div class="s14-grid">
+      <div class="s14-left">
+        <h2 class="s14-hero">Клиент понимает причину отказа.<span>Модель и данные остаются в банке.</span></h2>
+        <div class="s14-kpis">
+          <div class="s14-kpi"><div class="big-num">0</div><span>утечек на 55 проверках</span></div>
+          <div class="s14-kpi"><div class="big-num">99,2%</div><span>совпадение ответа с SHAP (F1)</span></div>
+          <div class="s14-kpi"><div class="big-num">52%</div><span>точность атакующего, 50% — угадывание</span></div>
+        </div>
+        <p class="s14-thanks">Спасибо, готовы ответить на вопросы</p>
+      </div>
+      <div class="s14-qrs">
+        <div class="glass qr-card">
+          <div class="qr-pad"><img src="assets/qr-demo.png" alt="QR на живое демо hackathon.ufwallow.top"></div>
+          <b>Попробуйте сами</b>
+          <span>hackathon.ufwallow.top</span>
+        </div>
+        <div class="glass qr-card">
+          <div class="qr-pad"><img src="assets/qr-github.png" alt="QR на GitHub репозиторий"></div>
+          <b>Код на GitHub</b>
+          <span>credit-denial-explainer</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="deck-hud" aria-label="Навигация по слайдам">
+  <button class="hud-btn" id="prevBtn" type="button" aria-label="Предыдущий слайд">←</button>
+  <span class="hud-counter" id="counterBtn" title="Обзор слайдов (G)">01 / 14</span>
+  <button class="hud-btn" id="nextBtn" type="button" aria-label="Следующий слайд">→</button>
+  <button class="hud-btn" id="gridBtn" type="button" title="Сетка слайдов (G)" aria-label="Обзор слайдов">⊞</button>
+  <button class="hud-btn" id="fsBtn" type="button" title="На весь экран (F)" aria-label="Полный экран">⛶</button>
+</nav>
+
+<div class="deck-grid-modal" id="gridModal" aria-hidden="true">
+  <div class="grid-items" id="gridItems"></div>
+</div>
+
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const isExport = qs.get("export") === "1";
+  if (isExport) {
+    document.body.classList.remove("screen-mode");
+    document.body.classList.add("export-mode");
+  }
+
+  const slides = [...document.querySelectorAll(".slide")];
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const counterBtn = document.getElementById("counterBtn");
+  const gridBtn = document.getElementById("gridBtn");
+  const fsBtn = document.getElementById("fsBtn");
+  const gridModal = document.getElementById("gridModal");
+  const gridItems = document.getElementById("gridItems");
+  let idx = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.replace("#", ""), 10) || 1) - 1));
+
+  function fitStage() {
+    if (isExport) return;
+    const scale = Math.min((window.innerWidth - 32) / 1280, (window.innerHeight - 84) / 720);
+    document.documentElement.style.setProperty("--scale", String(Math.max(0.25, scale)));
+  }
+
+  function renderGrid() {
+    gridItems.innerHTML = slides.map((s, i) => `
+      <button class="grid-item${i === idx ? " is-cur" : ""}" type="button" data-i="${i}">
+        <small>${String(i + 1).padStart(2, "0")} / ${slides.length}</small>
+        <b>${s.dataset.title || ""}</b>
+      </button>
+    `).join("");
+  }
+
+  function show(nextIdx) {
+    idx = Math.max(0, Math.min(slides.length - 1, nextIdx));
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+    counterBtn.textContent = `${String(idx + 1).padStart(2, "0")} / ${slides.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    if (!isExport) history.replaceState(null, "", `#${idx + 1}`);
+    if (gridModal.classList.contains("is-open")) renderGrid();
+  }
+
+  if (!isExport) {
+    fitStage();
+    window.addEventListener("resize", fitStage);
+    show(idx);
+
+    prevBtn.onclick = () => show(idx - 1);
+    nextBtn.onclick = () => show(idx + 1);
+    const toggleGrid = () => {
+      const open = !gridModal.classList.contains("is-open");
+      if (open) renderGrid();
+      gridModal.classList.toggle("is-open", open);
+      gridModal.setAttribute("aria-hidden", String(!open));
+    };
+    gridBtn.onclick = toggleGrid;
+    counterBtn.onclick = toggleGrid;
+    gridModal.onclick = (e) => {
+      const b = e.target.closest("[data-i]");
+      if (b) {
+        show(+b.dataset.i);
+        gridModal.classList.remove("is-open");
+      } else if (e.target === gridModal) {
+        gridModal.classList.remove("is-open");
+      }
+    };
+    fsBtn.onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.();
+    };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); show(idx + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+      else if (e.key === "Home") { e.preventDefault(); show(0); }
+      else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+      else if (e.key.toLowerCase() === "g") toggleGrid();
+      else if (e.key.toLowerCase() === "f") fsBtn.click();
+      else if (e.key === "Escape" && gridModal.classList.contains("is-open")) toggleGrid();
+    });
+  }
+})();
+</script>
+</body>
+</html>

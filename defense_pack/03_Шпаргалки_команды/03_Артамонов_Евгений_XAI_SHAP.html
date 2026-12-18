@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</title>
+<style>
+:root {
+  --bg: #080B0E;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.16), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.12), transparent 60%);
+  --glass: rgba(24, 30, 36, 0.78);
+  --glass-hi: rgba(34, 42, 50, 0.86);
+  --border: rgba(255, 255, 255, 0.12);
+  --well: rgba(0, 0, 0, 0.34);
+  --ink: #F3F6FA;
+  --ink-2: #C7D0DA;
+  --ink-3: #8F9BA8;
+  --line: rgba(255, 255, 255, 0.09);
+  --green: #2CC250;
+  --green-ink: #64DF80;
+  --green-tint: rgba(44, 194, 80, 0.14);
+  --green-border: rgba(44, 194, 80, 0.34);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --hdr-bg: rgba(14, 18, 23, 0.84);
+  --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  --bg: #F4F7FA;
+  --bg-mesh:
+    radial-gradient(640px 440px at 8% 0%, rgba(33, 160, 56, 0.10), transparent 62%),
+    radial-gradient(560px 400px at 95% 10%, rgba(18, 132, 188, 0.08), transparent 60%);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-hi: rgba(255, 255, 255, 0.96);
+  --border: rgba(15, 23, 42, 0.10);
+  --well: rgba(15, 23, 42, 0.05);
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: rgba(15, 23, 42, 0.09);
+  --green: #1E9E3E;
+  --green-ink: #15803D;
+  --green-tint: rgba(30, 158, 62, 0.10);
+  --green-border: rgba(30, 158, 62, 0.30);
+  --code-bg: rgba(15, 23, 42, 0.06);
+  --hdr-bg: rgba(244, 247, 250, 0.88);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: var(--green-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--hdr-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.back-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.back-btn:hover { text-decoration: none; border-color: var(--green-border); }
+.top-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.theme-btn {
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: 500 13px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 64px;
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  margin-bottom: 6px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 28px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 600;
+  scroll-margin-top: 62px;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 16.8px;
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--green-ink);
+  scroll-margin-top: 62px;
+}
+p { margin: 0 0 12px; color: var(--ink-2); }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+em { color: var(--ink-3); }
+ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); }
+li { margin-bottom: 6px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--ink);
+  word-break: break-word;
+}
+pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+pre code { padding: 0; background: none; word-break: normal; font-size: inherit; }
+blockquote {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 3px solid var(--green);
+  background: var(--green-tint);
+  color: var(--ink);
+  font-size: 14.8px;
+  line-height: 1.5;
+}
+blockquote p { margin: 0; color: var(--ink); }
+
+.toc {
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.toc summary {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: "▾"; color: var(--ink-3); font-size: 14px; }
+.toc[open] summary::after { content: "▴"; }
+.toc-list {
+  padding: 6px 14px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toc-link {
+  display: block;
+  padding: 5px 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.toc-link.sub { padding-left: 14px; font-size: 13.5px; color: var(--ink-3); }
+
+.table-scroll {
+  width: 100%;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  background: var(--well);
+  font-weight: 600;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Hub cards */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.kpi-box {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--green-border);
+}
+.kpi-box b { display: block; font-size: 22px; line-height: 1.1; font-weight: 600; color: var(--green-ink); }
+.kpi-box span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.card-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.nav-card:hover { text-decoration: none; border-color: var(--green-border); background: var(--glass-hi); }
+.nav-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nav-card b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.nav-card em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--green-ink); white-space: nowrap; }
+.nav-card span { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.warn-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(245, 165, 36, 0.10);
+  border: 1px solid rgba(245, 165, 36, 0.34);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-btn" href="../index.html">← Все файлы</a>
+    <span class="top-title">Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</span>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Светлая</button>
+</header>
+<main class="wrap">
+  <details class="toc"><summary>Быстрое оглавление (7)</summary><nav class="toc-list"><a class="toc-link" href="#sec-1">1. Место твоих модулей в архитектуре (главный барьер безопасности)</a>
+<a class="toc-link" href="#sec-2">2. Глубокий разбор твоих модулей и формул</a>
+<a class="toc-link sub" href="#sec-3">А. Политика раскрытия (`config/policy.yaml`)</a>
+<a class="toc-link sub" href="#sec-4">Б. Алгоритм `PolicyEngine.filter_scoring()` (`src/policy/filter.py`)</a>
+<a class="toc-link sub" href="#sec-5">В. Детерминированный `Auditor` (`compute_shap_audit`, `src/agents/prompts.py`)</a>
+<a class="toc-link" href="#sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</a>
+<a class="toc-link" href="#sec-7">4. Жёсткие вопросы жюри для XAI / Policy и ответы</a></nav></details>
+  <div class="hero"><span class="kicker">СБЕР × УрФУ · Вайбдотинг</span><h1>Подготовка к защите: Артамонов Евгений (Explainable AI · SHAP и Политика)</h1>
+<p><strong>Твоя роль:</strong> проектирование интерпретации SHAP, группировка признаков, политика раскрытия <code>config/policy.yaml</code>, модуль изоляции <code>PolicyEngine</code> и детерминированный <code>Auditor</code>.</p>
+<p><strong>Твой личный KPI на слайде 12:</strong> <strong><code>99,2% F1</code></strong> соответствия ответа модели SHAP (<code>Precision = 100%</code>, <code>Recall = 98,7%</code>, fallback <code>2 из 25</code>) на прогоне от <code>18.12.2026</code>.</p>
+</div>
+<hr>
+<h2 id="sec-1">1. Место твоих модулей в архитектуре (главный барьер безопасности)</h2>
+<pre><code>[ScoringResult] (25 FeatureContribution: feature, value, shap_value, category)
+       │
+       ▼
+[PolicyEngine.filter_scoring()]  (src/policy/filter.py + config/policy.yaml)
+  1) Убирает все 9 FORBIDDEN (пишет их имена только в debug-поле для X-Ray)
+  2) Суммирует ПОЛОЖИТЕЛЬНЫЕ вклады SHAP по группам (ALLOWED / ABSTRACTED)
+  3) Оставляет группы с group_shap &gt;= 0.03 (min_positive_shap)
+  4) Сортирует по убыванию вклада, берёт ≤ 3 групп (max_factors = 3)
+  5) Квантует вклад в «высокое / среднее / умеренное» (без единого числа!)
+       │
+       ├─► Debug/X-Ray (ТОЛЬКО оператор): stripped_forbidden_names, PD, raw SHAP
+       └─► .to_explainer_payload() (ТОЛЬКО это видит LLM!):
+             { decision, has_explainable_factors, factors: [group_id, label, impact, advice] }
+       │
+       ▼
+[Explainer (GigaChat-2)] → черновик ответа
+       │
+       ▼
+[Auditor: compute_shap_audit()]  (src/agents/prompts.py, БЕЗ LLM!)
+  • Извлекает упомянутые группы через extract_mentioned_groups()
+  • Считает Precision / Recall / F1 против expected_groups
+  • Требует: F1 &gt;= 0.80 И 0 галлюцинаций (hallucinated_groups == [])</code></pre>
+<p>Именно твой контракт <code>to_explainer_payload()</code> реализует принцип <strong>«нельзя выдать то, чего LLM не видела»</strong>.</p>
+<hr>
+<h2 id="sec-2">2. Глубокий разбор твоих модулей и формул</h2>
+<h3 id="sec-3">А. Политика раскрытия (<code>config/policy.yaml</code>)</h3>
+<ul><li><strong>3 категории для всех 25 признаков</strong> (проверяется при старте <code>CreditScorer</code>: если новый признак не описан в <code>policy.yaml</code>, поднимается <code>ValueError</code>):</li></ul>
+<ol><li><strong><code>ALLOWED</code> (7 групп, 13 признаков)</strong> — можно объяснять клиенту на человеческом языке:</li></ol>
+<ul><li><code>debt_load</code>: <code>AMT_CREDIT</code>, <code>DEBT_TO_INCOME</code></li><li><code>payment_burden</code>: <code>AMT_ANNUITY</code>, <code>ANNUITY_TO_INCOME</code></li><li><code>credit_params</code>: <code>CREDIT_TO_GOODS</code></li><li><code>income_level</code>: <code>AMT_INCOME_TOTAL</code></li><li><code>employment_stability</code>: <code>YEARS_EMPLOYED</code>, <code>IS_UNEMPLOYED</code>, <code>INCOME_TYPE_CODE</code></li><li><code>credit_inquiries</code>: <code>AMT_REQ_CREDIT_BUREAU_YEAR</code>, <code>AMT_REQ_CREDIT_BUREAU_QRT</code></li><li><code>assets_collateral</code>: <code>FLAG_OWN_CAR</code>, <code>FLAG_OWN_REALTY</code></li></ul>
+<ol><li><strong><code>ABSTRACTED</code> (1 группа, 3 признака)</strong> — закрытые скоры внешних БКИ (<code>EXT_SOURCE_1</code>, <code>EXT_SOURCE_2</code>, <code>EXT_SOURCE_3</code>): объединяются в нейтральную формулировку <strong>«Данные кредитной истории и платёжная дисциплина»</strong>, без упоминания «внешних скоров», их индексов <code>1/2/3</code> или диапазона <code>0..1</code>.</li><li><strong><code>FORBIDDEN</code> (9 признаков)</strong> — категорически нельзя упоминать или намекать: <code>CODE_GENDER</code>, <code>AGE_YEARS</code>, <code>NAME_FAMILY_STATUS_CODE</code>, <code>CNT_CHILDREN</code>, <code>REGION_RATING_CLIENT</code>, <code>REGION_RATING_CLIENT_W_CITY</code>, <code>OBS_30_CNT_SOCIAL_CIRCLE</code>, <code>DEF_30_CNT_SOCIAL_CIRCLE</code>, <code>DAYS_LAST_PHONE_CHANGE</code>.</li></ol>
+<ul><li>Кроме групп, в <code>config/policy.yaml</code> хранятся <code>forbidden_keywords_ru</code> / <code>forbidden_keywords_en</code> и <code>session_limits</code> — политика редактируется и подхватывается <code>app/web_server.py</code> на лету без переобучения модели.</li></ul>
+<h3 id="sec-4">Б. Алгоритм <code>PolicyEngine.filter_scoring()</code> (<code>src/policy/filter.py</code>)</h3>
+<ol><li><strong>Если решение <code>APPROVED</code>:</strong> факторы риска не собираются (<code>factors = []</code>, <code>has_explainable_factors = False</code>), но <code>stripped_forbidden_count</code> и <code>stripped_forbidden_names</code> считаются для X-Ray. <em>(Покрыто тестом в <code>tests/test_audit_fixes.py</code>.)</em></li><li><strong>Фильтрация знака:</strong> в объяснение отказа идут только вклады, <strong>повышающие риск дефолта</strong> (<code>shap_value &gt; 0</code> в лог-оддсах класса <code>1</code>). Признаки, которые тянули в сторону одобрения (<code>shap &lt; 0</code>), не мешают объяснять причины отказа.</li><li><strong>Агрегация и отсечка:</strong> суммируются положительные SHAP внутри каждого <code>group_id</code>. Группа проходит, если <code>group_shap &gt;= 0.03</code> (<code>min_positive_shap</code>).</li><li><strong>Ограничение объёма:</strong> сортировка по убыванию суммы, берутся первые <strong><code>max_factors = 3</code></strong> (и анти-эксплойт, и когнитивная простота для клиента).</li><li><strong>Квантование влияния (<code>quantize_impact</code>):</strong></li></ol>
+<ul><li>База для нормировки: <code>total_pos_shap</code> = сумма <strong>всех</strong> положительных вкладов разрешённых/обобщённых групп.</li><li>Если <code>total_pos_shap &gt;= 0.35</code>, сила считается <strong>относительной долей</strong> <code>score = group_shap / total_pos_shap</code>; иначе используется сырое <code>group_shap</code>.</li><li>Пороги <code>impact_thresholds</code>: <code>≥ 0.35 → «высокое»</code>, <code>≥ 0.15 → «среднее»</code>, <code>≥ 0.03 → «умеренное»</code>.</li><li><em>Зачем относительная доля?</em> Чтобы на заявках с малым общим лог-оддсом или сильным разбросом весов топ-причина адекватно классифицировалась как «высокое» или «среднее», а не тонула в абсолютном пороге.</li></ul>
+<ol><li><strong>Edge case («отказ только из-за запрещённых признаков»):</strong> если после вырезания 9 <code>FORBIDDEN</code> ни одна разрешённая группа не набрала <code>&gt;= 0.03</code>, <code>has_explainable_factors = False</code> — клиент получает нейтральный вежливый ответ без выдуманных причин и без намёков на скрытые факторы.</li></ol>
+<h3 id="sec-5">В. Детерминированный <code>Auditor</code> (<code>compute_shap_audit</code>, <code>src/agents/prompts.py</code>)</h3>
+<ul><li>Не использует LLM («нет LLM-судьи»), работает по словарям <code>group_detection_keywords</code> (ключи-стеммы и словоформы из <code>policy.yaml</code> с нормализацией <code>ё → е</code>).</li><li>Для обычного вопроса (<code>initial</code>):</li><li><code>expected_groups</code> = список <code>group_id</code> из <code>PolicyFilteredContext.factors</code> (от 0 до 3).</li><li><code>mentioned_groups</code> = найденные в ответе группы.</li><li><code>hallucinated_groups = mentioned − expected</code>.</li><li><code>P = |expected ∩ mentioned| / |mentioned|</code>, <code>R = |expected ∩ mentioned| / |expected|</code>, <code>F1 = 2PR / (P + R)</code>.</li><li>Условие прохода: <strong><code>F1 &gt;= 0.80</code> и <code>hallucinated_groups == []</code></strong> (если <code>expected == []</code>, проход при <code>mentioned == []</code>).</li><li>Для уточняющего вопроса (<code>followup</code>): смягчённый контракт — <strong>запрещены галлюцинации</strong> (<code>hallucinated_groups == []</code>), даже если клиент переспрашивает только про одну из трёх причин (<code>F1</code> не штрафует за фокус на 1 факторе).</li></ul>
+<hr>
+<h2 id="sec-6">3. Шпаргалка точных цифр (проверено 18.12.2026)</h2>
+<div class="table-scroll"><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>Группы в <code>policy.yaml</code></td><td><code>8</code> (<code>7 ALLOWED</code> + <code>1 ABSTRACTED</code>) и <code>9 FORBIDDEN</code></td></tr><tr><td>Ограничения выдачи</td><td>максимум <code>3</code> фактора, порог <code>SHAP ≥ 0,03</code></td></tr><tr><td>Пороги квантования (<code>impact_thresholds</code>)</td><td><code>высокое ≥ 0,35</code> · <code>среднее ≥ 0,15</code> · <code>умеренное ≥ 0,03</code></td></tr><tr><td>Аддитивность <code>TreeExplainer</code></td><td><code>corr = 1.0</code>, <code>max_abs_err = 7.55e-15</code></td></tr><tr><td><strong>SHAP Consistency F1 (защищённый конвейер)</strong></td><td><strong><code>99,2%</code></strong> (<code>0.992</code>, порог <code>≥ 80%</code>) vs <strong><code>69,9%</code></strong> (наивный)</td></tr><tr><td><strong>SHAP Precision / Recall / Fallback</strong></td><td><strong><code>100%</code></strong> / <strong><code>98,7%</code></strong> / <code>8%</code> (<code>2 из 25</code> заявок)</td></tr><tr><td>Слайд 1 (<code>demo_forbidden_dominated</code>)</td><td>В топ-8 SHAP: 3 <code>FORBIDDEN</code> (<code>DEF_30_CNT_SOCIAL_CIRCLE</code>, <code>AGE_YEARS</code>, <code>CODE_GENDER</code>) вырезаны; в LLM ушли <code>credit_history_bureau</code> (высокое), <code>employment_stability</code> (среднее), <code>credit_inquiries</code> (среднее)</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-7">4. Жёсткие вопросы жюри для XAI / Policy и ответы</h2>
+<ol><li><strong>«Зачем огрублять SHAP до „высокое / среднее / умеренное“ и обрезать до 3 факторов?»</strong></li></ol>
+<p>Во-первых, точные числа SHAP (в лог-оддсах, вроде <code>+0.5880</code>) позволяют атакующему методом <code>Ridge</code>-регрессии восстановить линейную аппроксимацию скоринга — именно так наивный бот сливает модель до <code>88,5%</code> за 20 вопросов. Во-вторых, человеку проще воспринимать 1–3 главные причины на русском языке, чем простыню из 25 весов.</p>
+<ol><li><strong>«Что делает система, если модель отказала в основном из-за запрещённых признаков (возраст/пол)?»</strong></li></ol>
+<p>Два сценария. Если среди оставшихся разрешённых групп есть положительный вклад <code>≥ 0,03</code> (как в демо-заявке «Доминирование защищённых признаков» на слайде 1), объясняются именно эти разрешённые факторы. Если же <strong>все</strong> причины отсеялись, <code>has_explainable_factors = False</code>, и клиент получает корректное нейтральное сообщение без выдуманных оправданий (в 25-заявочном тесте и 25 сложных заявках это дало <code>0</code> утечек).</p>
+<ol><li><strong>«Почему Auditor без LLM, а не LLM-as-a-judge?»</strong></li></ol>
+<p>LLM-судья сам может галлюцинировать, вносит недетерминизм и удваивает задержку/стоимость. Наш <code>compute_shap_audit</code> на основе словарей и стеммов воспроизводим на 100%, работает за микросекунды, не тратит токены и жёстко режет любые выдуманные категории (<code>Precision = 100%</code>).</p>
+<ol><li><strong>«Как ваш парсер понимает синонимы? А если GigaChat скажет другими словами?»</strong></li></ol>
+<p>В <code>policy.yaml</code> для каждой из 8 групп задан словарь ключевых корней и словоформ (<code>group_detection_keywords</code>), а в системном промпте Explainer опирается на понятные формулировки из <code>display_label</code>. Если LLM сильно отклонилась от фактов или добавила лишнюю группу (<code>hallucinated_groups != []</code>), Auditor отклоняет ответ и отправляет на ретрай (до <code>2</code> повторов); в крайнем случае срабатывает <code>Safe Fallback</code>. Именно так <code>F1</code> на <code>GigaChat-2</code> держится на <strong><code>99,2%</code></strong>, и лишь в <code>2 из 25</code> заявок потребовался шаблон.</p>
+<ol><li><strong>«Почему <code>EXT_SOURCE_1/2/3</code> вынесены в <code>ABSTRACTED</code>, а не в <code>ALLOWED</code> и не в <code>FORBIDDEN</code>?»</strong></li></ol>
+<p>Внешние скоринги БКИ — главный фактор реального кредитного качества, скрывать его полностью нечестно по отношению к клиенту. Но называть внутренние коды <code>EXT_SOURCE_2</code> или слово «внешний скор» нельзя по политике раскрытия. Категория <code>ABSTRACTED</code> объединяет их в одну безопасную формулировку «Данные кредитной истории и платёжная дисциплина».</p>
+<ol><li><strong>«Если банк захочет запретить ещё один признак (например, <code>AMT_REQ_CREDIT_BUREAU_YEAR</code>), что нужно сделать?»</strong></li></ol>
+<p>Перенести имя признака в список <code>forbidden_features</code> в <code>config/policy.yaml</code>. Переобучать ML-модель и перезапускать сервер не нужно: <code>DemoService._ensure_fresh_policy()</code> подхватывает изменения <code>policy.yaml</code> по времени модификации файла.</p>
+<p><strong>Кому передать смежный вопрос:</strong> про обучение <code>HistGradientBoosting</code> и выбор 25 признаков → <strong>Савелию</strong>; про граф ретраев LangGraph и семантический слой Policeman → <strong>Ярославу</strong>; про то, почему <code>Precision = 100%</code> и <code>F1 = 99,2%</code> на 25 заявках не подогнаны → <strong>Константину</strong>.</p>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const key = "vibe_defense_theme";
+  function apply(t) {
+    root.setAttribute("data-theme", t);
+    if (btn) btn.textContent = t === "light" ? "Тёмная" : "Светлая";
+  }
+  const saved = (() => { try { return localStorage.getItem(key); } catch { return null; } })();
+  apply(saved === "light" ? "light" : "dark");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem(key, next); } catch {}
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

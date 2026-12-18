@@ -71,7 +71,7 @@ cp .env.example .env
 ```dotenv
 GIGACHAT_CREDENTIALS=your_base64_authorization_key_here
 GIGACHAT_SCOPE=GIGACHAT_API_PERS
-GIGACHAT_MODEL=GigaChat
+GIGACHAT_MODEL=GigaChat-2
 GIGACHAT_VERIFY_SSL_CERTS=false
 ```
 

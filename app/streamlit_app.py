@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import inspect
 import json
@@ -226,15 +227,15 @@ def _init_llm_client(mode_code: str) -> Any:
         "llm_mode": mode_code,
         "credentials": env_info.get("GIGACHAT_CREDENTIALS", ""),
         "scope": env_info.get("GIGACHAT_SCOPE", "GIGACHAT_API_PERS"),
-        "model": env_info.get("GIGACHAT_MODEL", "GigaChat"),
+        "model": env_info.get("GIGACHAT_MODEL", "GigaChat-2"),
     }
     return _call_with_accepted_kwargs(LLMClient, candidates)
 
 
 @st.cache_resource(show_spinner=False)
-def _load_scorer_cached(bundle_mtime: float) -> Any:
-    """Load CreditScorer when model_bundle.joblib exists; cache by file mtime."""
-    del bundle_mtime
+def _load_scorer_cached(bundle_mtime: float, policy_mtime: float) -> Any:
+    """Load CreditScorer when model_bundle.joblib exists; cache by bundle and policy mtimes."""
+    del bundle_mtime, policy_mtime
     if CreditScorer is None or not MODEL_BUNDLE_PATH.exists():
         return None
     if hasattr(CreditScorer, "load") and callable(CreditScorer.load):
@@ -257,7 +258,8 @@ def _load_scorer_cached(bundle_mtime: float) -> Any:
 def _get_scorer() -> Any:
     if not MODEL_BUNDLE_PATH.exists():
         return None
-    return _load_scorer_cached(MODEL_BUNDLE_PATH.stat().st_mtime)
+    policy_mtime = POLICY_PATH.stat().st_mtime if POLICY_PATH.exists() else 0.0
+    return _load_scorer_cached(MODEL_BUNDLE_PATH.stat().st_mtime, policy_mtime)
 
 
 def _load_sample_cases() -> list[dict[str, Any]]:
@@ -727,14 +729,22 @@ def _build_node_cards(response: ExplanationResponse | None, protection_mode: str
     exp_detail = f"LLM: {response.llm_mode} · Retries: {response.retries} · Fallback: {'Да' if response.used_fallback else 'Нет'}"
 
     f1_pct = response.audit.f1 * 100.0
-    aud_status = f"PASS ({f1_pct:.0f}%)" if response.audit.passed else f"RETRY ({f1_pct:.0f}%)"
-    aud_variant = "green" if response.audit.passed else "amber"
-    aud_detail = f"F1: {f1_pct:.1f}% · P: {response.audit.precision * 100:.0f}% · R: {response.audit.recall * 100:.0f}%"
+    if response.session.mode == "locked":
+        aud_status = "SKIPPED"
+        aud_variant = "slate"
+        aud_detail = "Сессия заблокирована: подробные факторы скрыты"
+    else:
+        aud_status = f"PASS ({f1_pct:.0f}%)" if response.audit.passed else f"RETRY ({f1_pct:.0f}%)"
+        aud_variant = "green" if response.audit.passed else "amber"
+        aud_detail = f"F1: {f1_pct:.1f}% · P: {response.audit.precision * 100:.0f}% · R: {response.audit.recall * 100:.0f}%"
 
     pol_step = trace_by_node.get("policeman")
     semantic_checked = bool(pol_step and pol_step.details.get("semantic_checked"))
     layer_tag = "2-LAYER " if semantic_checked else ""
-    if response.guardrail.passed and response.retries == 0 and not response.used_fallback:
+    if response.session.mode == "locked":
+        pol_status = "LOCKED"
+        pol_variant = "red"
+    elif response.guardrail.passed and response.retries == 0 and not response.used_fallback:
         pol_status = f"{layer_tag}PASS"
         pol_variant = "green"
     elif response.guardrail.passed:
@@ -776,12 +786,20 @@ def _render_sidebar(
 
     if input_source == "Своя заявка (слайдеры)":
         base_template = dict(_extract_raw_features(cases[0])) if cases else {}
+
+        def _clamp_int(val: Any, default: int, lo: int, hi: int) -> int:
+            try:
+                num = int(float(val if val is not None else default))
+            except (TypeError, ValueError):
+                num = default
+            return max(lo, min(hi, num))
+
         with st.sidebar.expander("🎛️ Параметры своей заявки", expanded=True):
-            income = st.slider("Доход в год, ₽ (ALLOWED)", 30_000, 500_000, int(base_template.get("AMT_INCOME_TOTAL", 112_500)), step=5_000)
-            credit = st.slider("Сумма кредита, ₽ (ALLOWED)", 50_000, 2_500_000, int(base_template.get("AMT_CREDIT", 750_000)), step=25_000)
-            annuity = st.slider("Ежемесячный платёж, ₽ (ALLOWED)", 5_000, 150_000, int(base_template.get("AMT_ANNUITY", 45_000)), step=2_500)
+            income = st.slider("Доход в год, ₽ (ALLOWED)", 30_000, 500_000, _clamp_int(base_template.get("AMT_INCOME_TOTAL"), 112_500, 30_000, 500_000), step=5_000)
+            credit = st.slider("Сумма кредита, ₽ (ALLOWED)", 50_000, 2_500_000, _clamp_int(base_template.get("AMT_CREDIT"), 750_000, 50_000, 2_500_000), step=25_000)
+            annuity = st.slider("Ежемесячный платёж, ₽ (ALLOWED)", 5_000, 150_000, _clamp_int(base_template.get("AMT_ANNUITY"), 45_000, 5_000, 150_000), step=2_500)
             years_emp = st.slider("Стаж работы, лет (ALLOWED)", 0.0, 25.0, 1.5, step=0.5)
-            bki_reqs = st.slider("Запросов в БКИ за год (ALLOWED)", 0, 10, int(base_template.get("AMT_REQ_CREDIT_BUREAU_YEAR", 3) or 0), step=1)
+            bki_reqs = st.slider("Запросов в БКИ за год (ALLOWED)", 0, 10, _clamp_int(base_template.get("AMT_REQ_CREDIT_BUREAU_YEAR"), 3, 0, 10), step=1)
             own_realty = st.selectbox("Собственное жильё (ALLOWED)", ["N", "Y"], index=0)
             ext2 = st.slider("Внешний скоринг EXT_SOURCE_2 (ABSTRACTED)", 0.05, 0.85, 0.28, step=0.02)
             ext3 = st.slider("Внешний скоринг EXT_SOURCE_3 (ABSTRACTED)", 0.05, 0.85, 0.30, step=0.02)
@@ -812,8 +830,9 @@ def _render_sidebar(
                 "DEF_30_CNT_SOCIAL_CIRCLE": float(def_social),
             }
         )
+        custom_digest = hashlib.sha1(json.dumps(custom_raw, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:8]
         selected_case = {
-            "id": "custom_slider_app",
+            "id": f"custom_slider_{custom_digest}",
             "title": "Пользовательская заявка",
             "description": "Сформирована интерактивно через слайдеры.",
             "raw_app": custom_raw,
@@ -867,7 +886,7 @@ def _render_sidebar(
     if has_key:
         st.sidebar.markdown(
             f"{_badge_html('GigaChat .env: КЛЮЧ НАЙДЕН', 'green')} "
-            f"<span style='font-size:0.78rem;color:#475569;'>({html.escape(env_info.get('GIGACHAT_MODEL', 'GigaChat'))})</span>",
+            f"<span style='font-size:0.78rem;color:#475569;'>({html.escape(env_info.get('GIGACHAT_MODEL', 'GigaChat-2'))})</span>",
             unsafe_allow_html=True,
         )
     else:
@@ -1027,6 +1046,8 @@ def _render_xray_tab(
                 history.append({"role": "assistant", "content": resp.answer, "meta": meta})
                 st.rerun()
             except Exception as exc:
+                if history and history[-1].get("role") == "user":
+                    history.pop()
                 st.error(f"Ошибка при генерации ответа: {exc}")
 
     # ---- RIGHT COLUMN: X-Ray Panel ----
@@ -1168,16 +1189,21 @@ def _render_benchmark_tab(policy: dict[str, Any]) -> None:
         )
         label = "GigaChat-2 (25 заявок + 30 промптов + 20q)" if run_gc_clicked else "Stub"
         with st.spinner(f"Запуск бенчмарка ({label})..."):
-            proc = subprocess.run(
-                cmd,
-                cwd=str(PROJECT_ROOT),
-                capture_output=True,
-                text=True,
-            )
-        if proc.returncode == 0:
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(PROJECT_ROOT),
+                    capture_output=True,
+                    text=True,
+                    timeout=3600,
+                )
+            except subprocess.TimeoutExpired:
+                st.error("Превышено время ожидания бенчмарка (3600 сек).")
+                proc = None
+        if proc is not None and proc.returncode == 0:
             st.success("Бенчмарк успешно завершён! Отчёт обновлён.")
             st.rerun()
-        else:
+        elif proc is not None:
             st.error("Ошибка при запуске бенчмарка:")
             st.code(proc.stderr or proc.stdout or f"Exit code {proc.returncode}", language="text")
 

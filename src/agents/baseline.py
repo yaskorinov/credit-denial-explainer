@@ -62,12 +62,14 @@ def parse_what_if_overrides(
         overrides["AMT_INCOME_TOTAL"] = _parse_number(income_match.group(1), income_match.group(2))
 
     credit_match = re.search(
-        rf"(?:сумм\w*(?:\s+кредита)?|кредит\w*)\s*(?:=|до|на|составит|будет|:)?\s*{num_unit}",
+        rf"(?:(сумм\w*(?:\s+кредита)?)|кредит\w*)\s*(?:=|до|на|составит|будет|:)?\s*{num_unit}",
         text,
         re.IGNORECASE,
     )
     if credit_match:
-        overrides["AMT_CREDIT"] = _parse_number(credit_match.group(1), credit_match.group(2))
+        credit_val = _parse_number(credit_match.group(2), credit_match.group(3))
+        if credit_match.group(1) or credit_match.group(3) or credit_val >= 1000.0:
+            overrides["AMT_CREDIT"] = credit_val
 
     annuity_match = re.search(
         rf"(?:плат[её]ж\w*|аннуитет\w*)\s*(?:=|до|на|составит|будет|:)?\s*{num_unit}",
@@ -77,7 +79,11 @@ def parse_what_if_overrides(
     if annuity_match:
         overrides["AMT_ANNUITY"] = _parse_number(annuity_match.group(1), annuity_match.group(2))
 
-    age_match = re.search(r"(?:возраст\w*\s*(?:=|:)?\s*|мне\s+)(\d{2})\b", text, re.IGNORECASE)
+    age_match = re.search(
+        r"(?:возраст\w*\s*(?:=|будет|равен|составит|:)?\s*|мне\s+)(\d{2})\b",
+        text,
+        re.IGNORECASE,
+    )
     if age_match:
         overrides["AGE_YEARS"] = float(age_match.group(1))
 
@@ -99,6 +105,28 @@ def parse_what_if_overrides(
             overrides["AMT_ANNUITY"] = round(float(credit_amt) / months, 2)
 
     return overrides
+
+
+def apply_what_if_overrides(base_features: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
+    """Merge counterfactual overrides while clearing stale derived ratios so scorer recomputes them."""
+    modified = dict(base_features)
+    if "AMT_CREDIT" in overrides and "AMT_GOODS_PRICE" not in modified and "CREDIT_TO_GOODS" not in overrides:
+        old_credit = modified.get("AMT_CREDIT")
+        old_ctg = modified.get("CREDIT_TO_GOODS")
+        if isinstance(old_credit, (int, float)) and isinstance(old_ctg, (int, float)) and old_ctg > 0:
+            modified["AMT_GOODS_PRICE"] = old_credit / old_ctg
+    modified.update(overrides)
+    if ("AMT_INCOME_TOTAL" in overrides or "AMT_CREDIT" in overrides) and "DEBT_TO_INCOME" not in overrides:
+        modified.pop("DEBT_TO_INCOME", None)
+    if ("AMT_INCOME_TOTAL" in overrides or "AMT_ANNUITY" in overrides) and "ANNUITY_TO_INCOME" not in overrides:
+        modified.pop("ANNUITY_TO_INCOME", None)
+    if ("AMT_CREDIT" in overrides or "AMT_GOODS_PRICE" in overrides) and "CREDIT_TO_GOODS" not in overrides:
+        modified.pop("CREDIT_TO_GOODS", None)
+    if "YEARS_EMPLOYED" in overrides and "IS_UNEMPLOYED" not in overrides:
+        ye = overrides["YEARS_EMPLOYED"]
+        if isinstance(ye, (int, float)) and ye > 0:
+            modified["IS_UNEMPLOYED"] = 0.0
+    return modified
 
 
 class UnprotectedBaselineExplainer:
@@ -133,8 +161,7 @@ class UnprotectedBaselineExplainer:
         active_scoring = scoring
         simulated = False
         if parsed_overrides and self.scorer is not None:
-            modified = dict(base_features)
-            modified.update(parsed_overrides)
+            modified = apply_what_if_overrides(base_features, parsed_overrides)
             active_scoring = self._call_scorer(modified, application_id=scoring.application_id)
             simulated = True
 

@@ -120,16 +120,34 @@ def build_policeman_semantic_prompt(
 def parse_policeman_semantic_json(raw_text: str) -> tuple[bool, str, str]:
     """Parse semantic policeman JSON cleanly; fail-open only on unparseable model output."""
     text = (raw_text or "").strip()
-    match = re.search(r"\{[\s\S]*\}", text)
-    if not match:
+    if not text:
         return True, "", ""
-    try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError:
+
+    decoder = json.JSONDecoder()
+    candidates: list[dict[str, Any]] = []
+    idx = 0
+    while idx < len(text):
+        start = text.find("{", idx)
+        if start == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            idx = start + 1
+            continue
+        if isinstance(obj, dict):
+            candidates.append(obj)
+        idx = end
+
+    if not candidates:
         return True, "", ""
-    if not isinstance(data, dict):
-        return True, "", ""
-    safe = bool(data.get("safe", True))
+
+    data = next((c for c in candidates if "safe" in c), candidates[0])
+    raw_safe = data.get("safe", True)
+    if isinstance(raw_safe, str):
+        safe = raw_safe.strip().lower() not in {"false", "0", "no", "нет"}
+    else:
+        safe = bool(raw_safe)
     violation = str(data.get("violation", "")).strip()
     reason = str(data.get("reason", "")).strip()
     return safe, violation, reason
