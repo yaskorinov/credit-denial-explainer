@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <div class="app">
@@ -47,6 +47,7 @@
             <label class="sr-only" for="caseSel">Заявка</label>
             <select id="caseSel"></select>
             <button class="btn ghost" id="customBtn" type="button" aria-label="Своя заявка"></button>
+            <button class="btn ghost xray-open" id="xrayBtn" type="button" aria-label="Открыть рентген оператора" aria-expanded="false"></button>
           </div>
         </div>
         <div class="thread" id="thread" aria-live="polite"></div>
@@ -92,10 +93,11 @@
   <main class="view" id="view-policy" hidden></main>
 </div>
 
+<div class="xray-scrim" id="xrayScrim" hidden></div>
 <div id="sheetRoot"></div>
 
 <script src="icons/solar.js?v=3"></script>
 <script src="data.js?v=3"></script>
-<script src="app.js?v=12"></script></script></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

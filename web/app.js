@@ -84,9 +84,11 @@
 
   /* ---------- state ---------- */
   const isPub = () => !!(S.status && S.status.public); // internet-facing showcase for the jury
-  let viewTimer = 0, xtabTimer = 0, sheetTimer = 0;
+  let viewTimer = 0, xtabTimer = 0, sheetTimer = 0, xrayTimer = 0;
+  const isMobile = () => window.matchMedia("(max-width: 980px)").matches;
+  const isCoarsePointer = () => window.matchMedia("(pointer: coarse)").matches;
   const S = {
-    suggOpen: false, suggAnim: false,
+    suggOpen: false, suggAnim: false, xrayOpen: false,
     live: false, status: null, cases: [], caseId: null,
     protection: "protected", llm: "stub",
     history: [], session: emptySession(), sessionId: newSid(),
@@ -233,7 +235,7 @@
         S.running = null;
         S.typingShown = false;
         renderChat(); renderSide();
-        $("input").focus();
+        if (!isCoarsePointer()) $("input").focus();
       }
     }
   }
@@ -352,7 +354,7 @@
     const R = selIdx != null && S.history[selIdx] ? S.history[selIdx].resp : null;
     const isLatest = selIdx === botIdx[botIdx.length - 1];
 
-    $("sideH").innerHTML = `${icon("shieldUser", 16)}Видит только оператор${R && !isLatest ? `<button class="pill sm" id="backLatest" type="button">Ответ ${botIdx.indexOf(selIdx) + 1} из ${botIdx.length} · к последнему</button>` : ""}`;
+    $("sideH").innerHTML = `${icon("shieldUser", 16)}Видит только оператор${R && !isLatest ? `<button class="pill sm" id="backLatest" type="button">Ответ ${botIdx.indexOf(selIdx) + 1} из ${botIdx.length} · к последнему</button>` : ""}<button class="xray-close" id="xrayClose" type="button" aria-label="Закрыть рентген">${icon("close", 16)}</button>`;
 
     // controls
     $("protSwitch").setAttribute("aria-checked", String(!base));
@@ -372,6 +374,13 @@
 
     // risk
     const s = R && R.mode === "protected" ? R.session : S.session;
+    const xb = $("xrayBtn");
+    if (xb) {
+      const tone = base || s.mode === "locked" ? "r" : s.mode === "cautious" ? "a" : "";
+      xb.className = `btn ghost xray-open${tone ? " " + tone : ""}`;
+      xb.innerHTML = `${icon(base ? "shieldOff" : "shieldUser", 16)}<span>Рентген</span><i class="xray-dot" aria-hidden="true"></i>`;
+      xb.setAttribute("aria-expanded", String(S.xrayOpen));
+    }
     const L = limits();
     const hasActivity = S.history.some((m) => m.role === "user" || m.role === "assistant");
     const resetLink = hasActivity && !S.running ? ` · <button class="linkbtn" id="resetSessBtn" type="button">Сбросить</button>` : "";
@@ -949,8 +958,34 @@
     xb.classList.add("x-enter");
     xtabTimer = setTimeout(() => xb.classList.remove("x-enter"), 760);
   }
+  function setXrayOpen(open) {
+    const next = !!open && isMobile() && S.view === "chat";
+    if (next === S.xrayOpen && !next) return;
+    S.xrayOpen = next;
+    clearTimeout(xrayTimer);
+    const demo = document.querySelector(".demo"), scrim = $("xrayScrim"), btn = $("xrayBtn");
+    if (demo) demo.classList.toggle("xray-open", next);
+    if (btn) btn.setAttribute("aria-expanded", String(next));
+    if (scrim) {
+      if (next) {
+        scrim.hidden = false;
+        void scrim.offsetWidth;
+        scrim.classList.add("open");
+      } else {
+        scrim.classList.remove("open");
+        xrayTimer = setTimeout(() => { if (!S.xrayOpen) scrim.hidden = true; }, 260);
+      }
+    }
+    if (next) {
+      requestAnimationFrame(() => {
+        syncSlider($("llmSeg"), true);
+        syncSlider($("xtabSeg"), true);
+      });
+    }
+  }
   function setView(v) {
     if (v === S.view) return;
+    setXrayOpen(false);
     S.view = v;
     clearTimeout(viewTimer);
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === v)));
@@ -1001,13 +1036,15 @@
     };
     $("caseSel").onchange = (e) => setCase(e.target.value);
     $("customBtn").onclick = openSheet;
+    $("xrayBtn").onclick = () => setXrayOpen(!S.xrayOpen);
+    $("xrayScrim").onclick = () => setXrayOpen(false);
     $("composer").onsubmit = (e) => { e.preventDefault(); if (S.running) return; const v = $("input").value; $("input").value = ""; send(v); };
     $("sugg").onclick = (e) => {
       if (e.target.closest("#suggToggle")) { S.suggOpen = !S.suggOpen; S.suggAnim = S.suggOpen; renderChat(); return; }
       const b = e.target.closest("[data-p]");
       if (b) { S.suggOpen = false; send(b.dataset.p); }
     };
-    const pick = (el) => { S.selected = +el.dataset.i; renderChat(); renderSide(); };
+    const pick = (el) => { S.selected = +el.dataset.i; renderChat(); renderSide(); if (isMobile()) setXrayOpen(true); };
     $("thread").addEventListener("click", (e) => {
       const r = e.target.closest("[data-retry]"); if (r) { retry(+r.dataset.retry); return; }
       const m = e.target.closest(".msg.in[data-i]"); if (m) pick(m);
@@ -1020,6 +1057,7 @@
       if (b) selectXTab(b.dataset.x);
     };
     document.querySelector(".side").addEventListener("click", async (e) => {
+      if (e.target.closest("#xrayClose")) { setXrayOpen(false); return; }
       if (e.target.closest("#backLatest")) { S.selected = null; renderChat(); renderSide(); return; }
       if (e.target.closest("#resetSessBtn")) { newSession({ icon: "refresh", text: "Сессия сброшена" }); return; }
       if (e.target.closest("#reloadEnvBtn")) {
@@ -1052,7 +1090,12 @@
       el.style.setProperty("--p", `${((v - fd.min) / (fd.max - fd.min)) * 100}%`);
       $("o-" + fd.k).textContent = fd.f(v);
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sheet) closeSheet(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (S.sheet) closeSheet();
+      else if (S.xrayOpen) setXrayOpen(false);
+    });
+    window.matchMedia("(max-width: 980px)").addEventListener("change", (e) => { if (!e.matches && S.xrayOpen) setXrayOpen(false); });
   }
 
   async function init() {
